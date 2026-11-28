@@ -113,6 +113,8 @@ function EmployeeDirectory() {
   const [notice, setNotice] = useState("");
   const listRequestSequence = useRef(0);
   const detailRequestSequence = useRef(0);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarBodyRef = useRef<HTMLDivElement>(null);
 
   const loadEmployees = useCallback(
     (signal?: AbortSignal) => {
@@ -210,6 +212,44 @@ function EmployeeDirectory() {
     const timer = window.setTimeout(() => setNotice(""), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
+  useEffect(() => {
+    if (!navigationOpen) return;
+    const trigger = mobileMenuButtonRef.current;
+    const drawer = sidebarBodyRef.current;
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setNavigationOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !drawer || !trigger) return;
+      const drawerControls = Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      const controls = [trigger, ...drawerControls];
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      trigger?.focus();
+    };
+  }, [navigationOpen]);
 
   return (
     <div className="app-shell">
@@ -226,7 +266,9 @@ function EmployeeDirectory() {
           </a>
           <button
             className="mobile-menu-button"
+            ref={mobileMenuButtonRef}
             onClick={() => setNavigationOpen((open) => !open)}
+            aria-controls="mobile-navigation"
             aria-expanded={navigationOpen}
             aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
             type="button"
@@ -234,7 +276,11 @@ function EmployeeDirectory() {
             {navigationOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
-        <div className={`sidebar-body ${navigationOpen ? "open" : ""}`}>
+        <div
+          className={`sidebar-body ${navigationOpen ? "open" : ""}`}
+          id="mobile-navigation"
+          ref={sidebarBodyRef}
+        >
           <nav aria-label="Main navigation">
             {navigationGroups.map((group) => (
               <div className="nav-group" key={group.label}>
@@ -257,11 +303,8 @@ function EmployeeDirectory() {
                   ) : (
                     <button
                       className="nav-item"
+                      disabled
                       key={item.label}
-                      onClick={() => {
-                        setNotice(`${item.label} will be added in a later milestone.`);
-                        setNavigationOpen(false);
-                      }}
                       title={`${item.label} is not yet available on the web`}
                       type="button"
                     >
@@ -278,7 +321,7 @@ function EmployeeDirectory() {
               <span className="avatar">{initials(user?.email ?? "Local operator")}</span>
               <span>
                 <b>{user?.email?.split("@")[0] ?? "Local operator"}</b>
-                <small>{user ? "Administrator" : "Local development"}</small>
+                <small>{user ? "Authenticated user" : "Local development"}</small>
               </span>
             </div>
             <ThemeToggle />
@@ -295,7 +338,12 @@ function EmployeeDirectory() {
           </div>
         </div>
       </aside>
-      <main className="workspace" id="main">
+      <main
+        aria-hidden={navigationOpen ? true : undefined}
+        className="workspace"
+        id="main"
+        inert={navigationOpen ? true : undefined}
+      >
         <header className="page-header">
           <div>
             <p className="breadcrumb">People <ChevronRight size={13} /> Employees</p>
@@ -514,7 +562,9 @@ function EmployeeDirectory() {
         </section>
         <footer className="page-footer">
           <ShieldCheck size={13} />
-          Organization access is resolved from your verified account.
+          {user
+            ? "Organization access is resolved from your verified account."
+            : "Local development uses isolated demonstration data."}
         </footer>
       </main>
       {formEmployee !== undefined && (

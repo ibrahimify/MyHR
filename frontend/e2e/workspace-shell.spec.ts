@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await mockEmptyDirectory(page);
 });
 
-test("presents the authenticated MyHR workspace on desktop", async ({ page }) => {
+test("presents the MyHR workspace hierarchy on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
@@ -16,6 +16,7 @@ test("presents the authenticated MyHR workspace on desktop", async ({ page }) =>
   await expect(navigation.getByText("Data", { exact: true })).toBeVisible();
   await expect(navigation.getByText("System")).toBeVisible();
   await expect(navigation.getByText("Employees", { exact: true })).toBeVisible();
+  await expect(navigation.getByRole("button", { name: "Dashboard" })).toBeDisabled();
   await expect(page.locator(".environment-badge")).toHaveText("Local development");
   await expect(page.getByRole("heading", { name: "Employee directory" })).toBeVisible();
   await expect(page.getByLabel("Open navigation")).toBeHidden();
@@ -25,17 +26,15 @@ test("presents the authenticated MyHR workspace on desktop", async ({ page }) =>
 test("switches and persists the selected theme", async ({ page }) => {
   await page.goto("/");
 
-  await page
-    .getByRole("button", { name: "Use dark theme" })
-    .evaluate((button: HTMLButtonElement) => button.click());
+  await page.getByRole("button", { name: "Use dark theme" }).focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-  await page
-    .getByRole("button", { name: "Use light theme" })
-    .evaluate((button: HTMLButtonElement) => button.click());
+  await page.getByRole("button", { name: "Use light theme" }).focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
@@ -50,7 +49,37 @@ test("uses a contained navigation drawer on mobile", async ({ page }) => {
   await openNavigation.click();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Close navigation" })).toBeVisible();
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await page.getByRole("button", { name: "Close navigation" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: "Use dark theme" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(openNavigation).toBeFocused();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
   await expectNoHorizontalOverflow(page);
+});
+
+test("contains the workspace at every supported viewport", async ({ page }) => {
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 1920, height: 1080 },
+    { width: 1024, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Employees", level: 1 })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  }
+});
+
+test("honors reduced motion preferences", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const transitionDuration = await page
+    .getByRole("link", { name: "Employees", exact: true })
+    .evaluate((element) => getComputedStyle(element).transitionDuration);
+  expect(Number.parseFloat(transitionDuration)).toBeLessThanOrEqual(0.001);
 });
 
 async function mockEmptyDirectory(page: Page) {

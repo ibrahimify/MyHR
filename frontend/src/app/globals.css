@@ -10,7 +10,7 @@
   --border-strong: #d5d7d3;
   --text: #111311;
   --text-muted: #565b56;
-  --text-soft: #7b7b7b;
+  --text-soft: #656a65;
   --brand: #062f28;
   --brand-hover: #0b4238;
   --accent: #9fe870;
@@ -113,6 +113,10 @@ button { color: inherit; }
   transition: background-color 160ms cubic-bezier(.23, 1, .32, 1), color 160ms cubic-bezier(.23, 1, .32, 1);
 }
 .nav-item:hover { background: var(--surface-muted); color: var(--text); }
+.nav-item:disabled {
+  color: var(--text-soft); cursor: not-allowed; opacity: .72;
+}
+.nav-item:disabled:hover { background: transparent; color: var(--text-soft); }
 .nav-item.active {
   border-left-color: var(--brand); border-radius: 0 8px 8px 0;
   background: var(--selected); color: var(--brand); font-weight: 650;
