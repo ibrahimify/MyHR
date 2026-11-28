@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await mockEmptyDirectory(page);
 });
 
-test("presents the MyHR workspace hierarchy on desktop", async ({ page }) => {
+test("presents the MyHR workspace hierarchy on desktop", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
@@ -21,14 +21,26 @@ test("presents the MyHR workspace hierarchy on desktop", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Employee directory" })).toBeVisible();
   await expect(page.getByLabel("Open navigation")).toBeHidden();
   await expectNoHorizontalOverflow(page);
+  if (process.env.CAPTURE_UI) {
+    await hideDevelopmentOverlay(page);
+    await page.screenshot({ path: testInfo.outputPath("workspace-light-desktop.png") });
+  }
 });
 
-test("switches and persists the selected theme", async ({ page }) => {
+test("switches and persists the selected theme", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
 
   await page.getByRole("button", { name: "Use dark theme" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  if (process.env.CAPTURE_UI) {
+    await hideDevelopmentOverlay(page);
+    await page.screenshot({ path: testInfo.outputPath("workspace-dark-desktop.png") });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: testInfo.outputPath("workspace-dark-mobile.png") });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -38,13 +50,17 @@ test("switches and persists the selected theme", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("uses a contained navigation drawer on mobile", async ({ page }) => {
+test("uses a contained navigation drawer on mobile", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
   const openNavigation = page.getByRole("button", { name: "Open navigation" });
   await expect(openNavigation).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
+  if (process.env.CAPTURE_UI) {
+    await hideDevelopmentOverlay(page);
+    await page.screenshot({ path: testInfo.outputPath("workspace-light-mobile.png") });
+  }
 
   await openNavigation.click();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
@@ -96,4 +112,12 @@ async function expectNoHorizontalOverflow(page: Page) {
     scrollWidth: document.documentElement.scrollWidth,
   }));
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+}
+
+async function hideDevelopmentOverlay(page: Page) {
+  await page.locator("nextjs-portal").evaluateAll((portals) => {
+    for (const portal of portals) {
+      (portal as HTMLElement).style.display = "none";
+    }
+  });
 }
