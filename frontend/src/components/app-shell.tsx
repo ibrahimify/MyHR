@@ -37,7 +37,7 @@ const navigationGroups = [
   {
     label: "Growth",
     items: [
-      { label: "Promotions", icon: TrendingUp },
+      { label: "Promotions", icon: TrendingUp, href: "/promotions" },
       { label: "Commendations", icon: Award, href: "/commendations" },
     ],
   },
@@ -66,7 +66,7 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions";
+  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();

@@ -986,50 +986,17 @@ def apply_salary_increment(employee_id: int, approved_by_id: int, session: Sessi
     Reads increment config from the employee's current Title.
     Returns result dict with before/after salary.
     """
-    employee = session.query(Employee).filter_by(id=employee_id).first()
-    if not employee:
-        return {"success": False, "error": "Employee not found"}
-
-    title = session.query(Title).filter_by(id=employee.title_id).first()
-    if not title:
-        return {"success": False, "error": "Title not found"}
-
-    salary_before = employee.base_salary
-
-    if title.annual_increment_type == "percentage":
-        salary_after = round(salary_before * (1 + title.annual_increment_value / 100), 2)
-    else:
-        salary_after = round(salary_before + title.annual_increment_value, 2)
-
-    employee.base_salary = salary_after
-    employee.annual_increment_last_applied = utc_now()
-
-    sub_race = calculate_sub_race(employee, session)
-    milestone_note = f"Sub-race milestone {sub_race['current_step_label']}"
-    record = SalaryIncrementHistory(
-        employee_id=employee_id,
-        approved_by_id=approved_by_id,
-        salary_before=salary_before,
-        salary_after=salary_after,
-        increment_type=title.annual_increment_type,
-        increment_value=title.annual_increment_value,
-        notes=f"{milestone_note}. {notes}".strip(),
-    )
-    session.add(record)
-
-    log_action(
-        session=session,
-        performed_by_id=approved_by_id,
-        action="salary_increment.apply",
-        target_table="employee",
-        target_id=employee_id,
-        description=f"Annual salary increment applied: {salary_before} to {salary_after}",
-        before_value=json.dumps({"base_salary": salary_before}),
-        after_value=json.dumps({"base_salary": salary_after}),
-    )
-
-    session.commit()
-    return {"success": True, "salary_before": salary_before, "salary_after": salary_after}
+    # Lazy import keeps shared services free to reuse the policy helpers above.
+    from src.services.progression_service import ProgressionActor, preview, approve, ProgressionError
+    user = session.query(SystemUser).filter_by(id=approved_by_id).first()
+    if user is None:
+        return {"success": False, "error": "Acting user not found"}
+    try:
+        reviewed = preview(session, user.organization_id, employee_id, "increment")
+        return approve(session, ProgressionActor(user.organization_id, user.id, user.role),
+                       employee_id, "increment", reviewed["revision"], notes)
+    except ProgressionError as exc:
+        return {"success": False, "error": str(exc)}
 
 
 def get_latest_performance_score(employee_id: int, session: Session):

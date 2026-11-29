@@ -15,6 +15,7 @@ from app.routers.employees import router as employee_router
 from app.routers.org_units import router as org_unit_router
 from app.routers.titles import router as title_router
 from app.routers.recognition import router as recognition_router
+from app.routers.progression import router as progression_router
 
 # Reuse the existing desktop packages. Imported here to confirm the backend
 # can reference them; the model and policy modules are not re-declared.
@@ -40,6 +41,7 @@ def create_app() -> FastAPI:
     application.include_router(org_unit_router)
     application.include_router(title_router)
     application.include_router(recognition_router)
+    application.include_router(progression_router)
 
     @application.get("/health", tags=["system"])
     def health() -> dict:

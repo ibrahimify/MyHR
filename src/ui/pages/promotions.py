@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor
 from sqlalchemy.orm import joinedload
 
 from src.core.i18n import t
+from src.services.progression_service import ProgressionActor, preview, approve, update_rule
 from src.database.connection import (
     get_session, log_action, calculate_months_remaining,
     calculate_months_remaining_batch, calculate_sub_race, display_title_name,
@@ -733,6 +734,11 @@ class EligibleTab(QWidget):
             salary_before = emp.base_salary
             salary_pct = next_title.promotion_salary_increase_pct if next_title else 0
             salary_after = round(salary_before * (1 + salary_pct / 100), 2)
+            reviewed = preview(session, getattr(self.user, "organization_id", 1), employee_id, "promotion")
+            salary_before, salary_after = reviewed["salary_before"], reviewed["salary_after"]
+            salary_pct, evidence = reviewed["salary_increase_pct"], reviewed["evidence"]
+            old_title = session.query(Title).filter_by(id=reviewed["current_title_id"]).one()
+            next_title = session.query(Title).filter_by(id=reviewed["next_title_id"]).one()
             dialog = PromotionDecisionDialog(
                 self,
                 employee=emp,
@@ -752,30 +758,8 @@ class EligibleTab(QWidget):
                 return
             if dialog.action != PromotionDecisionDialog.APPROVE:
                 return
-            emp.title_id = next_title.id
-            emp.base_salary = salary_after
-            from src.database.models import PromotionHistory
-            history = PromotionHistory(
-                employee_id=emp.id,
-                from_title_id=old_title.id,
-                to_title_id=next_title.id,
-                approved_by_id=self.user.id,
-                basis="accelerated" if race["commendation_reduction"] > 0 else "time_based",
-                months_taken=race["months_elapsed"],
-                notes=(
-                    f"Sub-race completed from {sub_race['current_step_label']} to {next_title.name}. "
-                    f"Commendation: -{race['commendation_reduction']}mo, Sanction: +{race['sanction_addition']}mo"
-                ),
-            )
-            session.add(history)
-            log_action(
-                session, action="promotion.approve", performed_by_id=self.user.id,
-                target_table="employee", target_id=emp.id,
-                description=f"Promoted {emp.full_name}: {old_title.name} to {next_title.name}; salary +{salary_pct:.1f}%",
-                before_value=f'{{"title": "{old_title.name}", "base_salary": {salary_before}}}',
-                after_value=f'{{"title": "{next_title.name}", "base_salary": {salary_after}}}',
-            )
-            session.commit()
+            actor = ProgressionActor(getattr(self.user, "organization_id", 1), self.user.id, self.user.role)
+            approve(session, actor, employee_id, "promotion", reviewed["revision"])
             _information(self, t("success"),
                 t("promoted_success", name=emp.full_name, level=next_title.name))
             self.refresh()
@@ -1344,19 +1328,8 @@ class RuleEditDialog(QDialog):
     def _save(self):
         session = get_session()
         try:
-            rule = session.query(PromotionRule).filter_by(id=self.rule_id).first()
-            old_months = rule.base_months
-            old_salary = rule.to_title.promotion_salary_increase_pct
-            rule.base_months = self.months_spin.value()
-            rule.to_title.promotion_salary_increase_pct = self.salary_spin.value()
-            log_action(
-                session, action="promotion_rule.update", performed_by_id=self.user.id,
-                target_table="promotion_rule", target_id=self.rule_id,
-                description=f"Rule updated: {old_months} to {rule.base_months} months; salary {old_salary:.1f}% to {rule.to_title.promotion_salary_increase_pct:.1f}%",
-                before_value=f'{{"base_months": {old_months}, "salary_increase_pct": {old_salary}}}',
-                after_value=f'{{"base_months": {rule.base_months}, "salary_increase_pct": {rule.to_title.promotion_salary_increase_pct}}}',
-            )
-            session.commit()
+            update_rule(session, ProgressionActor(getattr(self.user, "organization_id", 1), self.user.id, self.user.role),
+                        self.rule_id, self.months_spin.value(), self.salary_spin.value())
             self.accept()
         except Exception as e:
             session.rollback()

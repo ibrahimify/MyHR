@@ -155,6 +155,15 @@ Merge only after the final PR revision passes CI. See
 Authorized local sign-in is documented in the ignored
 `.scratch/LOCAL_AUTH_HANDOVER.md` when available; never print or commit credentials.
 
+## Promotions and salary progression milestone
+
+Shared manual approval services and web candidate, increment, policy and history
+workflows are implemented. Desktop behavior is retained through shared mutation
+calls. Stale reviews, duplicate/concurrent approvals and foreign targets are
+rejected; financial updates/history/audits commit atomically. Hosted real sign-in,
+manual UI approvals, simultaneous-request rejection, five audit entries and
+synthetic cleanup passed. See [evidence and limits](WEB_PROGRESSION.md).
+
 ## Key facts from the API contract (summary)
 
 - 12 tables, integer autoincrement PKs, named enums (Postgres-friendly).
@@ -207,13 +216,11 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
-1. Complete the PR #53 release gate with green final CI and merge into `web`.
-   Authenticated hosted verification and synthetic cleanup have passed.
-2. Use a new chat for promotions with the prompt in the milestone report.
-   Do not start deployment or another feature during this closeout.
+1. Finish the progression PR with green final CI and merge into `web`.
+2. Complete dashboard, reporting and exports autonomously in this run.
+3. Then use a new chat for audit-log inspection and bulk import/background jobs.
 
-Landing, desktop packaging, deployment, platform administration and final
-parity verification follow after the authenticated boundary is proven.
+Deployment, landing, packaging and platform administration remain later work.
 
 ## Security note
 
