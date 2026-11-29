@@ -13,10 +13,10 @@ The web platform uses a Next.js frontend, a FastAPI backend, shared SQLAlchemy
 models and business services, and Supabase Postgres. The desktop application
 continues to use local SQLite and remains independently runnable.
 
-> **Current checkpoint:** the employee workflow and Supabase security boundary
-> are implemented. The hosted schema is migrated, 14 tenant policies are active,
-> FastAPI verifies Supabase access tokens, and the Next.js client has a sign-in
-> flow. First-user onboarding and an authenticated end-to-end run remain. Resume from
+> **Current checkpoint:** Supabase authentication, tenant security, the employee
+> workflow, and the organization hierarchy workflow are implemented. The first
+> administrator is linked and can sign in. A hosted employee mutation smoke test
+> and the remaining feature modules are still required. Resume from
 > [Web Port Handover](docs/WEB_PORT_HANDOVER.md).
 
 ## Project status
@@ -24,12 +24,12 @@ continues to use local SQLite and remains independently runnable.
 | Area | Status | Evidence |
 | --- | --- | --- |
 | Desktop application | Working baseline | `python main.py` and the desktop test suite |
-| FastAPI backend | Local employee workflow complete | Tenant-scoped employee API, validation, audit logging and tests |
-| Next.js frontend | Local employee workflow complete | Responsive employee directory, details and create/edit forms |
+| FastAPI backend | Employees and organization structure complete | Tenant-scoped APIs, validation, audit logging and tests |
+| Next.js frontend | Two working feature areas | Responsive employee directory and organization hierarchy with create/edit workflows |
 | Tenant-ready schema | Deployed | Organization scope, tenant uniqueness and hosted PostgreSQL migration head verified |
 | Database migrations | Verified | SQLite migration tests, PostgreSQL rendering and hosted migration completed |
 | Supabase deployment | Database connected | Hosted schema and rollback-only isolation probe verified |
-| Web authentication and RLS | Implemented, onboarding pending | JWT verification, profile mapping, login UI and 14 RLS policies |
+| Web authentication and RLS | Implemented and linked | JWT verification, administrator profile mapping, login UI and 14 RLS policies |
 | Production deployment | Not started | Vercel and backend hosting are deliberately deferred |
 
 No hosted web application or production authentication is claimed at this stage.
@@ -144,14 +144,15 @@ npm run build
 npm run test:e2e
 ```
 
-Verified on the local employee workflow branch:
+Verified on the organization structure feature branch:
 
 - Desktop and shared suite: 332 tests passed, plus 17 subtests.
-- Backend suite: 34 tests passed.
+- Backend suite: 41 tests passed.
 - Frontend lint and production build: passed.
-- Browser suite: 4 tests passed, covering list, detail, search, filtering,
-  create/update, loading, empty and failure states, request races and mobile
-  layout against a disposable migrated database.
+- Browser suite: 11 tests passed. It covers employee and organization structure
+  workflows, loading and failure states, request races, shared navigation,
+  theme persistence, accessibility behavior and mobile layout against a
+  disposable migrated database.
 - GitHub Web CI: pending the feature-branch push.
 
 ## Tenancy and security
@@ -175,11 +176,10 @@ has been selected; see [Licensing and IP](docs/LICENSING_AND_IP.md).
 
 ## Roadmap
 
-1. Create and link the first Supabase Auth administrator, then run the hosted
-   employee workflow end to end.
-2. Extend shared services and API endpoints to organization units, titles,
-   commendations and sanctions.
-3. Add the remaining authenticated feature pages.
+1. Run a hosted employee and organization structure mutation smoke test.
+2. Extend shared services and API endpoints to titles, commendations and
+   sanctions.
+3. Add promotions, audit, import, settings and advisory anomaly workflows.
 4. Add the public product page and deployment configuration.
 5. Package the desktop application as a Windows installer.
 6. Complete parity, security and accessibility verification.
@@ -187,8 +187,8 @@ has been selected; see [Licensing and IP](docs/LICENSING_AND_IP.md).
 Milestones:
 
 - `web-v0.1`: monorepo and CI scaffold, complete.
-- `web-v0.2`: verified Supabase schema and security boundary, pending the first
-  authenticated end-to-end run.
+- `web-v0.2`: verified Supabase schema and security boundary, pending the hosted
+  mutation smoke test and release tag.
 - `web-v1.0`: feature parity, public entry point and deployable releases.
 
 ## Branches

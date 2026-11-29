@@ -79,17 +79,24 @@ PySide6 desktop stays as-is on local SQLite.
   audit entries. FastAPI exposes the service under `/api/employees`. The
   responsive Next.js directory supports search, status filters, details and
   create/edit forms. A guarded seed command creates isolated SQLite demo data.
-  Backend tests, frontend lint/build and four reproducible browser tests pass.
+  Backend tests, frontend lint/build and reproducible browser tests pass.
   The browser suite covers the real create/edit workflow on a disposable
-  database plus failure states, request races and mobile layout. Production
-  identity is not implemented; the UI labels its current server-owned context
-  as local development.
-- Authentication milestone (implementation complete, onboarding pending): the
+  database plus failure states, request races and mobile layout.
+- Authentication milestone (implemented and linked): the
   Next.js client provides sign-in, session tracking and sign-out. FastAPI
   verifies ES256 Supabase JWTs, maps the subject to an active `SystemUser`, and
   reapplies a restricted `myhr_api` role plus tenant claims after every
-  transaction. The first Auth user still needs to be created and linked before
-  the hosted end-to-end workflow can be run.
+  transaction. The first Auth administrator is linked and sign-in succeeds.
+  A hosted mutation smoke test is still required before tagging `web-v0.2`.
+- Organization structure milestone (implemented and locally verified): shared
+  service operations list, create, update and delete tenant-owned units. They
+  enforce the desktop parent-type contract, prevent cycles, validate active
+  leaders, protect non-empty units and write audit entries atomically. FastAPI
+  exposes `/api/org-units`; the responsive web workspace provides a navigable
+  hierarchy, detail view and guarded forms in the shared application shell.
+  The full desktop suite passed 332 tests, the backend suite passed 41 tests,
+  and all 11 browser workflows passed. Light, dark, desktop and mobile renders
+  were inspected from the real application.
 
 ## Key facts from the API contract (summary)
 
@@ -143,15 +150,12 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
-1. Create the first Supabase Auth administrator and link its UUID to an active
-   `SystemUser` in the default organization.
-2. Configure untracked backend and frontend environment files, then run the
-   authenticated employee workflow against hosted Postgres.
-3. Run the full regression suite and CI, then tag `web-v0.2` after the live
-   authenticated workflow succeeds.
+1. Run authenticated employee and organization structure mutations against
+   hosted Postgres, then inspect the audit entries and tenant boundary.
+2. Tag `web-v0.2` after the hosted smoke test and Web CI pass.
+3. Extend the shared-service pattern to titles, commendations and sanctions,
+   then build promotions and the remaining feature pages.
 
-Then extend the shared-service pattern to organization units, titles,
-commendations and sanctions before expanding the remaining feature pages.
 Landing, desktop packaging, deployment, platform administration and final
 parity verification follow after the authenticated boundary is proven.
 
