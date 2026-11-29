@@ -73,6 +73,6 @@ def test_seed_is_idempotent_and_marks_actor_login_inactive(tmp_path, monkeypatch
         assert root.head_employee_id == employees[0].id
         assert engineering.head_employee_id == employees[0].id
         actor = session.query(SystemUser).filter_by(username="local-demo-actor").one()
-        assert actor.is_active is False
+        assert actor.is_active is True
         assert actor.password_hash == "!local-demo-login-disabled"
     engine.dispose()

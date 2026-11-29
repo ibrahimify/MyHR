@@ -1415,6 +1415,7 @@ def log_action(
     description: str = None,
     before_value: str = None,
     after_value: str = None,
+    organization_id: int = DEFAULT_ORGANIZATION_ID,
 ):
     """Call this whenever any admin/HR action happens."""
     performed_by_username = None
@@ -1425,6 +1426,7 @@ def log_action(
             performed_by_username = user.username
             performed_by_name = user.full_name
     entry = AuditLog(
+        organization_id=organization_id,
         performed_by_id=performed_by_id,
         performed_by_username=performed_by_username,
         performed_by_name=performed_by_name,

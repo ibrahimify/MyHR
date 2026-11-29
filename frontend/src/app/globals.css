@@ -629,3 +629,24 @@ button { color: inherit; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Recognition records keep policy, recipients and status visible together. */
+.recognition-history { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.recognition-toolbar { display: flex; align-items: end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.recognition-toolbar label, .recognition-form > label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
+.recognition-toolbar input, .recognition-toolbar select, .recognition-form input:not([type=checkbox]):not([type=radio]), .recognition-form select, .recognition-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.recognition-form { display: grid; gap: 18px; }
+.recognition-form textarea { min-height: 90px; resize: vertical; }
+.recognition-records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.recognition-record { padding: 20px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+.recognition-record-heading, .recognition-record footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.recognition-record h2 { font-size: 18px; margin: 16px 0 8px; text-transform: none; }
+.recognition-record p { margin: 8px 0 16px; white-space: pre-wrap; }
+.recognition-record time, .recognition-recipients { color: var(--text-muted); }
+.recognition-picker { max-height: 230px; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: 6px; }
+.recognition-picker label { display: flex; gap: 12px; padding: 10px 4px; align-items: center; }
+.recognition-picker small { display: block; color: var(--text-muted); }
+@media (max-width: 600px) { .recognition-history { padding: 16px; } .recognition-toolbar > label { width: 100%; } }
+
+.recognition-dialog { width: min(620px, 100%); height: 100%; overflow-y: auto; background: var(--surface); box-shadow: -16px 0 42px rgb(0 0 0 / 16%); }
+.recognition-dialog .form-dialog-body { padding: 24px; }

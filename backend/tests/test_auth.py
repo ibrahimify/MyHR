@@ -158,6 +158,31 @@ def test_access_token_signature_issuer_and_audience_are_verified(monkeypatch):
     verified = verify_access_token(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token))
     assert verified["sub"] == claims["sub"]
 
+    # Real hosted Auth issued a token ~1 second ahead of the local API clock.
+    slightly_ahead = jwt.encode(
+        {**claims, "iat": now + timedelta(seconds=3)}, private_key, algorithm="ES256"
+    )
+    assert verify_access_token(
+        HTTPAuthorizationCredentials(scheme="Bearer", credentials=slightly_ahead)
+    )["sub"] == claims["sub"]
+
+    for invalid_claims in (
+        {**claims, "iat": now + timedelta(minutes=1)},
+        {**claims, "exp": now - timedelta(minutes=1)},
+        {**claims, "aud": "another-application"},
+        {key: value for key, value in claims.items() if key != "exp"},
+    ):
+        invalid = jwt.encode(invalid_claims, private_key, algorithm="ES256")
+        with pytest.raises(HTTPException) as invalid_error:
+            verify_access_token(HTTPAuthorizationCredentials(scheme="Bearer", credentials=invalid))
+        assert invalid_error.value.status_code == 401
+
+    wrong_key = ec.generate_private_key(ec.SECP256R1())
+    wrong_signature = jwt.encode(claims, wrong_key, algorithm="ES256")
+    with pytest.raises(HTTPException) as signature_error:
+        verify_access_token(HTTPAuthorizationCredentials(scheme="Bearer", credentials=wrong_signature))
+    assert signature_error.value.status_code == 401
+
     wrong_issuer = jwt.encode(
         {**claims, "iss": "https://other.example/auth/v1"},
         private_key,

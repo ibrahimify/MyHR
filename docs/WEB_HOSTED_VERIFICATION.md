@@ -89,3 +89,12 @@ verification. Keep desktop behavior intact. Run focused checks and applicable
 full suites once, then use one read-only reviewer. Update documentation, commit
 and push; merge into web only after checks pass. Do not start promotions, public
 deployment or another feature, and do not commit credentials or temporary files.
+
+
+## Commendations and sanctions follow-up (2026-11-30)
+
+Real browser sign-in and authenticated hosted commendation/sanction issuance,
+cap enforcement, team skips, sanction resolution, tenant denial, six committed
+audit snapshots and zero-residue synthetic cleanup passed. A bounded five-second
+JWT clock tolerance fixes observed fresh-token rejection from small clock skew.
+See [complete milestone evidence and next-chat prompt](WEB_COMMENDATIONS_SANCTIONS.md).

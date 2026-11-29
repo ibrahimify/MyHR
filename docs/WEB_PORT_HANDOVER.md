@@ -139,6 +139,22 @@ PySide6 desktop stays as-is on local SQLite.
   One read-only reviewer found no blocking issues in supplied source/evidence;
   the reviewer could not independently access the filesystem or rerun checks.
 
+## Commendations and sanctions milestone
+
+Implemented shared tenant-scoped services, desktop mutation extraction, API
+endpoints and responsive web workflows on `feature/commendations-sanctions`
+(PR #53), starting from merged PR #52/tag `web-v0.2`. All 332 desktop tests,
+65 backend tests and all 19 browser workflows passed; frontend lint/build passed.
+Real signed-in hosted individual/team issuance, cap/team-skip behavior, sanction
+issuance/resolution, tenant denial, six committed audit snapshots and zero-residue
+cleanup passed on 2026-11-30. A five-second JWT clock tolerance fixes fresh-token
+rejection caused by small Auth/API clock skew. One source-only read-only reviewer
+found no blockers; independent filesystem access was unavailable to it.
+Merge only after the final PR revision passes CI. See
+[milestone evidence, limitations and next prompt](WEB_COMMENDATIONS_SANCTIONS.md).
+Authorized local sign-in is documented in the ignored
+`.scratch/LOCAL_AUTH_HANDOVER.md` when available; never print or commit credentials.
+
 ## Key facts from the API contract (summary)
 
 - 12 tables, integer autoincrement PKs, named enums (Postgres-friendly).
@@ -157,8 +173,8 @@ PySide6 desktop stays as-is on local SQLite.
   (use Alembic instead), and the settings file-copy backup + integrity check
   (drop/replace; Supabase handles backups).
 - Remaining concurrency work: employee references now use atomic tenant
-  counters. Apply the same service pattern to commendation and sanction
-  references before exposing their write endpoints.
+  counters. Commendation and sanction
+  services now use these counters; future reference-based writes must do likewise.
 - Background jobs needed: anomaly-detection demo (sklearn, already out-of-process
   on desktop) and bulk import. Return a job id and poll; never run synchronously.
 - Anomaly scores are human-review-only. The API must never wire them into any
@@ -191,10 +207,10 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
-1. Complete the authenticated milestone release gate: merge only with green
-   checks and tag `web-v0.2` only after merged Web CI passes.
-2. Extend the shared-service pattern to commendations and sanctions, then build
-   promotions and the remaining feature pages.
+1. Complete the PR #53 release gate with green final CI and merge into `web`.
+   Authenticated hosted verification and synthetic cleanup have passed.
+2. Use a new chat for promotions with the prompt in the milestone report.
+   Do not start deployment or another feature during this closeout.
 
 Landing, desktop packaging, deployment, platform administration and final
 parity verification follow after the authenticated boundary is proven.
