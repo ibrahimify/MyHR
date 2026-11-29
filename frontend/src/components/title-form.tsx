@@ -1,0 +1,98 @@
+"use client";
+
+import { FormEvent, useRef, useState } from "react";
+import { BriefcaseBusiness, X } from "lucide-react";
+import { ApiError } from "@/lib/api";
+import {
+  createTitle,
+  DegreeRequirement,
+  IncrementType,
+  JobTitle,
+  JobTitleInput,
+  updateTitle,
+} from "@/lib/titles";
+import { useModalFocus } from "@/lib/use-modal-focus";
+
+export function TitleForm({
+  title,
+  onClose,
+  onSaved,
+}: {
+  title?: JobTitle;
+  onClose: () => void;
+  onSaved: (title: JobTitle, created: boolean) => void;
+}) {
+  const [name, setName] = useState(title?.name ?? "");
+  const [label, setLabel] = useState(title?.label ?? "");
+  const [degree, setDegree] = useState<DegreeRequirement>(title?.degree_requirement ?? "any");
+  const [salaryMin, setSalaryMin] = useState(String(title?.base_salary_min ?? ""));
+  const [salaryMax, setSalaryMax] = useState(String(title?.base_salary_max ?? ""));
+  const [currency, setCurrency] = useState(title?.currency ?? "EUR");
+  const [incrementType, setIncrementType] = useState<IncrementType>(title?.annual_increment_type ?? "percentage");
+  const [incrementValue, setIncrementValue] = useState(String(title?.annual_increment_value ?? 3));
+  const [promotionIncrease, setPromotionIncrease] = useState(String(title?.promotion_salary_increase_pct ?? 15));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const nameRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+
+  useModalFocus(dialogRef, nameRef, onClose, saving);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    const payload: JobTitleInput = {
+      name: name.trim(),
+      label: label.trim(),
+      degree_requirement: degree,
+      base_salary_min: Number(salaryMin),
+      base_salary_max: Number(salaryMax),
+      currency: currency.trim().toUpperCase(),
+      annual_increment_type: incrementType,
+      annual_increment_value: Number(incrementValue),
+      promotion_salary_increase_pct: Number(promotionIncrease),
+    };
+    try {
+      const saved = title
+        ? await updateTitle(title.id, payload)
+        : await createTitle(payload);
+      onSaved(saved, !title);
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : "The title could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && !saving && onClose()}>
+      <section ref={dialogRef} className="form-dialog title-form-dialog" role="dialog" aria-modal="true" aria-labelledby="title-form-heading">
+        <header className="form-dialog-header">
+          <span className="form-dialog-icon"><BriefcaseBusiness size={19} /></span>
+          <div><h2 id="title-form-heading">{title ? "Edit job title" : "Add job title"}</h2><p>Maintain the role label, eligibility, and compensation band.</p></div>
+          <button className="icon-button" onClick={onClose} disabled={saving} aria-label="Close" type="button"><X size={18} /></button>
+        </header>
+        <form onSubmit={submit}>
+          <fieldset><legend>Identity and eligibility</legend><div className="form-grid">
+            <label className="field"><span>Code</span><input ref={nameRef} value={name} onChange={(event) => setName(event.target.value)} required maxLength={50} readOnly={title?.name === "Other"} placeholder="L6" /></label>
+            <label className="field"><span>Display name</span><input value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={100} placeholder="Specialist" /></label>
+            <label className="field full"><span>Minimum degree</span><select value={degree} onChange={(event) => setDegree(event.target.value as DegreeRequirement)}><option value="any">Any degree</option><option value="BSc">BSc</option><option value="MSc">MSc</option><option value="PhD">PhD</option></select></label>
+          </div></fieldset>
+          <fieldset><legend>Compensation</legend><div className="form-grid">
+            <label className="field"><span>Minimum salary</span><input type="number" min="0" step="0.01" value={salaryMin} onChange={(event) => setSalaryMin(event.target.value)} required /></label>
+            <label className="field"><span>Maximum salary</span><input type="number" min="0.01" step="0.01" value={salaryMax} onChange={(event) => setSalaryMax(event.target.value)} required /></label>
+            <label className="field full"><span>Currency</span><input value={currency} onChange={(event) => setCurrency(event.target.value)} required minLength={3} maxLength={3} placeholder="EUR" /></label>
+          </div></fieldset>
+          <fieldset><legend>Progression defaults</legend><div className="form-grid">
+            <label className="field"><span>Annual increment</span><select value={incrementType} onChange={(event) => setIncrementType(event.target.value as IncrementType)}><option value="percentage">Percentage</option><option value="fixed">Fixed amount</option></select></label>
+            <label className="field"><span>{incrementType === "percentage" ? "Increment (%)" : `Increment (${currency || "currency"})`}</span><input type="number" min="0" step="0.01" value={incrementValue} onChange={(event) => setIncrementValue(event.target.value)} required /></label>
+            <label className="field full"><span>Promotion salary increase (%)</span><input type="number" min="0" max="1000" step="0.01" value={promotionIncrease} onChange={(event) => setPromotionIncrease(event.target.value)} required /></label>
+          </div></fieldset>
+          {error && <div className="form-error" role="alert">{error}</div>}
+          <footer className="form-actions"><button className="button button-secondary" onClick={onClose} disabled={saving} type="button">Cancel</button><button className="button button-primary" disabled={saving || !name.trim() || !label.trim() || !salaryMin || !salaryMax || !currency.trim()} type="submit">{saving ? "Saving..." : title ? "Save changes" : "Add title"}</button></footer>
+        </form>
+      </section>
+    </div>
+  );
+}
