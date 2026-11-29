@@ -15,8 +15,9 @@ continues to use local SQLite and remains independently runnable.
 
 > **Current checkpoint:** Supabase authentication, tenant security, employee,
 > organization hierarchy, and job-title workflows are implemented. The first
-> administrator is linked and can sign in. A hosted mutation smoke test and the
-> remaining feature modules are still required. Resume from
+> administrator completed signed-in hosted mutations, tenant isolation and
+> audit verification with synthetic-data cleanup. Remaining feature modules
+> are still required. Resume from
 > [Web Port Handover](docs/WEB_PORT_HANDOVER.md).
 
 ## Project status
@@ -28,11 +29,12 @@ continues to use local SQLite and remains independently runnable.
 | Next.js frontend | Three working feature areas | Responsive employee, organization hierarchy and job-title workspaces |
 | Tenant-ready schema | Deployed | Organization scope, tenant uniqueness and hosted PostgreSQL migration head verified |
 | Database migrations | Verified | SQLite migration tests, PostgreSQL rendering and hosted migration completed |
-| Supabase deployment | Database connected | Hosted schema and rollback-only isolation probe verified |
+| Supabase deployment | Auth/database verified | Signed-in mutations, tenant isolation, audit entries and synthetic cleanup passed |
 | Web authentication and RLS | Implemented and linked | JWT verification, administrator profile mapping, login UI and 14 RLS policies |
 | Production deployment | Not started | Vercel and backend hosting are deliberately deferred |
 
-No hosted web application or production authentication is claimed at this stage.
+The frontend/backend are not publicly deployed. Hosted Supabase Auth and Postgres
+were verified through the locally running app.
 
 ## Architecture
 
@@ -144,19 +146,19 @@ npm run build
 npm run test:e2e
 ```
 
-Verified on the job-title feature branch:
+Verified at the authenticated hosted checkpoint:
 
-- Desktop and shared suite: 332 tests passed, plus 17 subtests.
-- Backend suite: 49 tests passed; 9 focused title tests passed after the closeout fixes.
+- Desktop and shared suite: 332 tests passed (453.20 seconds).
+- Backend suite: 50 tests passed.
 - Frontend lint and production build: passed.
-- Browser suite: 13 tests passed; 3 focused title workflows passed after the
-  closeout fixes. The suite covers employee, organization structure
+- Browser suite: 16 tests passed; 2 focused employee-choice regression checks
+  passed. The suite covers employee, organization structure
   and job-title workflows, loading and failure states, request races, shared
   navigation, theme persistence, keyboard behavior and mobile layout against
   a disposable migrated database.
-- Hosted title probe: restricted-role CRUD, tenant isolation and audit snapshots
-  passed with synthetic data in a rolled-back transaction. Signed-in hosted
-  browser mutation smoke testing remains pending.
+- Hosted integration: signed-in employee, organization and title mutations,
+  tenant isolation, eight committed audit entries and zero-residue synthetic
+  cleanup passed. See [verification evidence](docs/WEB_HOSTED_VERIFICATION.md).
 - GitHub Web CI: checked on the milestone pull request before merge.
 
 ## Tenancy and security
@@ -180,18 +182,17 @@ has been selected; see [Licensing and IP](docs/LICENSING_AND_IP.md).
 
 ## Roadmap
 
-1. Run a signed-in hosted employee, organization structure and title mutation smoke test.
-2. Extend shared services and API endpoints to commendations and sanctions.
-3. Add promotions, audit, import, settings and advisory anomaly workflows.
-4. Add the public product page and deployment configuration.
-5. Package the desktop application as a Windows installer.
-6. Complete parity, security and accessibility verification.
+1. Extend shared services and API endpoints to commendations and sanctions.
+2. Add promotions, audit, import, settings and advisory anomaly workflows.
+3. Add the public product page and deployment configuration.
+4. Package the desktop application as a Windows installer.
+5. Complete parity, security and accessibility verification.
 
 Milestones:
 
 - `web-v0.1`: monorepo and CI scaffold, complete.
-- `web-v0.2`: verified Supabase schema and security boundary, pending the hosted
-  mutation smoke test and release tag.
+- `web-v0.2`: signed-in hosted Supabase integration verified; tag gated on green
+  merged Web CI.
 - `web-v1.0`: feature parity, public entry point and deployable releases.
 
 ## Branches

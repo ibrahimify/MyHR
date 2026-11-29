@@ -87,7 +87,9 @@ PySide6 desktop stays as-is on local SQLite.
   verifies ES256 Supabase JWTs, maps the subject to an active `SystemUser`, and
   reapplies a restricted `myhr_api` role plus tenant claims after every
   transaction. The first Auth administrator is linked and sign-in succeeds.
-  A hosted mutation smoke test is still required before tagging `web-v0.2`.
+  Signed-in hosted verification passed on 2026-11-29; see
+  [verification evidence](WEB_HOSTED_VERIFICATION.md). Tag `web-v0.2` only after
+  the merged revision passes Web CI.
 - Organization structure milestone (implemented and locally verified): shared
   service operations list, create, update and delete tenant-owned units. They
   enforce the desktop parent-type contract, prevent cycles, validate active
@@ -120,6 +122,22 @@ PySide6 desktop stays as-is on local SQLite.
   could not access the filesystem directly. Case-insensitive identity checks
   rely on writes going through the shared title service.
   The full desktop regression suite passed all 332 tests (581.55 seconds).
+- Authenticated hosted milestone (verified 2026-11-29): a real signed-in admin
+  completed employee create/edit and organization/title create/edit/delete
+  against hosted Postgres. Authenticated API checks rejected foreign reads,
+  writes, deletes and relationship assignments; `myhr_api` could not see foreign
+  business or audit fixtures across transaction boundaries. All eight committed
+  audit entries had the expected actor, tenant and before/after snapshots.
+  Synthetic business, audit and foreign-tenant fixtures were removed and zero
+  residue verified; shared reference counters were preserved. Hosted latency
+  exposed an employee edit submission race while choices loaded; Save and the
+  handler now require successfully loaded choices. This proves hosted Auth and
+  database integration with a loopback app, not a deployed public application.
+  See [scope, evidence and next prompt](WEB_HOSTED_VERIFICATION.md).
+  Validation: 332 desktop tests, 50 backend tests, 2 focused browser regressions
+  and all 16 browser tests passed; frontend lint and production build passed.
+  One read-only reviewer found no blocking issues in supplied source/evidence;
+  the reviewer could not independently access the filesystem or rerun checks.
 
 ## Key facts from the API contract (summary)
 
@@ -173,10 +191,9 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
-1. Run authenticated employee, organization structure and title mutations against
-   hosted Postgres, then inspect the audit entries and tenant boundary.
-2. Tag `web-v0.2` after the hosted smoke test and Web CI pass.
-3. Extend the shared-service pattern to commendations and sanctions, then build
+1. Complete the authenticated milestone release gate: merge only with green
+   checks and tag `web-v0.2` only after merged Web CI passes.
+2. Extend the shared-service pattern to commendations and sanctions, then build
    promotions and the remaining feature pages.
 
 Landing, desktop packaging, deployment, platform administration and final

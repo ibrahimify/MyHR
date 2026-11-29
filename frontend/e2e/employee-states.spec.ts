@@ -3,6 +3,60 @@ import { expect, Page, test } from "@playwright/test";
 const ada = employee(1, "DEMO-EMP-0001", "Ada", "Lovelace", "Software Engineer");
 const grace = employee(2, "DEMO-EMP-0002", "Grace", "Hopper", "Systems Analyst");
 
+test("waits for edit choices before saving and preserves relationships", async ({ page }) => {
+  await mockEmployees(page, [ada]);
+  let releaseOptions!: () => void;
+  const optionsGate = new Promise<void>((resolve) => { releaseOptions = resolve; });
+  await page.route("**/api/employees/options", async (route) => {
+    await optionsGate;
+    await route.fulfill({ json: {
+      titles: [{ id: 1, label: "Local Demo Specialist" }],
+      org_units: [{ id: 1, label: "Local Demo Engineering" }],
+      managers: [],
+    } });
+  });
+  const patches: Record<string, unknown>[] = [];
+  await page.route("**/api/employees/1", async (route) => {
+    if (route.request().method() === "PATCH") {
+      const patch = route.request().postDataJSON() as Record<string, unknown>;
+      patches.push(patch);
+      await route.fulfill({ json: { ...ada, ...patch } });
+    } else {
+      await route.fulfill({ json: ada });
+    }
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Edit employee" });
+  await dialog.getByLabel("Position").fill("Updated Engineer");
+  const save = dialog.getByRole("button", { name: "Save changes" });
+  await expect(save).toBeDisabled();
+  await dialog.locator("form").dispatchEvent("submit");
+  expect(patches).toHaveLength(0);
+  releaseOptions();
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Ada Lovelace was updated");
+  expect(patches).toHaveLength(1);
+  expect(patches[0]).toMatchObject({
+    position: "Updated Engineer", title_id: 1, org_unit_id: 1, reports_to_id: null,
+  });
+});
+
+test("prevents saving when employee choices cannot be loaded", async ({ page }) => {
+  await mockEmployees(page, [ada]);
+  await page.route("**/api/employees/options", (route) => route.fulfill({
+    status: 503, json: { detail: "Reference choices unavailable." },
+  }));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Edit employee" });
+  await expect(dialog.getByRole("alert")).toContainText("Reference choices unavailable.");
+  await expect(dialog.getByRole("button", { name: "Save changes" })).toBeDisabled();
+});
+
 test("shows loading, empty, and API error states", async ({ page }) => {
   let releaseLoading!: () => void;
   const loadingGate = new Promise<void>((resolve) => {
