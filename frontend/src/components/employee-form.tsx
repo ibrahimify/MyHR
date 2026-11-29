@@ -87,6 +87,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving || !options || optionsError) return;
     setSaving(true);
     setError("");
     const data = new FormData(event.currentTarget);
@@ -289,7 +290,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
             </button>
             <button
               className="button button-primary"
-              disabled={saving}
+              disabled={saving || !options || Boolean(optionsError)}
               type="submit"
             >
               {saving && <LoaderCircle className="spin" size={17} />}
