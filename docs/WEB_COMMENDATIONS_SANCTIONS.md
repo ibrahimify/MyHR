@@ -36,68 +36,122 @@ No promotions workflow, deployment, schema migration or research work is include
   and an unusable password; this does not provision hosted authentication.
   Legacy desktop user objects without `organization_id` retain default tenant 1.
 
-## Validation evidence
+## Validation evidence (closeout 2026-11-30)
 
-- Backend full suite: 65 passed (one upstream AnyIO/Starlette deprecation warning).
-- Focused recognition and demo-seed checks after enabling attribution: 18 passed.
-- Frontend lint and production build: passed.
-- Browser full suite: 18 passed, one test failed because its success selector
-  also matched the loading status. The selector was narrowed; all three focused
-  recognition tests subsequently passed, including the real SQLite individual/
-  team issue and sanction resolution workflow, mobile overflow, failed choices
-  and validation-error preservation. The other 16 browser workflows passed in
-  the full run. Screenshots stayed in ignored Playwright output.
-- A focused desktop sanction issuance smoke test passed after fixing legacy
-  actor compatibility. The first full desktop attempt was interrupted when a
-  legacy user object opened an error dialog; the full rerun passed all 332 tests
-  in 389.47 seconds. Final recognition checks after preserving desktop audit
-  descriptions passed 15/15; final demo-seed checks passed 3/3.
-- Hosted rollback-only synthetic probe: migration head `7d85d8f90680`; as
-  `myhr_api`/HR officer, three awards received unique atomic references, a fourth
-  was rejected, foreign relationships and resolution were rejected, own sanction
-  issuance/resolution passed, five audit snapshots had expected actor/tenant,
-  role context reapplied after service commits/rollbacks. An outer transaction
-  rolled back all fixtures and assertions found zero synthetic tenant/audit
-  residue. No DDL was applied. This probe did not authenticate through JWT.
-- One read-only reviewer found no blocking defects in supplied service/API source,
-  transaction-helper details and frontend mutation code. This was source-only:
-  filesystem/tests were unavailable to the reviewer and some rendering/dependency
-  behavior was summarized. It is not independent hosted verification.
+- Desktop: all 332 tests passed in 389.47 seconds. The first attempt was
+  interrupted at a legacy-user error dialog; the compatibility fallback fixed
+  it. A focused desktop sanction issuance check passed as well.
+- Backend: all 65 tests passed; the complete suite passed again in 11.40 seconds
+  after the genuine hosted-auth failure fix below. Final focused recognition
+  checks passed 15/15 and demo seed checks 3/3. One upstream AnyIO/Starlette
+  deprecation warning remains.
+- Frontend lint and production build passed. The final browser suite passed
+  all 19 workflows in CI (29.8 seconds), after correcting an ambiguous test
+  selector. Three focused recognition workflows also passed locally. The suite
+  exercises actual disposable SQLite mutations, mobile overflow, failed choices
+  and preservation of input after server validation errors.
+- Web CI run `46319830630` passed all four jobs on implementation `4eb3a09`.
+  PR #53 must also pass its final revision before merge into `web`.
+- One read-only reviewer found no blocking defects in supplied service/API
+  source, transaction-helper details, frontend mutation code and the final
+  clock-tolerance delta. This was source-only: reviewer filesystem/tests were
+  unavailable and some rendering/dependency behavior was summarized.
+
+### Authenticated hosted verification
+
+The final coherent run used the real administrator account through the normal
+Next.js sign-in UI, real Supabase Auth, ES256 bearer tokens and the unchanged
+server-owned active-profile/tenant resolution. The app ran on loopback ports
+3000/8000 against hosted project `wqtrnxljvpvudhdblsrf`. No dependency override,
+fabricated JWT or local auth mode was used. Migration head remained
+`7d85d8f90680`; no DDL or migration was applied.
+
+Synthetic fixtures used a random `REC-` prefix. Own/foreign employees and titles,
+a foreign organization/user, award, sanction and audit entry were committed as
+bounded fixtures. Only these marked records were operated on.
+
+1. Through the signed-in browser, issue an individual category-1 award and a
+   category-3 team award to two synthetic employees. Read committed history.
+2. Through the authenticated API, issue the first employee's third award,
+   reject a fourth with 409, then issue a team award that skips this capped
+   employee and awards only the eligible second employee. Four award references
+   are distinct.
+3. Through the signed-in browser, issue a written warning with a four-month
+   delay and resolve it through the confirmation dialog. Read the committed
+   resolved status back through the authenticated API. Reject repeated
+   resolution with 409 and foreign-tenant resolution with 404.
+4. Reject foreign employee assignments on individual/team issuance with 422.
+   Confirm foreign awards, sanctions and employee choices are absent from lists;
+   reject unauthenticated history with 401. Earlier checks also rejected all
+   five tested read/write routes without bearer tokens.
+5. Independently inspect all six committed audit entries (four award issues,
+   sanction issue/resolve): expected tenant, actor ID, actor username/name,
+   parseable snapshots and create/resolve before/after semantics. The resolve
+   snapshot changes false to true and includes its timestamp. The foreign
+   sanction remains unresolved and its award remains unchanged.
+6. As `myhr_api`, verify foreign employees, awards, award-recipient links,
+   sanctions and audits are invisible before and after commit and rollback,
+   with the restricted role reapplied on every transaction.
+7. Remove only the run-owned fixtures and audit rows, then assert zero remaining
+   marked awards, sanctions, employees, titles, audit entries and organizations.
+   Preserve shared reference counters to prevent reference reuse.
+
+All checks above passed. Interrupted driver attempts completed the same bounded
+cleanup. Tokens stayed in memory and browser contexts were closed. Temporary
+helpers, fixture manifests and Playwright outputs remain Git-ignored. The
+separate rollback-only HR-officer database-role probe also passed cap,
+references, issuance/resolution, audit snapshots, foreign denial and rollback.
+
+### Genuine failure found and fixed
+
+Supabase accepted sign-in but a freshly issued token had `iat` approximately
+1.1 seconds ahead of the local API clock. Immediate API requests intermittently
+returned 401. JWT validation now uses a bounded five-second clock tolerance.
+Signature, allowed algorithms, issuer, audience and required claims remain
+strict. PyJWT applies this tolerance to time claims, including up to five
+seconds past expiry. Regression checks accept small issuance skew and reject a
+one-minute future issuance, one-minute expiry, wrong audience, missing expiry
+and wrong signing key. Hosted verification passed after the fix.
+
+Temporary driver failures were also corrected: an ambiguous success/loading
+selector and a shell-encoded middle-dot expectation were test-driver issues.
+They do not represent product behavior failures.
 
 ## Release gate and limitations
 
-Real Supabase JWT-authenticated hosted issuance and resolution, committed audit
-inspection and bounded cleanup remain BLOCKED on sign-in access. The previous
-browser session was unavailable. A dedicated interactive browser launch was
-blocked by local policy. No token was fabricated, credential printed or Auth
-account created. The existing ignored database connection was sufficient only
-for the rollback-only database-role probe.
+Authenticated hosted verification and cleanup passed. Merge PR #53 only after
+its final revision has green CI. The original checkpoint remains PR #52 and
+tag `web-v0.2`; no new milestone tag is required for this feature increment.
 
-Do not merge this milestone into `web` until the authenticated hosted gate,
-current PR CI all pass. The desktop rerun passed. Preserve shared reference
-counters during committed synthetic cleanup. No new milestone tag is warranted.
+History is unpaginated and employee options use per-employee count queries.
+Separate real signed-in HR-officer/second-tenant accounts and concurrent hosted
+request stress were not exercised. SQLite cannot supply PostgreSQL row-lock
+semantics; desktop remains a local single-operator workflow. This verifies
+hosted Auth/database integration with a loopback app, not public deployment.
 
-History is currently unpaginated and employee options use per-employee count
-queries. Separate real signed-in HR-officer/second-tenant accounts and concurrent
-hosted request stress have not been exercised. SQLite cannot supply PostgreSQL
-row-lock semantics; desktop remains a local single-operator workflow.
+The user authorized ongoing MyHR sign-in. When available, use the Windows-user
+DPAPI-encrypted local credential described in `.scratch/LOCAL_AUTH_HANDOVER.md`.
+It is hidden and Git-ignored; never print/decrypt it to disk or commit it.
+Re-use that local authorization for scoped MyHR work without routine sign-in
+questions. No account identity or credential value belongs in this report.
 
-## Handover / next prompt
+## Handover / next major milestone prompt
 
-Continue this milestone in the current chat if access becomes available. If a
-new chat is necessary before release, use:
+Use a new chat after this PR has merged:
 
-> Continue MyHR Web commendations/sanctions closeout. Read AGENTS.md,
-> docs/WEB_PORT_HANDOVER.md and docs/WEB_COMMENDATIONS_SANCTIONS.md. Preserve
-> feature/commendations-sanctions and inspect its PR/checks. Complete the real
-> JWT-authenticated hosted issuance/resolution gate with synthetic records,
-> inspect committed audit snapshots, verify tenant denial and clean up fixtures
-> while preserving reference counters. Confirm desktop and CI results. Fix
-> genuine failures, update evidence, commit/push and merge into web only after
-> every release gate passes. Do not start promotions or deployment.
+> Continue MyHR Web: promotions milestone. Read AGENTS.md,
+> docs/WEB_PORT_HANDOVER.md, docs/WEB_HOSTED_VERIFICATION.md and
+> docs/WEB_COMMENDATIONS_SANCTIONS.md. Confirm PR #53 merged into web with
+> green checks; preserve existing work and the web-v0.2 baseline. Inspect the
+> desktop promotion policy and workflows, then extract tenant-scoped shared
+> services and add consistent APIs/web workflows with relationship, eligibility,
+> concurrency and audit protections. Preserve desktop policy and behavior.
+> Verify tenant isolation and real authenticated hosted mutations using only
+> synthetic records, then clean them up. Use the authorized encrypted local
+> sign-in credential when present; never print or commit it. Run focused and
+> applicable full checks, use one final read-only reviewer, update documentation,
+> commit/push, and merge the PR into web only after checks pass. Do not start
+> deployment or another feature. Finish with a handover and the next prompt.
 
-Recommended settings: Code mode, High reasoning, current model/permissions,
-one implementation agent and one final read-only reviewer. A source-only
-review has already been performed; do not imply it was a filesystem audit.
-After this milestone merges, use a new chat for promotions with a fresh scope
-and handover. Do not start that milestone during this closeout.
+Recommended settings: Code mode, High reasoning, current model and permissions,
+one implementation agent and one final read-only reviewer.

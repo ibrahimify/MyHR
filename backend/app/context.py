@@ -63,6 +63,9 @@ def verify_access_token(
             algorithms=["RS256", "ES256"],
             audience="authenticated",
             issuer=issuer,
+            # Hosted Auth and API clocks can differ by a few seconds. Keep a
+            # small bounded tolerance without relaxing identity/signature checks.
+            leeway=5,
             options={"require": ["sub", "exp", "iat", "iss", "aud"]},
         )
     except jwt.PyJWTError as exc:
