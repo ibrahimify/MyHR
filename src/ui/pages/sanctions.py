@@ -9,6 +9,8 @@ Sanctions Page
 
 import math
 
+from src.services.recognition_service import RecognitionActor, issue_sanction, resolve_sanction
+
 from sqlalchemy import func
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
@@ -47,7 +49,7 @@ from src.ui.styles import (
     alert_ss,
 )
 from src.ui.theme import THEME_DARK, tokens
-from src.database.connection import get_session, generate_sanction_ref, log_action, is_other_employee
+from src.database.connection import get_session, is_other_employee
 from src.database.models import Employee, Sanction
 from datetime import datetime
 
@@ -498,15 +500,8 @@ class ActiveSanctionsTab(QWidget):
 
         session = get_session()
         try:
-            s = session.query(Sanction).filter_by(id=sanction_id).first()
-            s.is_resolved = True
-            s.resolved_at = utc_now()
-            log_action(
-                session, action="sanction.resolve", performed_by_id=self.user.id,
-                target_table="sanction", target_id=sanction_id,
-                description=f"Sanction {s.sanction_ref} marked as resolved for {s.employee.full_name}"
-            )
-            session.commit()
+            resolve_sanction(session, RecognitionActor(
+                getattr(self.user, "organization_id", 1), self.user.id, self.user.role), sanction_id)
             self.refresh()
         except Exception as e:
             session.rollback()
@@ -1103,27 +1098,13 @@ class IssueSanctionTab(QWidget):
 
         session = get_session()
         try:
-            emp = session.query(Employee).filter_by(id=emp_id).first()
-            ref = generate_sanction_ref(session)
-
-            sanction = Sanction(
-                sanction_ref=ref,
-                employee_id=emp_id,
-                sanction_type=sanction_type,
-                reason=reason,
-                delay_months=delay,
-                issued_by_id=self.user.id,
-            )
-            session.add(sanction)
-            session.flush()
-
-            log_action(
-                session, action="sanction.issue", performed_by_id=self.user.id,
-                target_table="sanction", target_id=sanction.id,
-                description=f"Sanction issued [{ref}]: {sanction.sanction_type} to {emp.full_name} (+{delay} months)"
-            )
-
-            session.commit()
+            result = issue_sanction(session, RecognitionActor(
+                getattr(self.user, "organization_id", 1), self.user.id, self.user.role), {
+                "employee_id": emp_id, "sanction_type": sanction_type,
+                "reason": reason, "delay_months": delay,
+            })
+            ref = result["reference"]
+            emp = session.get(Employee, emp_id)
             _information(self, t("success"),
                 t("sanction_issued_success", ref=ref, name=emp.full_name, count=delay))
             self._clear()

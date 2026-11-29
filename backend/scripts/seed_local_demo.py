@@ -149,9 +149,12 @@ def _seed(session: Session, organization_id: int) -> SeedResult:
             password_hash="!local-demo-login-disabled",
             role="admin",
             full_name="Local Demo Actor",
-            is_active=False,
+            # Attribution for local mutations; no Auth subject or usable password.
+            is_active=True,
         ))
         counts["users"] += 1
+    else:
+        actor.is_active = True
 
     employees: dict[str, Employee] = {}
     employee_rows = (

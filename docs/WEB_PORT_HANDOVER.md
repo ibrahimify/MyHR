@@ -139,6 +139,15 @@ PySide6 desktop stays as-is on local SQLite.
   One read-only reviewer found no blocking issues in supplied source/evidence;
   the reviewer could not independently access the filesystem or rerun checks.
 
+## Commendations and sanctions work in progress
+
+Shared services, desktop mutation extraction, API endpoints and responsive web
+workflows are implemented on `feature/commendations-sanctions`, starting from
+PR #52/tag `web-v0.2`. Local checks and rollback-only hosted database-role checks
+have passed; real JWT-authenticated hosted mutations remain pending sign-in
+access. Do not merge until this gate, desktop regression and current CI pass.
+See [milestone evidence and continuation prompt](WEB_COMMENDATIONS_SANCTIONS.md).
+
 ## Key facts from the API contract (summary)
 
 - 12 tables, integer autoincrement PKs, named enums (Postgres-friendly).
@@ -191,9 +200,9 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
-1. Complete the authenticated milestone release gate: merge only with green
-   checks and tag `web-v0.2` only after merged Web CI passes.
-2. Extend the shared-service pattern to commendations and sanctions, then build
+1. Close out commendations and sanctions using the linked milestone report.
+   PR #52 and `web-v0.2` are confirmed completed starting checkpoints.
+2. Only after that milestone passes all gates and merges, use a new chat for
    promotions and the remaining feature pages.
 
 Landing, desktop packaging, deployment, platform administration and final

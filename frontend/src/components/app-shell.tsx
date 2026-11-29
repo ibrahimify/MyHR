@@ -38,13 +38,13 @@ const navigationGroups = [
     label: "Growth",
     items: [
       { label: "Promotions", icon: TrendingUp },
-      { label: "Commendations", icon: Award },
+      { label: "Commendations", icon: Award, href: "/commendations" },
     ],
   },
   {
     label: "Compliance",
     items: [
-      { label: "Sanctions", icon: TriangleAlert },
+      { label: "Sanctions", icon: TriangleAlert, href: "/sanctions" },
       { label: "Audit log", icon: ClipboardList },
       { label: "Anomaly review", icon: Search },
     ],
@@ -66,7 +66,7 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy" | "/titles";
+  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();

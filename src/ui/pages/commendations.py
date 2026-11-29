@@ -46,13 +46,12 @@ from src.ui.styles import (
 )
 from src.ui.theme import THEME_DARK, tokens
 from src.database.connection import (
-    get_session, generate_commendation_ref, log_action,
-    can_receive_commendation, count_commendations_in_current_role,
+    get_session, count_commendations_in_current_role,
     count_commendations_in_current_role_batch,
     is_other_employee
 )
-from src.database.models import Employee, Commendation, CommendationEmployee
-from datetime import datetime
+from src.database.models import Employee, Commendation
+from src.services.recognition_service import RecognitionActor, issue_commendation
 
 
 CATEGORIES = {
@@ -664,55 +663,14 @@ class IssueCommendationTab(QWidget):
 
         session = get_session()
         try:
-            skipped_names = []
-
-            if self.mode == "single":
-                emp = session.query(Employee).filter_by(id=target_ids[0]).first()
-                if not can_receive_commendation(emp, session):
-                    _warning(self, t("warning"), t("max_commendations_reached"))
-                    return
-            else:
-                # Team award: skip maxed employees, award the rest
-                eligible_ids = []
-                for eid in target_ids:
-                    emp = session.query(Employee).filter_by(id=eid).first()
-                    if can_receive_commendation(emp, session):
-                        eligible_ids.append(eid)
-                    else:
-                        skipped_names.append(emp.full_name)
-
-                if not eligible_ids:
-                    _warning(self, t("warning"),
-                        t("all_selected_max_commendations"))
-                    return
-                target_ids = eligible_ids
-
-            ref = generate_commendation_ref(session)
-            comm = Commendation(
-                commendation_ref=ref,
-                title=title_text,
-                description=desc_text,
-                category=cat_id,
-                months_impact=cat["months"],
-                is_team_award=(len(target_ids) > 1),
-                issued_by_id=self.user.id,
-            )
-            session.add(comm)
-            session.flush()
-
-            names = []
-            for eid in target_ids:
-                session.add(CommendationEmployee(commendation_id=comm.id, employee_id=eid))
-                emp = session.query(Employee).filter_by(id=eid).first()
-                names.append(emp.full_name)
-
-            log_action(
-                session, action="commendation.issue", performed_by_id=self.user.id,
-                target_table="commendation", target_id=comm.id,
-                description=f"Commendation issued [{ref}]: '{title_text}' (Cat {cat_id}, {cat['months']}mo) to {', '.join(names)}"
-            )
-
-            session.commit()
+            result = issue_commendation(session, RecognitionActor(
+                getattr(self.user, "organization_id", 1), self.user.id, self.user.role), {
+                "title": title_text, "description": desc_text,
+                "category": cat_id, "employee_ids": target_ids,
+            })
+            ref = result["reference"]
+            skipped_names = result["skipped"]
+            target_ids = result["employee_ids"]
 
             msg = t(
                 "commendation_issued_success",
