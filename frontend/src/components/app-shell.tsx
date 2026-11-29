@@ -4,6 +4,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Award,
+  BriefcaseBusiness,
   Building2,
   ClipboardList,
   CloudUpload,
@@ -54,7 +55,10 @@ const navigationGroups = [
   },
   {
     label: "System",
-    items: [{ label: "Settings", icon: Settings }],
+    items: [
+      { label: "Job titles", icon: BriefcaseBusiness, href: "/titles" },
+      { label: "Settings", icon: Settings },
+    ],
   },
 ];
 
@@ -62,7 +66,7 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy";
+  activePath: "/" | "/org-hierarchy" | "/titles";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();
