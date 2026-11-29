@@ -1,10 +1,6 @@
-import { getAccessToken } from "@/lib/supabase";
+import { apiRequest } from "@/lib/api";
 
-const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
-)
-  .trim()
-  .replace(/\/$/, "");
+export { ApiError } from "@/lib/api";
 
 export type EmployeeStatus = "active" | "inactive" | "on_leave" | "terminated";
 export type Degree = "BSc" | "MSc" | "PhD" | "Other";
@@ -73,51 +69,11 @@ export type EmployeeOptions = {
   managers: EmployeeOption[];
 };
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-  ) {
-    super(message);
-  }
-}
-
 function normalize(employee: EmployeeWire): Employee {
   return {
     ...employee,
     full_name: `${employee.first_name} ${employee.last_name}`.trim(),
   };
-}
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const accessToken = await getAccessToken();
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      ...init?.headers,
-    },
-  });
-  if (!response.ok) {
-    let message = `Request failed with status ${response.status}.`;
-    try {
-      const body = (await response.json()) as {
-        detail?: string | Array<{ msg?: string }>;
-      };
-      if (typeof body.detail === "string") message = body.detail;
-      else if (Array.isArray(body.detail))
-        message =
-          body.detail
-            .map((item) => item.msg)
-            .filter(Boolean)
-            .join(" ") || message;
-    } catch {
-      // Keep the status-based message when the response has no JSON body.
-    }
-    throw new ApiError(message, response.status);
-  }
-  return response.json() as Promise<T>;
 }
 
 export async function listEmployees(options: {
@@ -133,7 +89,7 @@ export async function listEmployees(options: {
   });
   if (options.search) params.set("search", options.search);
   if (options.status) params.set("status", options.status);
-  const result = await request<
+  const result = await apiRequest<
     Omit<EmployeePage, "pages" | "items"> & { items: EmployeeWire[] }
   >(`/api/employees?${params}`, { signal: options.signal });
   return {
@@ -148,19 +104,19 @@ export async function getEmployee(
   signal?: AbortSignal,
 ): Promise<Employee> {
   return normalize(
-    await request<EmployeeWire>(`/api/employees/${id}`, { signal }),
+    await apiRequest<EmployeeWire>(`/api/employees/${id}`, { signal }),
   );
 }
 
 export async function getEmployeeOptions(
   signal?: AbortSignal,
 ): Promise<EmployeeOptions> {
-  return request<EmployeeOptions>("/api/employees/options", { signal });
+  return apiRequest<EmployeeOptions>("/api/employees/options", { signal });
 }
 
 export async function createEmployee(input: EmployeeInput): Promise<Employee> {
   return normalize(
-    await request<EmployeeWire>("/api/employees", {
+    await apiRequest<EmployeeWire>("/api/employees", {
       method: "POST",
       body: JSON.stringify(input),
     }),
@@ -172,7 +128,7 @@ export async function updateEmployee(
   input: Partial<EmployeeInput>,
 ): Promise<Employee> {
   return normalize(
-    await request<EmployeeWire>(`/api/employees/${id}`, {
+    await apiRequest<EmployeeWire>(`/api/employees/${id}`, {
       method: "PATCH",
       body: JSON.stringify(input),
     }),

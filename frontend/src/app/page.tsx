@@ -3,34 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
-  Award,
-  Building2,
   ChevronLeft,
   ChevronRight,
   CircleCheck,
-  ClipboardList,
-  CloudUpload,
-  LayoutDashboard,
   Mail,
-  Menu,
-  LogOut,
-  Network,
   Pencil,
   Phone,
   Plus,
   RefreshCw,
   Search,
-  Settings,
   ShieldCheck,
-  TrendingUp,
-  TriangleAlert,
   UserRound,
   UsersRound,
-  X,
 } from "lucide-react";
+import { AppShell } from "@/components/app-shell";
 import { EmployeeForm } from "@/components/employee-form";
 import { RequireAuth, useAuth } from "@/components/auth-provider";
-import { ThemeToggle } from "@/components/theme-toggle";
 import {
   ApiError,
   Employee,
@@ -48,43 +36,6 @@ const emptyPage: EmployeePage = {
   pages: 1,
 };
 
-const navigationGroups = [
-  {
-    label: "Overview",
-    items: [{ label: "Dashboard", icon: LayoutDashboard }],
-  },
-  {
-    label: "People",
-    items: [
-      { label: "Employees", icon: UsersRound, active: true },
-      { label: "Org hierarchy", icon: Network },
-    ],
-  },
-  {
-    label: "Growth",
-    items: [
-      { label: "Promotions", icon: TrendingUp },
-      { label: "Commendations", icon: Award },
-    ],
-  },
-  {
-    label: "Compliance",
-    items: [
-      { label: "Sanctions", icon: TriangleAlert },
-      { label: "Audit log", icon: ClipboardList },
-      { label: "Anomaly review", icon: Search },
-    ],
-  },
-  {
-    label: "Data",
-    items: [{ label: "Import data", icon: CloudUpload }],
-  },
-  {
-    label: "System",
-    items: [{ label: "Settings", icon: Settings }],
-  },
-];
-
 export default function Home() {
   return (
     <RequireAuth>
@@ -94,8 +45,7 @@ export default function Home() {
 }
 
 function EmployeeDirectory() {
-  const { user, signOut } = useAuth();
-  const [navigationOpen, setNavigationOpen] = useState(false);
+  const { user } = useAuth();
   const [employees, setEmployees] = useState(emptyPage);
   const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");
@@ -113,8 +63,6 @@ function EmployeeDirectory() {
   const [notice, setNotice] = useState("");
   const listRequestSequence = useRef(0);
   const detailRequestSequence = useRef(0);
-  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const sidebarBodyRef = useRef<HTMLDivElement>(null);
 
   const loadEmployees = useCallback(
     (signal?: AbortSignal) => {
@@ -212,138 +160,8 @@ function EmployeeDirectory() {
     const timer = window.setTimeout(() => setNotice(""), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
-  useEffect(() => {
-    if (!navigationOpen) return;
-    const trigger = mobileMenuButtonRef.current;
-    const drawer = sidebarBodyRef.current;
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setNavigationOpen(false);
-        return;
-      }
-      if (event.key !== "Tab" || !drawer || !trigger) return;
-      const drawerControls = Array.from(
-        drawer.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      const controls = [trigger, ...drawerControls];
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
-      trigger?.focus();
-    };
-  }, [navigationOpen]);
-
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="sidebar-heading">
-          <a className="brand" href="#main" aria-label="MyHR employees">
-            <span className="brand-mark">
-              <Building2 size={21} />
-            </span>
-            <span>
-              <b>MyHR.</b>
-              <small>Employee Management</small>
-            </span>
-          </a>
-          <button
-            className="mobile-menu-button"
-            ref={mobileMenuButtonRef}
-            onClick={() => setNavigationOpen((open) => !open)}
-            aria-controls="mobile-navigation"
-            aria-expanded={navigationOpen}
-            aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
-            type="button"
-          >
-            {navigationOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-        <div
-          className={`sidebar-body ${navigationOpen ? "open" : ""}`}
-          id="mobile-navigation"
-          ref={sidebarBodyRef}
-        >
-          <nav aria-label="Main navigation">
-            {navigationGroups.map((group) => (
-              <div className="nav-group" key={group.label}>
-                <div className="nav-section-heading">
-                  <span>{group.label}</span>
-                  <i />
-                </div>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  return item.active ? (
-                    <a
-                      className="nav-item active"
-                      href="#employees"
-                      key={item.label}
-                      onClick={() => setNavigationOpen(false)}
-                    >
-                      <Icon size={18} />
-                      <span>{item.label}</span>
-                    </a>
-                  ) : (
-                    <button
-                      className="nav-item"
-                      disabled
-                      key={item.label}
-                      title={`${item.label} is not yet available on the web`}
-                      type="button"
-                    >
-                      <Icon size={18} />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
-          <div className="sidebar-footer">
-            <div className="identity-card">
-              <span className="avatar">{initials(user?.email ?? "Local operator")}</span>
-              <span>
-                <b>{user?.email?.split("@")[0] ?? "Local operator"}</b>
-                <small>{user ? "Authenticated user" : "Local development"}</small>
-              </span>
-            </div>
-            <ThemeToggle />
-            {user && (
-              <button
-                className="logout-button"
-                onClick={() => void signOut()}
-                type="button"
-              >
-                <LogOut size={17} />
-                Sign out
-              </button>
-            )}
-          </div>
-        </div>
-      </aside>
-      <main
-        aria-hidden={navigationOpen ? true : undefined}
-        className="workspace"
-        id="main"
-        inert={navigationOpen ? true : undefined}
-      >
+    <AppShell activePath="/">
         <header className="page-header">
           <div>
             <p className="breadcrumb">People <ChevronRight size={13} /> Employees</p>
@@ -566,7 +384,6 @@ function EmployeeDirectory() {
             ? "Organization access is resolved from your verified account."
             : "Local development uses isolated demonstration data."}
         </footer>
-      </main>
       {formEmployee !== undefined && (
         <EmployeeForm
           employee={formEmployee}
@@ -590,7 +407,7 @@ function EmployeeDirectory() {
           {notice}
         </div>
       )}
-    </div>
+    </AppShell>
   );
 }
 

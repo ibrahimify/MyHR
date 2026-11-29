@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.routers.employees import router as employee_router
+from app.routers.org_units import router as org_unit_router
 
 # Reuse the existing desktop packages. Imported here to confirm the backend
 # can reference them; the model and policy modules are not re-declared.
@@ -30,10 +31,11 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
     application.include_router(employee_router)
+    application.include_router(org_unit_router)
 
     @application.get("/health", tags=["system"])
     def health() -> dict:
