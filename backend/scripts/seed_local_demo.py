@@ -114,7 +114,13 @@ def _seed(session: Session, organization_id: int) -> SeedResult:
         titles[title.name] = title
 
     units: dict[str, OrgUnit] = {}
-    for name in ("Local Demo Engineering", "Local Demo Operations"):
+    unit_rows = (
+        ("MyHR Demo Organization", "organization", None),
+        ("Product and Operations", "division", "MyHR Demo Organization"),
+        ("Local Demo Engineering", "department", "Product and Operations"),
+        ("Local Demo Operations", "department", "Product and Operations"),
+    )
+    for name, unit_type, parent_name in unit_rows:
         unit = session.query(OrgUnit).filter_by(
             organization_id=organization_id, name=name
         ).first()
@@ -122,11 +128,15 @@ def _seed(session: Session, organization_id: int) -> SeedResult:
             unit = OrgUnit(
                 organization_id=organization_id,
                 name=name,
-                unit_type="department",
+                unit_type=unit_type,
+                parent_id=units[parent_name].id if parent_name else None,
             )
             session.add(unit)
             session.flush()
             counts["org_units"] += 1
+        else:
+            unit.unit_type = unit_type
+            unit.parent_id = units[parent_name].id if parent_name else None
         units[name] = unit
 
     actor = session.query(SystemUser).filter_by(
@@ -173,6 +183,11 @@ def _seed(session: Session, organization_id: int) -> SeedResult:
             session.flush()
             counts["employees"] += 1
         employees[employee_id] = employee
+
+    units["MyHR Demo Organization"].head_employee_id = employees["DEMO-EMP-0001"].id
+    units["Product and Operations"].head_employee_id = employees["DEMO-EMP-0001"].id
+    units["Local Demo Engineering"].head_employee_id = employees["DEMO-EMP-0001"].id
+    units["Local Demo Operations"].head_employee_id = employees["DEMO-EMP-0003"].id
 
     return SeedResult(**counts)
 

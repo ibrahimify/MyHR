@@ -46,7 +46,7 @@ def test_seed_is_idempotent_and_marks_actor_login_inactive(tmp_path, monkeypatch
     second = seed_local_demo(database_url)
 
     assert first.titles == 2
-    assert first.org_units == 2
+    assert first.org_units == 4
     assert first.users == 1
     assert first.employees == 3
     assert second.titles == 0
@@ -58,12 +58,20 @@ def test_seed_is_idempotent_and_marks_actor_login_inactive(tmp_path, monkeypatch
     with Session(engine) as session:
         assert session.query(Title).filter(Title.name.like("DEMO-%")).count() == 2
         assert session.query(OrgUnit).filter(OrgUnit.name.like("Local Demo %")).count() == 2
+        root = session.query(OrgUnit).filter_by(name="MyHR Demo Organization").one()
+        division = session.query(OrgUnit).filter_by(name="Product and Operations").one()
+        engineering = session.query(OrgUnit).filter_by(name="Local Demo Engineering").one()
+        assert root.parent_id is None
+        assert division.parent_id == root.id
+        assert engineering.parent_id == division.id
         employees = session.query(Employee).filter(
             Employee.employee_id.like("DEMO-EMP-%")
         ).order_by(Employee.employee_id).all()
         assert len(employees) == 3
         assert employees[1].reports_to_id == employees[0].id
         assert employees[2].reports_to_id == employees[0].id
+        assert root.head_employee_id == employees[0].id
+        assert engineering.head_employee_id == employees[0].id
         actor = session.query(SystemUser).filter_by(username="local-demo-actor").one()
         assert actor.is_active is False
         assert actor.password_hash == "!local-demo-login-disabled"
