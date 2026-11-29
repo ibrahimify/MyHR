@@ -6,7 +6,9 @@ from datetime import datetime
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -284,3 +286,21 @@ def test_fallback_title_cannot_be_renamed_or_deleted(api):
     assert client.patch(f"/api/titles/{fallback_id}", json={"name": "Misc"}).status_code == 409
     assert client.delete(f"/api/titles/{fallback_id}").status_code == 409
     assert client.get("/api/titles").json()["items"][-1]["name"] == "Other"
+
+
+def test_delete_integrity_conflict_rolls_back_title_and_audit(api):
+    client, session_factory = api
+
+    def dependency_race(session):
+        if any(isinstance(row, Title) for row in session.deleted):
+            raise IntegrityError("synthetic concurrent dependency", {}, None)
+
+    event.listen(Session, "before_commit", dependency_race)
+    try:
+        response = client.delete("/api/titles/1")
+    finally:
+        event.remove(Session, "before_commit", dependency_race)
+    assert response.status_code == 409
+    with session_factory() as session:
+        assert session.get(Title, 1) is not None
+        assert session.query(AuditLog).count() == 0

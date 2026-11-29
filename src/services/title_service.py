@@ -212,6 +212,9 @@ def delete_title(session: Session, actor: TitleActor, title_id: int) -> None:
         _add_audit_entry(session, actor, "title.delete", title, before=before)
         session.delete(title)
         session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise TitleConflictError("The title conflicts with existing data.") from exc
     except Exception:
         session.rollback()
         raise
@@ -312,6 +315,11 @@ def _require_unique_identity(
     *,
     current_title_id: int | None = None,
 ) -> None:
+    # Serialize web identity changes within a tenant before checking names and
+    # labels. PostgreSQL's case-sensitive name constraint alone is insufficient.
+    session.query(Organization.id).filter(
+        Organization.id == organization_id
+    ).with_for_update().one()
     conflict = session.query(Title).filter(
         Title.organization_id == organization_id,
         Title.id != current_title_id,

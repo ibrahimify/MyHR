@@ -81,3 +81,32 @@ async function hideDevelopmentOverlay(page: import("@playwright/test").Page) {
     for (const portal of portals) (portal as HTMLElement).style.display = "none";
   });
 }
+
+test("keeps the newest title refresh when responses arrive out of order", async ({ page }) => {
+  await page.goto("/titles");
+  await expect(page.getByRole("button", { name: /Local Demo Associate/ })).toBeVisible();
+  const response = await page.request.get("http://127.0.0.1:8100/api/titles");
+  const original = await response.json();
+  let releaseFirst!: () => void;
+  const firstHeld = new Promise<void>((resolve) => { releaseFirst = resolve; });
+  let markFirst!: () => void;
+  const firstStarted = new Promise<void>((resolve) => { markFirst = resolve; });
+  let count = 0;
+  await page.route("**/api/titles", async (route) => {
+    if (++count === 1) {
+      markFirst();
+      await firstHeld;
+      await route.fulfill({ json: original });
+    } else {
+      await route.fulfill({ json: { ...original, items: original.items.map((title: { label: string }) => ({ ...title, label: "Newest title response" })) } });
+    }
+  });
+  await page.getByRole("button", { name: "Refresh titles" }).click();
+  await firstStarted;
+  await page.getByRole("button", { name: "Refresh titles" }).click();
+  await expect(page.getByRole("article").getByRole("heading", { name: "Newest title response" })).toBeVisible();
+  const staleResponse = page.waitForResponse("**/api/titles");
+  releaseFirst();
+  await staleResponse;
+  await expect(page.getByRole("article").getByRole("heading", { name: "Newest title response" })).toBeVisible();
+});

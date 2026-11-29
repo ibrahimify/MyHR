@@ -70,8 +70,8 @@ PySide6 desktop stays as-is on local SQLite.
 - Phase 2 (hosted schema complete): the shared models now include the default organization,
   tenant FKs and scoped uniqueness; Alembic owns the web schema; reference IDs
   use atomic tenant-scoped counters. Migration and compatibility tests run on
-  SQLite, and the migration compiles as PostgreSQL SQL. Applying it to a
-  The migrations are applied to Supabase and 14 RLS policies passed a
+  SQLite, and the migration compiles as PostgreSQL SQL. The migrations are
+  applied to Supabase and 14 RLS policies passed a
   rollback-only cross-tenant probe. The hosted database is at Alembic head.
 - Local employee milestone (implemented and verified): `EmployeeService`
   provides tenant-scoped list, detail, create and update operations with
@@ -97,6 +97,29 @@ PySide6 desktop stays as-is on local SQLite.
   The full desktop suite passed 332 tests, the backend suite passed 41 tests,
   and all 11 browser workflows passed. Light, dark, desktop and mobile renders
   were inspected from the real application.
+- Job-title milestone (implemented and locally verified): shared service
+  operations list, create, update and delete tenant-owned titles with complete
+  salary-band validation, case-insensitive identity checks and atomic audit
+  entries. Titles referenced by employees, progression rules or promotion
+  history are protected from deletion. FastAPI exposes `/api/titles`; the web
+  workspace provides search, policy and compensation details, accessible
+  create/edit dialogs and guarded deletion. Backend, production-build and
+  desktop/mobile browser checks pass, and light and dark renders were inspected.
+  Closeout (2026-11-29): 8 focused title tests, all 49 backend tests and all 13
+  browser tests passed; frontend lint/build passed. Generated Playwright
+  artifacts are excluded from lint to prevent a results-directory race.
+  A hosted rollback-only probe verified migration head `7d85d8f90680`, title
+  CRUD as `myhr_api`, tenant isolation, audit snapshots and role reapplication
+  after commits/rollbacks. Synthetic tenant, user, title and audit rows were
+  rolled back. This does not replace the signed-in hosted browser smoke test.
+  Closeout fixes serialize title identity checks per tenant, return a conflict
+  on concurrent deletion dependencies and ignore stale refresh responses.
+  Post-fix validation passed 9 focused backend and 3 title browser tests,
+  lint/build and the hosted probe. One read-only reviewer assessed the supplied
+  source and patches, with no remaining blocking findings; the reviewer session
+  could not access the filesystem directly. Case-insensitive identity checks
+  rely on writes going through the shared title service.
+  The full desktop regression suite passed all 332 tests (581.55 seconds).
 
 ## Key facts from the API contract (summary)
 
@@ -150,11 +173,11 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
-1. Run authenticated employee and organization structure mutations against
+1. Run authenticated employee, organization structure and title mutations against
    hosted Postgres, then inspect the audit entries and tenant boundary.
 2. Tag `web-v0.2` after the hosted smoke test and Web CI pass.
-3. Extend the shared-service pattern to titles, commendations and sanctions,
-   then build promotions and the remaining feature pages.
+3. Extend the shared-service pattern to commendations and sanctions, then build
+   promotions and the remaining feature pages.
 
 Landing, desktop packaging, deployment, platform administration and final
 parity verification follow after the authenticated boundary is proven.

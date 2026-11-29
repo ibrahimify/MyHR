@@ -37,20 +37,26 @@ function TitlesWorkspace() {
   const [formTitle, setFormTitle] = useState<JobTitle | null | undefined>(undefined);
   const [deleteTarget, setDeleteTarget] = useState<JobTitle | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const loadRequest = useRef(0);
 
   const loadTitles = useCallback((signal?: AbortSignal) => {
+    const request = ++loadRequest.current;
     setLoading(true);
     setError("");
     return listTitles(signal)
       .then((rows) => {
+        if (request !== loadRequest.current || signal?.aborted) return;
         setTitles(rows);
         setSelectedId((current) => rows.some((row) => row.id === current) ? current : rows[0]?.id ?? null);
       })
       .catch((reason) => {
+        if (request !== loadRequest.current || signal?.aborted) return;
         if (reason instanceof DOMException && reason.name === "AbortError") return;
         setError(reason instanceof Error ? reason.message : "Job titles could not be loaded.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (request === loadRequest.current && !signal?.aborted) setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
