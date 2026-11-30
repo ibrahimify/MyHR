@@ -27,6 +27,27 @@ class Base(DeclarativeBase):
     pass
 
 
+class ImportJob(Base):
+    """Durable web import state. Each row result commits with its employee/audit."""
+    __tablename__ = "import_job"
+    __table_args__ = (UniqueConstraint("organization_id", "idempotency_key", name="uq_import_job_org_key"),)
+    id = Column(String(36), primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False, index=True)
+    actor_id = Column(Integer, ForeignKey("system_user.id"), nullable=False)
+    idempotency_key = Column(String(36), nullable=False)
+    request_digest = Column(String(64), nullable=False)
+    state = Column(String(24), nullable=False, default="queued")
+    total = Column(Integer, nullable=False)
+    processed = Column(Integer, nullable=False, default=0)
+    succeeded = Column(Integer, nullable=False, default=0)
+    failed = Column(Integer, nullable=False, default=0)
+    rows_json = Column(Text, nullable=False)
+    results_json = Column(Text, nullable=False, default="[]")
+    error = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+
 # Tenant root. Desktop installations use the seeded default organization.
 class Organization(Base):
     __tablename__ = "organization"

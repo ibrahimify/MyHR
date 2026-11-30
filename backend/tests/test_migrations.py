@@ -31,6 +31,7 @@ def test_initial_migration_builds_tenant_ready_schema(tmp_path, monkeypatch):
         "performance_score",
         "audit_log",
         "system_user",
+        "import_job",
     }
     assert expected_tenant_tables.issubset(set(inspector.get_table_names()))
     for table_name in expected_tenant_tables:
@@ -71,5 +72,7 @@ def test_postgres_migration_quotes_user_table_and_enables_tenant_rls(monkeypatch
     assert 'REFERENCES "system_user"' in sql
     assert "REFERENCES system_user" not in sql
     assert "GRANT myhr_api TO postgres" in sql
-    assert sql.count("ENABLE ROW LEVEL SECURITY") == 14
-    assert sql.count("CREATE POLICY myhr_tenant_access") == 14
+    assert sql.count("ENABLE ROW LEVEL SECURITY") == 15
+    assert sql.count("CREATE POLICY myhr_tenant_access") == 15
+    assert "REVOKE ALL ON import_job FROM anon, authenticated, PUBLIC" in sql
+    assert "GRANT SELECT, INSERT, UPDATE ON import_job TO myhr_api" in sql
