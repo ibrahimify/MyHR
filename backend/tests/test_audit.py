@@ -75,11 +75,56 @@ def test_audit_paging_dates_permission_and_validation(api):
     assert snapshot('"SECRET"') == '[Legacy snapshot withheld]'
 
 
-def test_export_rejects_overflow_instead_of_truncating(api):
+def test_export_includes_more_than_2000_and_records_exact_count(api):
     client, factory = api
     with factory() as session:
         session.add_all([AuditLog(organization_id=1, action='employee.create') for _ in range(2001)])
         session.commit()
-    assert client.get('/api/audit/export').status_code == 422
+    response = client.get('/api/audit/export')
+    assert response.status_code == 200
+    import csv
+    from io import StringIO
+    assert len(list(csv.reader(StringIO(response.content.decode('utf-8-sig'))))) == 2002
     with factory() as session:
-        assert session.query(AuditLog).filter_by(action='audit.export').count() == 0
+        record = session.query(AuditLog).filter_by(action='audit.export').one()
+        assert json.loads(record.after_value)['count'] == 2001
+
+
+def test_metadata_and_unicode_export_are_scoped_and_literal(api, tmp_path):
+    client, factory = api
+    seed(factory)
+    with factory() as session:
+        session.add(AuditLog(organization_id=1, action='employee.update', performed_by_name='Name only',
+            description='Árvíztűrő Ελληνικά Кириллица 中文 日本語 한국어 مرحبا بالعالم <b>literal</b> 😀',
+            after_value=json.dumps({'api_key':'SECRET','employee':'中文'})))
+        session.commit()
+    meta = client.get('/api/audit/metadata').json()
+    assert meta['total'] == 2 and 'Name only' in meta['actors']
+    assert 'FOREIGN' not in json.dumps(meta)
+    assert client.get('/api/audit?actor=Name%20only').json()['total'] == 1
+    response = client.get('/api/audit/export?actor=Name%20only&format=pdf')
+    assert response.status_code == 200
+    content = ''.join(p.extract_text() for p in PdfReader(BytesIO(response.content)).pages)
+    for text in ('Árvíztűrő', 'Ελληνικά', 'Кириллица', '中文', '日本語', '한국어', 'literal</b>', '[U+1F600]', '[Redacted]'):
+        assert text in content.replace('\n', '')
+    assert 'SECRET' not in content
+    from src.services.audit_pdf import visible_text, visual_line, font_for
+    assert all(font_for(c) for c in visual_line(visible_text('مرحبا بالعالم')))
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 1, 'hr_officer')
+    assert client.get('/api/audit/metadata').status_code == 403
+
+
+def test_tenant_time_index_supports_paging_and_large_export(api):
+    client, factory = api
+    from sqlalchemy import text
+    from src.core.time import utc_now
+    now = utc_now()
+    with factory() as session:
+        session.bulk_insert_mappings(AuditLog, [dict(organization_id=1 if i%2 else 2, action='employee.update',
+            description=f'SCALE-{i}', performed_at=now) for i in range(10000)])
+        session.commit()
+        plan = session.execute(text('EXPLAIN QUERY PLAN SELECT id FROM audit_log WHERE organization_id=1 AND performed_at <= CURRENT_TIMESTAMP ORDER BY performed_at DESC,id DESC LIMIT 50')).all()
+        assert 'ix_audit_log_tenant_time' in str(plan)
+    assert client.get('/api/audit?search=SCALE-').json()['total'] == 5000
+    content = client.get('/api/audit/export?search=SCALE-').text
+    assert 'SCALE-9999' in content and 'SCALE-9998' not in content

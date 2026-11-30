@@ -3,9 +3,9 @@ import csv
 import json
 import re
 from datetime import datetime, timedelta
-from io import StringIO
+from io import BytesIO, TextIOWrapper
 
-from sqlalchemy import String, cast, or_
+from sqlalchemy import String, cast, or_, func, case
 
 from src.core.time import utc_now
 from src.database.models import AuditLog
@@ -70,7 +70,7 @@ def query_events(session, organization_id, search="", category=None, actor=None,
                        for key, roots in CATEGORIES.items()}
         query = query.filter(~or_(*expressions.values()) if category == "other" else expressions[category])
     if actor:
-        query = query.filter(AuditLog.performed_by_username == actor)
+        query = query.filter(actor_expression() == actor)
     if target:
         query = query.filter(AuditLog.target_table == target)
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -85,38 +85,51 @@ def query_events(session, organization_id, search="", category=None, actor=None,
     return query.order_by(AuditLog.performed_at.desc(), AuditLog.id.desc())
 
 
-def export_csv(rows):
-    stream = StringIO(newline="")
+def actor_expression():
+    return func.coalesce(func.nullif(AuditLog.performed_by_username, ""), func.nullif(AuditLog.performed_by_name, ""), "System")
+
+
+def metadata(session, organization_id):
+    now = utc_now(); midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    scope = (AuditLog.organization_id == organization_id, AuditLog.performed_at <= now)
+    counts = session.query(func.count(AuditLog.id),
+        func.sum(case((AuditLog.performed_at >= midnight, 1), else_=0)),
+        func.sum(case((AuditLog.performed_at >= midnight-timedelta(days=6), 1), else_=0))).filter(*scope).one()
+    # Reuse the same bound expression: PostgreSQL treats different bind slots in
+    # SELECT/GROUP BY as distinct expressions even when their values are equal.
+    actor = actor_expression()
+    actors = session.query(actor.label("actor"), func.count(AuditLog.id).label("count")).filter(*scope).group_by(actor).order_by(func.count(AuditLog.id).desc(), actor).all()
+    targets = [row[0] for row in session.query(AuditLog.target_table).filter(*scope, AuditLog.target_table.is_not(None), AuditLog.target_table != "").distinct().order_by(AuditLog.target_table)]
+    return dict(total=counts[0], today=counts[1] or 0, last_7=counts[2] or 0,
+                most_active=actors[0][0] if actors else None, actors=sorted(row[0] for row in actors), targets=targets)
+
+
+def write_csv(rows, output):
+    stream = TextIOWrapper(output, encoding="utf-8-sig", newline="", write_through=True)
     writer = csv.writer(stream)
     writer.writerow(["Timestamp", "User", "Action Code", "Target", "Details", "Category", "Before", "After"])
     def safe(value):
         text = str(value or "")
         return "'" + text if text.startswith(("\t", "\r", "\n")) or text.lstrip().startswith(("=", "+", "-", "@")) else text
+    count = 0
     for row in rows:
+        count += 1
         item = serialize(row, True)
         writer.writerow([safe(item["timestamp"]), safe(item["actor"]), safe(item["action"]),
                          safe(f'{item["target_table"] or ""} #{item["target_id"] or ""}'),
                          safe(item["description"]), item["category"],
                          safe(json.dumps(item["before"], ensure_ascii=False)), safe(json.dumps(item["after"], ensure_ascii=False))])
-    return ("\ufeff" + stream.getvalue()).encode("utf-8")
+    stream.flush(); stream.detach()
+    return count
 
 
 def export_pdf(rows):
-    from io import BytesIO
-    from xml.sax.saxutils import escape
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+    from src.services.audit_pdf import write_pdf
     stream = BytesIO()
-    styles = getSampleStyleSheet()
-    story = [Paragraph("MyHR audit log", styles["Title"])]
-    for row in rows:
-        item = serialize(row, True)
-        story.append(Paragraph(escape(f'{item["timestamp"]} | {item["actor"]} | {item["action"]}'), styles["Heading3"]))
-        for label, value in (("Target", f'{item["target_table"]} #{item["target_id"]}'), ("Details", item["description"]),
-                             ("Before", json.dumps(item["before"], ensure_ascii=False)), ("After", json.dumps(item["after"], ensure_ascii=False))):
-            story.append(Paragraph(escape(f"{label}: {value}"), styles["BodyText"]))
-        story.append(Spacer(1, 12))
-    if not rows:
-        story.append(Paragraph("No matching events.", styles["BodyText"]))
-    SimpleDocTemplate(stream).build(story)
+    write_pdf(rows, stream, serialize)
+    return stream.getvalue()
+
+
+def export_csv(rows):
+    stream = BytesIO(); write_csv(rows, stream)
     return stream.getvalue()

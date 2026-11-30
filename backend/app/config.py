@@ -2,7 +2,7 @@
 
 import os
 
-from pydantic import field_validator
+from pydantic import field_validator, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app._paths import REPO_ROOT
@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     auth_mode: str = "supabase"
     supabase_url: str = ""
+    import_dispatcher_enabled: bool = True
+    import_dispatch_interval_seconds: int = Field(default=5, ge=1, le=60)
+    import_upload_retention_days: int = Field(default=7, ge=1, le=365)
+    import_result_retention_days: int = Field(default=30, ge=1, le=3650)
 
     @property
     def allowed_origins(self) -> list[str]:

@@ -1,0 +1,37 @@
+# Current MyHR overnight checkpoint — 2026-12-01
+
+The user resumed autonomous work through morning/full delivery. Do not treat the
+previous pause as active. Follow WEB_DELIVERY_ROADMAP.md; preserve existing work.
+
+PR58 feature/import-parity-recovery contains completed audit/import parity.
+Source/checkpoint a30afc740de0e629aacf975ffa427451c5e0e712 passed Web CI46469282213:
+332 desktop,98 backend,30 browser,frontend and GitGuardian. Hosted access restored;
+rollback-only index probe passed, migration b6d7038f0b51 applied. Real hosted
+XLSX parity/history/partial errors/idempotency/cancel/purge/results/audit/foreign
+isolation/RLS checks passed, all fixture cleanup asserted zero residue. Dedicated
+owned8001 server stopped. See WEB_AUDIT_IMPORT_COMPLETION.md for limits/evidence.
+
+One PostgreSQL grouping issue was fixed by reusing the same actor SQL expression;
+5 focused audit tests and hosted full driver passed afterfix. The same final
+reviewer accepted the supplied delta with limited source-only review. Inspect
+exact final head CI before merging58, then inspect merged-web CI. No local full
+suite needs repeating absent another meaningful fix. Reporting checkpoint55 is
+fd163a3409c45911c711fb2f151fb9454cc5c619; released web before58 is
+2d3efb43b515559c08367988f18ab35bfbf633b4 (PR57).
+
+Next settings/users: desktop GeneralTab stores company name/subtitle/address,
+fiscal MM-DD and timezone in QSettings; web needs tenant DB settings. User tab
+creates HR accounts, soft-deactivates accounts and changes passwords locally.
+Web must use Supabase Auth, linked profiles, last-active-admin protection and
+atomic audits. backend/scripts/link_supabase_user.py validates existing auth.users
+email and UUID before linking. Privileged Auth provisioning/hosting access has
+not been confirmed. Do not create password-only web profiles. Current AuthProvider
+redirects every unauthenticated route except /login, so registration/password
+recovery/landing routes will need explicit public-route handling if implemented.
+Desktop anomaly page is a synthetic-only demo; preserve scientific boundaries.
+
+Use C:/Users/muham/miniconda3/python.exe explicitly; non-login python resolves to
+another installation. Ignored backend/.env, frontend/.env.local and
+.scratch/LOCAL_AUTH_HANDOVER.md contain authorized configuration. local_auth.load()
+returns DPAPI credentials; never print them/tokens. Prepared ignored hosted drivers
+remain local. No permanent branch, research holdout or scientific decision changed.

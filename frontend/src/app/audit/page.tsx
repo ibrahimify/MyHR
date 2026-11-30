@@ -7,6 +7,7 @@ import { apiDownload, apiRequest } from "@/lib/api";
 
 type AuditEvent = { id: number; timestamp: string; actor: string; actor_name: string | null; action: string; category: string; target_table: string | null; target_id: number | null; description: string; before?: unknown; after?: unknown };
 type Events = { items: AuditEvent[]; total: number; page: number; page_size: number };
+type Overview = { total: number; today: number; last_7: number; most_active: string | null; actors: string[]; targets: string[] };
 
 export default function AuditPage() { return <RequireAuth><AuditWorkspace /></RequireAuth>; }
 
@@ -14,12 +15,21 @@ function AuditWorkspace() {
   const [params, setParams] = useState("");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Events | null>(null);
+  const [overview, setOverview] = useState<Overview | null>(null);
   const [detail, setDetail] = useState<AuditEvent | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [denied, setDenied] = useState(false);
   const inspection = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest<Overview>("/api/audit/metadata", { signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) setOverview(result); })
+      .catch(() => { /* The event request supplies authorization/error feedback. */ });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -65,11 +75,12 @@ function AuditWorkspace() {
   return <AppShell activePath="/audit">
     <header className="page-header"><div><p className="breadcrumb">Compliance / Audit log</p><h1>Audit log</h1><p>Inspect recorded actions and their before and after snapshots.</p></div></header>
     {error && <p role="alert">{error}</p>}
+    {!denied && overview && <section className="recognition-history" aria-label="Organization audit statistics"><div className="audit-actions"><p><b>{overview.total}</b> total events</p><p><b>{overview.today}</b> today</p><p><b>{overview.last_7}</b> in the last 7 days</p><p>Most active: <b>{overview.most_active || "No activity"}</b></p></div></section>}
     {!denied && <form className="recognition-history recognition-toolbar" onSubmit={search}>
       <label>Search events<input name="search" maxLength={200} placeholder="Action, description or target" /></label>
       <label>Category<select name="category"><option value="">All categories</option>{["employee", "promotion", "commendation", "sanction", "import", "settings", "hierarchy", "salary", "other"].map((item) => <option key={item}>{item}</option>)}</select></label>
-      <label>Actor username<input name="actor" maxLength={100} /></label>
-      <label>Target table<input name="target" maxLength={100} /></label>
+      <label>Actor username<input name="actor" maxLength={100} list="audit-actors" /><datalist id="audit-actors">{overview?.actors.map((value) => <option key={value} value={value} />)}</datalist></label>
+      <label>Target table<input name="target" maxLength={100} list="audit-targets" /><datalist id="audit-targets">{overview?.targets.map((value) => <option key={value} value={value} />)}</datalist></label>
       <label>Date range<select name="date_range"><option value="all">All dates</option><option value="today">Today</option><option value="last_7">Last 7 days</option><option value="last_30">Last 30 days</option><option value="this_year">This year</option></select></label>
       <label>From<input type="date" name="start" /></label><label>Through<input type="date" name="end" /></label>
       <button className="button button-primary" disabled={loading}>Search</button>
@@ -77,7 +88,7 @@ function AuditWorkspace() {
     {loading && <p role="status">Loading audit events...</p>}
     {data && <section className="recognition-history">
       <div className="dashboard-panel-heading"><p>{data.total} matching events · Page {page}</p><div className="audit-actions"><button className="button button-secondary" disabled={loading || downloading} onClick={() => void download("csv")}>Export CSV</button><button className="button button-secondary" disabled={loading || downloading} onClick={() => void download("pdf")}>Export PDF</button></div></div>
-      <p>Exports include all matching events, up to 2,000. Secret fields are redacted; unreadable legacy snapshots are withheld. Times are UTC.</p>
+      <p>Exports include all matching events. Secret fields are redacted; unreadable legacy snapshots are withheld. PDF embeds Latin, Arabic and CJK fonts; unsupported characters appear as Unicode code points. CSV preserves the original text. Times are UTC.</p>
       {!data.items.length && <p>No matching audit events.</p>}
       <div className="audit-events">{data.items.map((item) => <article key={item.id} className="audit-event"><div><small>{item.timestamp?.replace("T", " ")} · {item.actor}</small><h2>{item.action}</h2><p>{item.description}</p><small>{item.target_table} #{item.target_id} · {item.category}</small></div><button className="button button-secondary" onClick={() => void inspect(item.id)} aria-label={`Inspect event ${item.id}`}>Inspect</button></article>)}</div>
       <nav className="audit-actions" aria-label="Audit pages"><button className="button button-secondary" disabled={page === 1 || loading} onClick={() => changePage(page - 1)}>Previous</button><button className="button button-secondary" disabled={page * data.page_size >= data.total || loading} onClick={() => changePage(page + 1)}>Next</button></nav>

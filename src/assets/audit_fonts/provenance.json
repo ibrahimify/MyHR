@@ -1,0 +1,23 @@
+[
+  {
+    "file": "NotoSans-Regular.ttf",
+    "source": "https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Regular.ttf",
+    "source_sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "transform": "unchanged"
+  },
+  {
+    "file": "Amiri-Regular.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/amiri/Amiri-Regular.ttf",
+    "source_sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+    "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+    "transform": "unchanged"
+  },
+  {
+    "file": "NotoSansCJK-Regular.ttf",
+    "source": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Variable/TTF/NotoSansCJKsc-VF.ttf",
+    "source_sha256": "990c807e79c25662a5a9ecf7f971baeb2bf2eab9a559e5ecf15cdfdb8561d21f",
+    "sha256": "b613c1cd2b3eab37c69439e0b653a3d1a1731abddab9715d0e7a60a7e95504e2",
+    "transform": "fontTools varLib.instancer wght=400"
+  }
+]

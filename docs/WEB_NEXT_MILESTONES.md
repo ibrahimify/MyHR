@@ -25,7 +25,13 @@ open PRs, issues and CI. Preserve all existing work and confirm audit PR #56
 and import PR #57 are merged and their exact merge
 commits passed CI. Reporting PR #55 merge
 fd163a3409c45911c711fb2f151fb9454cc5c619 remains the historical reporting checkpoint.
-Hosted schema head should be a27c0b96d431; confirm it without exposing secrets.
+First read docs/WEB_AUDIT_IMPORT_COMPLETION.md. If its closure PR is not merged,
+finish that release gate before starting a new milestone: restore essential hosted
+Postgres access, run the rollback-only index probe and bounded authenticated
+verification/cleanup, inspect exact-head required CI and merge into web. Do not
+claim the closure complete based only on the original PRs. Hosted schema should
+advance from a27c0b96d431 to b6d7038f0b51 only after the tested probe; confirm the
+actual head without exposing secrets.
 Use separate feature branches and PRs targeting web.
 
 Milestone 1 — organization settings and tenant user administration:
@@ -74,14 +80,13 @@ Inspect CI on the exact final feature commit and merge only when required checks
 pass, then inspect merged-web CI. Leave research draft PRs and permanent
 master/thesis/research branches untouched; no force-push/reset/git-clean.
 
-Known remaining gaps: the first web importer is CSV with existing relationship
-IDs, not desktop XLSX/named hierarchy/custom ID/historical-import parity; raw
-interrupted uploads have no cancellation/retention workflow. Current background
-jobs need explicit Resume after a process restart or saturated executor, rather
-than assuming an external production worker. Audit exports cap at 2,000 rows;
-PDF non-Latin font coverage and large-tenant query performance remain limited.
-Treat these as explicit backlog items, and fix a concrete blocker encountered
-in scope rather than claiming complete desktop parity.
+Closure behavior: desktop CSV/XLSX onboarding, custom IDs, named hierarchy,
+forward managers/history, built-in restart recovery, cancellation, retention and
+paged/downloadable results are implemented. Audit exports include all matches;
+PDF embeds open fonts with explicit unsupported-codepoint representation. Review
+its evidence for the hosted release gate, bounded scale measurements and PDF
+copy/paste limitations. Do not reopen implemented gaps from historical notes or
+infer a signed-in role matrix/public deployment from local browser coverage.
 
 After both milestones, continue to the next unblocked major milestone only if
 time/context permit. Public deployment, landing page, Windows packaging and

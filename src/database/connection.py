@@ -17,7 +17,7 @@ import calendar
 from collections import defaultdict
 from datetime import datetime, date
 from hashlib import sha256
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, case
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import sessionmaker, Session, joinedload
@@ -414,7 +414,8 @@ def _next_reference_value(
             ReferenceCounter.organization_id,
             ReferenceCounter.namespace,
         ],
-        set_={"value": ReferenceCounter.value + 1},
+        set_={"value": case((ReferenceCounter.value < current_max, current_max + 1),
+                            else_=ReferenceCounter.value + 1)},
     ).returning(ReferenceCounter.value)
     return session.execute(statement).scalar_one()
 

@@ -14,7 +14,7 @@ Key design decisions:
 from datetime import datetime
 from sqlalchemy import (
     Column, Integer, String, Float, Boolean,
-    DateTime, ForeignKey, Text, Enum, UniqueConstraint, Uuid
+    DateTime, ForeignKey, Text, Enum, UniqueConstraint, Uuid, Index
 )
 from sqlalchemy.orm import DeclarativeBase, relationship
 from sqlalchemy.sql import quoted_name
@@ -30,7 +30,9 @@ class Base(DeclarativeBase):
 class ImportJob(Base):
     """Durable web import state. Each row result commits with its employee/audit."""
     __tablename__ = "import_job"
-    __table_args__ = (UniqueConstraint("organization_id", "idempotency_key", name="uq_import_job_org_key"),)
+    __table_args__ = (UniqueConstraint("organization_id", "idempotency_key", name="uq_import_job_org_key"),
+                     Index("ix_import_job_dispatch", "state", "updated_at"),
+                     Index("ix_import_job_tenant_created", "organization_id", "created_at", "id"))
     id = Column(String(36), primary_key=True)
     organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False, index=True)
     actor_id = Column(Integer, ForeignKey("system_user.id"), nullable=False)
@@ -449,6 +451,7 @@ class AuditLog(Base):
     action examples: "employee.create", "promotion.approve", "sanction.issue"
     """
     __tablename__ = "audit_log"
+    __table_args__ = (Index("ix_audit_log_tenant_time", "organization_id", "performed_at", "id"),)
 
     id              = Column(Integer, primary_key=True, autoincrement=True)
     organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False, default=1, server_default="1", index=True)

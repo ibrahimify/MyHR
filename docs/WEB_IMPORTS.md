@@ -1,5 +1,12 @@
 # Bulk import and background jobs — 2026-11-30
 
+**Current follow-up:** [completion implementation and release gate](WEB_AUDIT_IMPORT_COMPLETION.md)
+updates the historical limitations below. Desktop onboarding parity, built-in
+recovery/retention, complete audit exports and multilingual PDF are implemented
+on the closure branch. Hosted verification and merge are still gated by database
+network access. The original milestone evidence below remains historical.
+
+
 Import implementation is tracked in PR #57 targeting `web`. Required checks
 must pass on its exact final head before merging.
 
