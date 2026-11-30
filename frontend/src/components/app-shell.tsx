@@ -51,7 +51,7 @@ const navigationGroups = [
   },
   {
     label: "Data",
-    items: [{ label: "Import data", icon: CloudUpload }],
+    items: [{ label: "Import data", icon: CloudUpload, href: "/imports" }],
   },
   {
     label: "System",
@@ -66,7 +66,7 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit";
+  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit" | "/imports";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();

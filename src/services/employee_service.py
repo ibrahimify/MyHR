@@ -125,6 +125,8 @@ def _create_employee(
     session: Session,
     actor: EmployeeActor,
     values: Mapping[str, Any],
+    *,
+    commit: bool = True,
 ) -> Employee:
     _require_organization(session, actor.organization_id)
     data = dict(values)
@@ -144,6 +146,7 @@ def _create_employee(
     )
     _validate_salary(title, data["base_salary"])
     _validate_dates(data.get("date_of_birth"), data["join_date"])
+    data["work_email"] = _validate_work_email(session, actor.organization_id, data.get("work_email"))
 
     employee = Employee(
         organization_id=actor.organization_id,
@@ -177,14 +180,17 @@ def _create_employee(
             employee=employee,
             after=_audit_snapshot(employee),
         )
-        session.commit()
+        if commit:
+            session.commit()
     except IntegrityError as exc:
-        session.rollback()
+        if commit:
+            session.rollback()
         raise EmployeeConflictError("The employee could not be created because a value conflicts.") from exc
     except Exception:
-        session.rollback()
+        if commit:
+            session.rollback()
         raise
-    return get_employee(session, actor.organization_id, employee.id)
+    return get_employee(session, actor.organization_id, employee.id) if commit else employee
 
 
 def update_employee(
@@ -206,6 +212,7 @@ def _update_employee(
     employee_id: int,
     values: Mapping[str, Any],
 ) -> Employee:
+    _require_organization(session, actor.organization_id)
     employee = get_employee(session, actor.organization_id, employee_id)
     data = dict(values)
     _validate_actor(session, actor)
@@ -219,6 +226,8 @@ def _update_employee(
                 "This role cannot update personal or administrative fields."
             )
     before = _audit_snapshot(employee)
+    if "work_email" in data:
+        data["work_email"] = _validate_work_email(session, actor.organization_id, data["work_email"], employee_id)
 
     title = employee.title
     if "title_id" in data:
@@ -299,8 +308,21 @@ def _employee_query(session: Session, organization_id: int):
 
 
 def _require_organization(session: Session, organization_id: int) -> None:
-    if session.query(Organization.id).filter(Organization.id == organization_id).first() is None:
+    if session.query(Organization.id).filter(Organization.id == organization_id).with_for_update().first() is None:
         raise EmployeeValidationError("Organization context is not valid.")
+
+
+def _validate_work_email(session, organization_id, email, employee_id=None):
+    from sqlalchemy import func
+    email = str(email).strip().lower() if email else None
+    if not email:
+        return None
+    query = session.query(Employee.id).filter(Employee.organization_id == organization_id, func.lower(Employee.work_email) == email)
+    if employee_id is not None:
+        query = query.filter(Employee.id != employee_id)
+    if query.first():
+        raise EmployeeConflictError("Work email already exists in this organization.")
+    return email
 
 
 def _tenant_record(session: Session, model, organization_id: int, record_id: int | None, label: str):

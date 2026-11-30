@@ -225,11 +225,29 @@ browser workflows plus 2 final focused audit workflows passed; lint/build and
 authenticated hosted verification passed, with zero synthetic residue.
 The read-only review was limited to supplied implementation excerpts.
 
-1. Progression is merged in PR #54. Dashboard, yearly reporting, and PDF/CSV
-   exports are implemented; see [reporting details](WEB_REPORTING.md) and the
-   reporting PR/CI for its merge status.
-2. Next: audit-log inspection, then bulk import/background jobs. Keep anomaly
-   detection human-review-only and outside personnel mutation paths.
+1. Progression PR #54 and reporting PR #55 are merged. Audit inspection PR #56
+   is merged at `125a7c97b99a86c34131f92b5bfe53acb3d69430`; exact merged Web CI
+   `46371916258` passed. Audit PR head was
+   `15e306a404faa1340c60d60037638a16a2adcf13` and all its checks passed.
+2. Bulk import/background jobs are implemented in PR #57 on `feature/bulk-import-jobs`.
+   Merge gate: required checks on the exact final PR head; inspect PR #57 and
+   merged-web CI for the integration checkpoint.
+   See [contract, transaction/recovery semantics, hosted evidence and limits](WEB_IMPORTS.md).
+   Hosted Alembic head is `a27c0b96d431`; the tested additive job migration was
+   applied after SQLite/SQL-generation tests and a fully rolled-back hosted probe.
+   Authenticated six-row import produced two successes/four invalid rows, one
+   idempotent job from simultaneous submissions, three audit entries and zero
+   run-owned residue after bounded cleanup. Shared reference counters remain.
+3. Full desktop regression passed 332 tests (414.96s); full backend passed 83
+   before two final test-only additions, and all seven final import tests passed.
+   Browser: 27 full-suite passes plus two final focused import passes; lint/build
+   passed. Final CI must include all 85 backend tests and 28 browser workflows.
+   Read-only reviewers lacked filesystem access and reviewed supplied excerpts/
+   design facts only. Neither review independently verified the actual diff.
+4. Next proposed major milestones: organization settings/user administration,
+   then a human-review-only anomaly workspace. See the detailed
+   [next-chat prompt and recommended settings](WEB_NEXT_MILESTONES.md).
+   Keep anomaly detection separate from personnel mutations and research holdouts.
 
 Deployment, landing, packaging and platform administration remain later work.
 

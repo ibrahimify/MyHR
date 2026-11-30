@@ -670,3 +670,8 @@ button { color: inherit; }
 .audit-event { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:20px 0; border-top:1px solid var(--border); } .audit-event > div { min-width:0; overflow-wrap:anywhere; } .audit-event h2 { font-size:16px; margin:8px 0; } .audit-event small { color:var(--text-muted); } .audit-event p { white-space:pre-wrap; } .audit-snapshots { display:grid; grid-template-columns:1fr 1fr; gap:20px; } .audit-snapshots > div { min-width:0; } .audit-snapshots pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; background:var(--surface-muted); border-radius:6px; font-size:13px; } @media(max-width:700px) { .audit-snapshots { grid-template-columns:1fr; } }
 
 .audit-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.import-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:20px; margin-top:16px; }
+.import-choices ul { padding-left:20px; max-height:240px; overflow:auto; } .import-choices li { margin:8px 0; overflow-wrap:anywhere; }
+.import-ack { display:flex; gap:12px; align-items:center; margin:20px 0; } .import-ack input { width:20px; height:20px; flex-shrink:0; }
+.import-job-list { display:grid; gap:12px; } .import-job-list button { justify-content:start; white-space:normal; overflow-wrap:anywhere; text-align:left; }
+.import-job-id { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; } progress { width:100%; accent-color:var(--brand); }
