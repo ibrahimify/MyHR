@@ -22,7 +22,7 @@ Start by reading AGENTS.md, docs/WEB_PORT_HANDOVER.md,
 docs/WEB_HOSTED_VERIFICATION.md, docs/WEB_AUDIT.md, docs/WEB_IMPORTS.md,
 docs/WEB_PROGRESSION.md and docs/WEB_REPORTING.md. Inspect branch/worktree,
 open PRs, issues and CI. Preserve all existing work and confirm audit PR #56
-and the import PR identified in the handover are merged and their exact merge
+and import PR #57 are merged and their exact merge
 commits passed CI. Reporting PR #55 merge
 fd163a3409c45911c711fb2f151fb9454cc5c619 remains the historical reporting checkpoint.
 Hosted schema head should be a27c0b96d431; confirm it without exposing secrets.

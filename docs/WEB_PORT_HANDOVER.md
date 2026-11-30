@@ -229,7 +229,9 @@ The read-only review was limited to supplied implementation excerpts.
    is merged at `125a7c97b99a86c34131f92b5bfe53acb3d69430`; exact merged Web CI
    `46371916258` passed. Audit PR head was
    `15e306a404faa1340c60d60037638a16a2adcf13` and all its checks passed.
-2. Bulk import/background jobs are implemented on `feature/bulk-import-jobs`.
+2. Bulk import/background jobs are implemented in PR #57 on `feature/bulk-import-jobs`.
+   Merge gate: required checks on the exact final PR head; inspect PR #57 and
+   merged-web CI for the integration checkpoint.
    See [contract, transaction/recovery semantics, hosted evidence and limits](WEB_IMPORTS.md).
    Hosted Alembic head is `a27c0b96d431`; the tested additive job migration was
    applied after SQLite/SQL-generation tests and a fully rolled-back hosted probe.

@@ -1,5 +1,8 @@
 # Bulk import and background jobs — 2026-11-30
 
+Import implementation is tracked in PR #57 targeting `web`. Required checks
+must pass on its exact final head before merging.
+
 Audit PR #56 is merged at `125a7c97b99a86c34131f92b5bfe53acb3d69430`.
 Its merged Web CI run `46371916258` passed on that exact revision. The import
 branch was advanced to that checkpoint without discarding its working changes.
