@@ -1,7 +1,9 @@
 # Audit/import completion follow-up — 2026-11-30
 
 This follow-up closes the engineering gaps documented after PRs #56 and #57.
-It is a release candidate on `feature/import-parity-recovery`, not yet merged.
+It is draft PR [#58](https://github.com/ibrahimify/MyHR/pull/58) on
+`feature/import-parity-recovery`, not yet merged. The user requested a fresh
+pause checkpoint; [resume notes](WEB_COMPLETION_RESUME.md) contain exact next steps.
 The pause checkpoint `1849e32` is preserved in history.
 
 ## Delivered implementation
@@ -47,12 +49,12 @@ The pause checkpoint `1849e32` is preserved in history.
 - Affected import tests after parser hardening: 16 passed in 12.19s. Final
   completion/restart run passed ten tests; its new Auth-link fixture initially
   used a non-UUID value, then passed after correction (1 passed in 5.01s).
-  Final backend collection is expected to contain 98 tests; required CI must
-  confirm the exact final source.
+  Exact-source CI confirmed **98 backend tests passed**.
 - Full browser: 29 passed, one new XLSX test fixture failed because the disposable
   demo intentionally has no degree-specific starting title. The fixture now
   creates its own BSc title with the complete API contract; the final real XLSX
-  and cancellation/paging workflows passed (2 tests in 35.4s).
+  and cancellation/paging workflows passed (2 tests in 35.4s). Exact-source CI
+  passed all **30 browser workflows**.
 - Frontend lint and production build passed after final UI polling changes.
 - Full desktop suite: 332 passed in 636.64s.
 - SQLite/SQL generation migration checks passed. Audit tests exercise a 10,000
@@ -68,6 +70,11 @@ The pause checkpoint `1849e32` is preserved in history.
   onboarding history helper, final parser, PDF writer, RLS/session configuration
   or surrounding frontend inspection. The primary agent inspected these locally.
   This is a limited source review, not independent full-diff approval.
+
+Exact-source Web CI **46468123437** passed on
+`b3f73a40b2af710906de60ec46b8a6704703e6db`: all four required jobs and
+GitGuardian checks passed. This pause update changes documentation/license
+whitespace only; inspect its exact PR head CI before release.
 
 ## Hosted gate and cleanup
 

@@ -253,7 +253,11 @@ Deployment, landing, packaging and platform administration remain later work.
 
 ## Security note
 
-Completion follow-up resumed on `feature/import-parity-recovery`. See
+Completion follow-up is paused at the user's request on
+`feature/import-parity-recovery`, draft PR [#58](https://github.com/ibrahimify/MyHR/pull/58).
+Source commit `b3f73a40b2af710906de60ec46b8a6704703e6db` passed exact Web CI
+`46468123437` (332 desktop, 98 backend, 30 browser, frontend and security checks).
+Read [the complete resume checkpoint](WEB_COMPLETION_RESUME.md) before continuing. See
 [implementation, verification and hosted release gate](WEB_AUDIT_IMPORT_COMPLETION.md).
 It is not merged: Postgres connections time out on both pooler ports, while Auth
 HTTPS remains reachable. No hosted changes or fixtures were created. The last
