@@ -16,7 +16,7 @@ test("presents the MyHR workspace hierarchy on desktop", async ({ page }, testIn
   await expect(navigation.getByText("Data", { exact: true })).toBeVisible();
   await expect(navigation.getByText("System")).toBeVisible();
   await expect(navigation.getByText("Employees", { exact: true })).toBeVisible();
-  await expect(navigation.getByRole("button", { name: "Dashboard" })).toBeDisabled();
+  await expect(navigation.getByRole("link", { name: "Dashboard" })).toBeVisible();
   await expect(page.locator(".environment-badge")).toHaveText("Local development");
   await expect(page.getByRole("heading", { name: "Employee directory" })).toBeVisible();
   await expect(page.getByLabel("Open navigation")).toBeHidden();

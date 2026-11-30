@@ -57,9 +57,10 @@ class ReportFilters:
     status: str | None = None
 
 
-def available_report_years() -> list[int]:
+def available_report_years(session=None) -> list[int]:
     """Return years that have useful workforce activity."""
-    session = get_session()
+    owns_session = session is None
+    session = session or get_session()
     try:
         years = set()
         date_columns = [
@@ -77,15 +78,17 @@ def available_report_years() -> list[int]:
         years.add(utc_now().year)
         return sorted(years, reverse=True)
     finally:
-        session.close()
+        if owns_session:
+            session.close()
 
 
-def build_yearly_report(year: int, filters: ReportFilters | None = None) -> YearlyReport:
+def build_yearly_report(year: int, filters: ReportFilters | None = None, *, session=None, organization_name=None) -> YearlyReport:
     """Build a complete yearly report DTO from live database data."""
     filters = filters or ReportFilters()
     start = datetime(year, 1, 1)
     end = datetime(year + 1, 1, 1)
-    session = get_session()
+    owns_session = session is None
+    session = session or get_session()
     try:
         employees_query = session.query(Employee)
         if filters.org_unit_id:
@@ -167,14 +170,14 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None) -> Year
         ]
 
         department_rows = _department_rows(employees)
-        level_rows = _level_rows(session)
+        level_rows = _level_rows(session, employee_ids if (filters.org_unit_id or filters.title_id or filters.status) else None)
         monthly_rows = _monthly_activity_rows(promotions, increments, commendations, sanctions)
         audit_rows = _audit_rows(audit_logs)
         filter_summary = _filter_summary(session, filters)
 
         summary = t(
             "yearly_report_summary_text",
-            company=company_name("MyHR"),
+            company=organization_name or company_name("MyHR"),
             year=year,
             headcount=len(active_employees),
             promotions=len(promotions),
@@ -182,8 +185,8 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None) -> Year
             sanctions=len(sanctions),
         )
         return YearlyReport(
-            company=company_name("MyHR"),
-            subtitle=company_subtitle("Employee Management"),
+            company=organization_name or company_name("MyHR"),
+            subtitle="Employee Management" if organization_name else company_subtitle("Employee Management"),
             year=year,
             generated_at=utc_now(),
             executive_summary=summary,
@@ -197,7 +200,8 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None) -> Year
             filter_summary=filter_summary,
         )
     finally:
-        session.close()
+        if owns_session:
+            session.close()
 
 
 def build_yearly_report_html(report: YearlyReport) -> str:
@@ -453,10 +457,11 @@ def _department_rows(employees: list[Employee]) -> list[list[str]]:
     return rows or [[t("no_data"), "0", "0", _money(0, "EUR")]]
 
 
-def _level_rows(session) -> list[list[str]]:
+def _level_rows(session, employee_ids=None) -> list[list[str]]:
     rows = []
     counts = dict(
         session.query(Employee.title_id, func.count(Employee.id))
+        .filter(Employee.id.in_(employee_ids) if employee_ids is not None else True)
         .group_by(Employee.title_id)
         .all()
     )

@@ -25,7 +25,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const navigationGroups = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", icon: LayoutDashboard }],
+    items: [{ label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" }, { label: "Reports", icon: ClipboardList, href: "/reports" }],
   },
   {
     label: "People",
@@ -66,7 +66,7 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions";
+  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();
