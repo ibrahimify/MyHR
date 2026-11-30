@@ -43,3 +43,10 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
+
+export async function apiDownload(path: string): Promise<Blob> {
+  const accessToken = await getAccessToken();
+  const response = await fetch(`${API_URL}${path}`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}, cache: "no-store" });
+  if (!response.ok) { let message = `Download failed with status ${response.status}.`; try { const body = await response.json() as { detail?: string }; if (typeof body.detail === "string") message = body.detail; } catch { /* Keep status message. */ } throw new ApiError(message, response.status); }
+  return response.blob();
+}

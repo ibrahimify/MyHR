@@ -216,9 +216,11 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
-1. Finish the progression PR with green final CI and merge into `web`.
-2. Complete dashboard, reporting and exports autonomously in this run.
-3. Then use a new chat for audit-log inspection and bulk import/background jobs.
+1. Progression is merged in PR #54. Dashboard, yearly reporting, and PDF/CSV
+   exports are implemented; see [reporting details](WEB_REPORTING.md) and the
+   reporting PR/CI for its merge status.
+2. Next: audit-log inspection, then bulk import/background jobs. Keep anomaly
+   detection human-review-only and outside personnel mutation paths.
 
 Deployment, landing, packaging and platform administration remain later work.
 

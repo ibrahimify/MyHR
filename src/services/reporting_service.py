@@ -10,7 +10,6 @@ from src.core.time import utc_now
 
 from sqlalchemy import func
 
-from src.core.app_settings import company_name, company_subtitle
 from src.core.i18n import is_rtl, t
 from src.database.connection import get_session, OTHER_TITLE_NAME
 from src.database.models import (
@@ -23,6 +22,16 @@ from src.database.models import (
     Sanction,
     Title,
 )
+
+
+def company_name(default):
+    from src.core.app_settings import company_name as get_company_name
+    return get_company_name(default)
+
+
+def company_subtitle(default):
+    from src.core.app_settings import company_subtitle as get_company_subtitle
+    return get_company_subtitle(default)
 
 
 @dataclass(frozen=True)
@@ -57,9 +66,10 @@ class ReportFilters:
     status: str | None = None
 
 
-def available_report_years() -> list[int]:
+def available_report_years(session=None) -> list[int]:
     """Return years that have useful workforce activity."""
-    session = get_session()
+    owns_session = session is None
+    session = session or get_session()
     try:
         years = set()
         date_columns = [
@@ -77,15 +87,17 @@ def available_report_years() -> list[int]:
         years.add(utc_now().year)
         return sorted(years, reverse=True)
     finally:
-        session.close()
+        if owns_session:
+            session.close()
 
 
-def build_yearly_report(year: int, filters: ReportFilters | None = None) -> YearlyReport:
+def build_yearly_report(year: int, filters: ReportFilters | None = None, *, session=None, organization_name=None) -> YearlyReport:
     """Build a complete yearly report DTO from live database data."""
     filters = filters or ReportFilters()
     start = datetime(year, 1, 1)
     end = datetime(year + 1, 1, 1)
-    session = get_session()
+    owns_session = session is None
+    session = session or get_session()
     try:
         employees_query = session.query(Employee)
         if filters.org_unit_id:
@@ -167,14 +179,21 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None) -> Year
         ]
 
         department_rows = _department_rows(employees)
-        level_rows = _level_rows(session)
+        level_rows = _level_rows(session, employee_ids if (filters.org_unit_id or filters.title_id or filters.status) else None)
         monthly_rows = _monthly_activity_rows(promotions, increments, commendations, sanctions)
         audit_rows = _audit_rows(audit_logs)
         filter_summary = _filter_summary(session, filters)
 
+        if organization_name is None:
+            # Desktop settings depend on Qt; web reports provide a tenant name.
+            report_company = company_name("MyHR")
+            report_subtitle = company_subtitle("Employee Management")
+        else:
+            report_company = organization_name
+            report_subtitle = "Employee Management"
         summary = t(
             "yearly_report_summary_text",
-            company=company_name("MyHR"),
+            company=report_company,
             year=year,
             headcount=len(active_employees),
             promotions=len(promotions),
@@ -182,8 +201,8 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None) -> Year
             sanctions=len(sanctions),
         )
         return YearlyReport(
-            company=company_name("MyHR"),
-            subtitle=company_subtitle("Employee Management"),
+            company=report_company,
+            subtitle=report_subtitle,
             year=year,
             generated_at=utc_now(),
             executive_summary=summary,
@@ -197,7 +216,8 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None) -> Year
             filter_summary=filter_summary,
         )
     finally:
-        session.close()
+        if owns_session:
+            session.close()
 
 
 def build_yearly_report_html(report: YearlyReport) -> str:
@@ -453,10 +473,11 @@ def _department_rows(employees: list[Employee]) -> list[list[str]]:
     return rows or [[t("no_data"), "0", "0", _money(0, "EUR")]]
 
 
-def _level_rows(session) -> list[list[str]]:
+def _level_rows(session, employee_ids=None) -> list[list[str]]:
     rows = []
     counts = dict(
         session.query(Employee.title_id, func.count(Employee.id))
+        .filter(Employee.id.in_(employee_ids) if employee_ids is not None else True)
         .group_by(Employee.title_id)
         .all()
     )
