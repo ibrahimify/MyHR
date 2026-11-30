@@ -253,6 +253,12 @@ Deployment, landing, packaging and platform administration remain later work.
 
 ## Security note
 
+Completion follow-up is paused at the user's request on
+`feature/import-parity-recovery`. This branch contains unfinished local work
+closing the audit/import gaps; it has not been merged or hosted-verified.
+Read [the pause checkpoint and exact resume checklist](WEB_COMPLETION_RESUME.md)
+before continuing. The last released `web` checkpoint remains PR #57's merge.
+
 Keep credentials in environment variables or git-ignored `.env` files. Rotate
 any credential that may have been exposed; never place secrets in source,
 issues, pull requests or documentation.

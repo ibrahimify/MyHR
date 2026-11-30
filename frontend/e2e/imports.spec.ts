@@ -11,7 +11,7 @@ test("validates CSV and follows durable background import results", async ({ pag
   const title = options.titles[0];
   const marker = `import-${Date.now()}@example.test`;
   const csv = `first_name,last_name,degree,position,join_date,base_salary,title_id,work_email\nSynthetic,Import,BSc,Engineer,2024-01-01,2600,${title.id},${marker}\nDuplicate,Import,BSc,Engineer,2024-01-01,2600,${title.id},${marker}\nBad,Salary,BSc,Engineer,2024-01-01,NaN,${title.id},\n`;
-  await page.getByLabel("Employee CSV", { exact: true }).setInputFiles({ name: "employees.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.getByLabel("Employee CSV or XLSX", { exact: true }).setInputFiles({ name: "employees.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.getByText("1 of 3 rows valid at preview.", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start background import" })).toBeDisabled();
@@ -29,14 +29,14 @@ test("validates CSV and follows durable background import results", async ({ pag
   if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("imports-mobile.png"), fullPage: true });
 });
 
-test("rejects unsupported desktop columns and hides unauthorized import controls", async ({ page }) => {
+test("rejects incomplete onboarding columns and hides unauthorized import controls", async ({ page }) => {
   await page.goto("/imports");
-  await page.getByLabel("Employee CSV", { exact: true }).setInputFiles({ name: "legacy.csv", mimeType: "text/csv", buffer: Buffer.from("first_name,department\nTest,Example") });
+  await page.getByLabel("Employee CSV or XLSX", { exact: true }).setInputFiles({ name: "legacy.csv", mimeType: "text/csv", buffer: Buffer.from("first_name,department\nTest,Example") });
   await page.getByRole("button", { name: "Validate file" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "CSV headers" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Missing required columns" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start background import" })).toHaveCount(0);
-  await page.route("**/api/imports", (route) => route.fulfill({ status: 403, json: { detail: "Only administrators can import employees." } }));
+  await page.route("**/api/imports?**", (route) => route.fulfill({ status: 403, json: { detail: "Only administrators can import employees." } }));
   await page.reload();
   await expect(page.getByRole("alert").filter({ hasText: "Only administrators" })).toBeVisible();
-  await expect(page.getByLabel("Employee CSV", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Employee CSV or XLSX", { exact: true })).toHaveCount(0);
 });

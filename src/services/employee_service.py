@@ -127,6 +127,7 @@ def _create_employee(
     values: Mapping[str, Any],
     *,
     commit: bool = True,
+    employee_reference: str | None = None,
 ) -> Employee:
     _require_organization(session, actor.organization_id)
     data = dict(values)
@@ -147,10 +148,16 @@ def _create_employee(
     _validate_salary(title, data["base_salary"])
     _validate_dates(data.get("date_of_birth"), data["join_date"])
     data["work_email"] = _validate_work_email(session, actor.organization_id, data.get("work_email"))
+    if employee_reference:
+        from sqlalchemy import func
+        employee_reference = employee_reference.strip().upper()
+        if len(employee_reference) > 20 or session.query(Employee.id).filter(
+            Employee.organization_id == actor.organization_id, func.upper(Employee.employee_id) == employee_reference).first():
+            raise EmployeeConflictError("Employee ID already exists or exceeds 20 characters.")
 
     employee = Employee(
         organization_id=actor.organization_id,
-        employee_id=generate_employee_id(session, actor.organization_id),
+        employee_id=employee_reference or generate_employee_id(session, actor.organization_id),
         first_name=data["first_name"],
         last_name=data["last_name"],
         date_of_birth=_as_datetime(data.get("date_of_birth")),

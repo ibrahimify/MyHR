@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
+from app.import_dispatcher import lifespan
 from app.routers.employees import router as employee_router
 from app.routers.org_units import router as org_unit_router
 from app.routers.titles import router as title_router
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title=settings.app_name,
+        lifespan=lifespan,
         version="0.1.0",
         description="MyHR web API. Business endpoints use the /api prefix.",
     )
