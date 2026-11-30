@@ -216,6 +216,15 @@ and the ref/ID generators scope their counters per org.
 
 ## Next up
 
+Audit-log inspection is implemented on `feature/audit-inspection`. See
+[audit behavior, hosted cleanup and review limits](WEB_AUDIT.md). It starts at
+confirmed reporting merge `fd163a3409c45911c711fb2f151fb9454cc5c619` (PR #55).
+Progression PR #54 and reporting PR #55 are both merged and their merged CI passed.
+Audit validation: 332 desktop tests (450.43s), 78 backend tests, 24 existing
+browser workflows plus 2 final focused audit workflows passed; lint/build and
+authenticated hosted verification passed, with zero synthetic residue.
+The read-only review was limited to supplied implementation excerpts.
+
 1. Progression is merged in PR #54. Dashboard, yearly reporting, and PDF/CSV
    exports are implemented; see [reporting details](WEB_REPORTING.md) and the
    reporting PR/CI for its merge status.
