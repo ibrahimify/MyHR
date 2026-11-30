@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.database.models import Employee, Organization, OrgUnit, SystemUser, Title  # noqa: E402
+from src.database.models import Employee, Organization, OrgUnit, SystemUser, Title, PromotionRule  # noqa: E402
 
 
 REPOSITORY_DATABASE = (REPO_ROOT / "myhr.db").resolve()
@@ -112,6 +112,12 @@ def _seed(session: Session, organization_id: int) -> SeedResult:
             session.flush()
             counts["titles"] += 1
         titles[title.name] = title
+
+    if session.query(PromotionRule).filter_by(organization_id=organization_id,
+            from_title_id=titles["DEMO-L1"].id, to_title_id=titles["DEMO-L2"].id).first() is None:
+        session.add(PromotionRule(organization_id=organization_id,
+            from_title_id=titles["DEMO-L1"].id, to_title_id=titles["DEMO-L2"].id, base_months=36))
+        session.flush()
 
     units: dict[str, OrgUnit] = {}
     unit_rows = (
