@@ -27,7 +27,10 @@ def manager_for(session, tenant, raw):
     matches = []
     for column, value in ((Employee.employee_id, raw.get("manager_employee_id")), (Employee.work_email, raw.get("manager_work_email"))):
         if value:
-            row = session.query(Employee).filter(Employee.organization_id==tenant, func.lower(column)==value.strip().lower()).first()
+            rows = session.query(Employee).filter(Employee.organization_id==tenant, func.lower(column)==value.strip().lower()).limit(2).all()
+            if len(rows) > 1:
+                raise EmployeeServiceError("The manager identifier is ambiguous in this organization.")
+            row = rows[0] if rows else None
             if row is None or row.status != "active":
                 raise EmployeeServiceError("The referenced manager is unavailable, inactive, or failed to import.")
             matches.append(row)

@@ -180,3 +180,63 @@ def test_preview_500_rows_uses_bounded_queries(jobs):
         assert result.status_code==200 and result.json()['valid']==500
         assert len([sql for sql in statements if sql.lstrip().upper().startswith('SELECT')]) <= 3
     finally:event.remove(factory.kw['bind'],'before_cursor_execute',count)
+
+
+def test_existing_ambiguous_manager_is_rejected_and_custom_refs_advance_counter(jobs):
+    client, factory = jobs
+    from tests.test_employees import employee_payload
+    first = client.post('/api/employees', json=employee_payload(work_email='boss@example.test')).json()
+    second = client.post('/api/employees', json=employee_payload(work_email='other@example.test')).json()
+    with factory() as s:
+        s.get(Employee, second['id']).work_email = 'BOSS@example.test'
+        s.commit()
+    rows = [onboarding(manager_work_email='boss@example.test')]
+    assert client.post('/api/imports/preview', json={'csv_text':csv_text(rows)}).json()['valid'] == 0
+    job = submit(client, rows).json()['id']; imports.run_job(OrganizationContext(1,1,'admin'),job,factory)
+    result = client.get('/api/imports/'+job).json()
+    assert result['failed'] == 1 and 'ambiguous' in result['results'][0]['errors'][0]
+    job = submit(client, [onboarding(employee_id='EMP-9999'), onboarding()]).json()['id']
+    imports.run_job(OrganizationContext(1,1,'admin'),job,factory)
+    result = client.get('/api/imports/'+job).json()
+    assert result['succeeded'] == 2
+    assert [row['employee_reference'] for row in result['results']] == ['EMP-9999', 'EMP-10000']
+
+
+def test_xlsx_rejects_utf16_entities_and_duplicate_cells_and_reads_cached_dates(jobs):
+    client, _ = jobs
+    original = workbook([onboarding()])
+    def modified(name, transform):
+        out = BytesIO()
+        with ZipFile(BytesIO(original)) as source, ZipFile(out, 'w', ZIP_DEFLATED) as dest:
+            for path in source.namelist():
+                data = source.read(path)
+                dest.writestr(path, transform(data) if path == name else data)
+        return out.getvalue()
+    malicious = '<?xml version="1.0" encoding="utf-16"?><!DOCTYPE workbook [<!ENTITY x "private">]><workbook>&x;</workbook>'.encode('utf-16')
+    for content in (modified('xl/workbook.xml', lambda _: malicious),
+                    modified('xl/worksheets/sheet1.xml', lambda data:data.replace(b'r="B1"', b'r="A1"'))):
+        response = client.post('/api/imports/preview', json={'xlsx_base64':base64.b64encode(content).decode()})
+        assert response.status_code == 422
+    # Excel numeric date, including a cached formula result: never evaluate formulas.
+    content = modified('xl/worksheets/sheet1.xml', lambda data:data.replace(
+        b'<c r="F2" t="inlineStr"><is><t>2020-01-01</t></is></c>', b'<c r="F2"><f>43831</f><v>43831</v></c>'))
+    assert parse_xlsx(content)[0]['join_date'] == '2020-01-01'
+
+
+def test_worker_revalidates_auth_link_before_each_row(jobs, monkeypatch):
+    from types import SimpleNamespace
+    from src.database.models import SystemUser
+    client, factory = jobs
+    job = submit(client, [onboarding(), onboarding()]).json()['id']
+    context = OrganizationContext(1, 1, 'admin', str(uuid4()))
+    with factory() as s:
+        s.get(SystemUser, 1).auth_user_id = context.auth_user_id; s.commit()
+    monkeypatch.setattr(imports, 'get_settings', lambda:SimpleNamespace(auth_mode='supabase'))
+    with factory() as s: assert imports.process_one(s, context, job)
+    with factory() as s:
+        s.get(SystemUser, 1).auth_user_id = None; s.commit()
+    with factory() as s: assert not imports.process_one(s, context, job)
+    with factory() as s:
+        assert s.get(ImportJob, job).state == 'interrupted'
+        assert s.get(ImportJob, job).processed == 1
+        assert s.query(Employee).filter_by(organization_id=1).count() == 1

@@ -1,15 +1,17 @@
-# Paused audit/import completion work
+# Audit/import completion resume notes
 
-Paused at the user's request on 2026-11-30 so the laptop can be closed.
-This is an unfinished local checkpoint, not a completed milestone or release.
+Resumed at the user's request on 2026-11-30. The original pause checkpoint below
+is retained as history; current evidence and the hosted access gate are in
+[WEB_AUDIT_IMPORT_COMPLETION.md](WEB_AUDIT_IMPORT_COMPLETION.md).
+This is not a completed release until the hosted gate and final CI pass.
 
-## Repository checkpoint
+## Historical pause checkpoint (superseded by current evidence)
 
 - Last verified/merged `web`: `2d3efb43b515559c08367988f18ab35bfbf633b4`
   (PR #57, merged Web CI `46374464902` passed).
 - Current feature branch: `feature/import-parity-recovery`.
 - The user requested closing all remaining audit/import milestone gaps, then
-  explicitly requested this pause. Do not resume until the user asks.
+  explicitly requested this pause. The user explicitly resumed; continue within the authorized scope.
 - Preserve this branch and its work. No force push, reset, clean or reimplementation
   from the earlier limited CSV milestone is necessary.
 

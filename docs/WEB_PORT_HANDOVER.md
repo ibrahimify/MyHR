@@ -253,11 +253,12 @@ Deployment, landing, packaging and platform administration remain later work.
 
 ## Security note
 
-Completion follow-up is paused at the user's request on
-`feature/import-parity-recovery`. This branch contains unfinished local work
-closing the audit/import gaps; it has not been merged or hosted-verified.
-Read [the pause checkpoint and exact resume checklist](WEB_COMPLETION_RESUME.md)
-before continuing. The last released `web` checkpoint remains PR #57's merge.
+Completion follow-up resumed on `feature/import-parity-recovery`. See
+[implementation, verification and hosted release gate](WEB_AUDIT_IMPORT_COMPLETION.md).
+It is not merged: Postgres connections time out on both pooler ports, while Auth
+HTTPS remains reachable. No hosted changes or fixtures were created. The last
+released `web` checkpoint is PR #57 merge
+`2d3efb43b515559c08367988f18ab35bfbf633b4`, merged CI `46374464902` passed.
 
 Keep credentials in environment variables or git-ignored `.env` files. Rotate
 any credential that may have been exposed; never place secrets in source,

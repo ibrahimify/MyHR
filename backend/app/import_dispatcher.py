@@ -4,6 +4,7 @@ from datetime import timedelta
 from threading import Event, Thread
 from sqlalchemy import or_, and_, exists, select
 from sqlalchemy.exc import SQLAlchemyError
+from fastapi import HTTPException
 
 from app import db
 from app.config import get_settings
@@ -52,6 +53,11 @@ def dispatch_once(factory=None, schedule_fn=None):
                 if job.state=="interrupted":
                     job.state="queued"; job.error=None; session.commit()
             if (schedule_fn or schedule)(context,candidate.id): scheduled += 1
+        except HTTPException as exc:
+            if exc.status_code not in (404, 409):
+                raise
+            # Another API process may finish/cancel the candidate after discovery.
+            continue
         except SQLAlchemyError:
             # Isolate a failing tenant; the next dispatcher tick retries it.
             continue

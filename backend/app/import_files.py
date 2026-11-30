@@ -2,10 +2,12 @@
 import csv
 import json
 import posixpath
+import re
 from datetime import datetime, timedelta
 from io import BytesIO, StringIO
 from zipfile import ZipFile, BadZipFile, ZIP_DEFLATED
-from xml.etree import ElementTree as ET
+from defusedxml import ElementTree as ET
+from defusedxml.common import DefusedXmlException
 from xml.sax.saxutils import escape
 
 from fastapi import HTTPException
@@ -70,9 +72,7 @@ def parse_xlsx(data):
                 raise ValueError("Unsafe spreadsheet archive.")
             def xml(name):
                 content = archive.read(name)
-                if b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
-                    raise ValueError("XML declarations are not supported.")
-                return ET.fromstring(content)
+                return ET.fromstring(content, forbid_dtd=True, forbid_entities=True, forbid_external=True)
             workbook = xml("xl/workbook.xml")
             sheet = workbook.find("a:sheets/a:sheet", N)
             if sheet is None:
@@ -92,15 +92,24 @@ def parse_xlsx(data):
             values = []
             for row in xml(path).findall("a:sheetData/a:row", N):
                 cells = []
+                seen = set()
                 for cell in row.findall("a:c", N):
-                    column = _excel_col_index(cell.attrib.get("r", "A"))
+                    reference = cell.attrib.get("r", "")
+                    if not re.fullmatch(r"[A-Z]{1,2}[1-9][0-9]*", reference):
+                        raise ValueError("Invalid cell reference.")
+                    column = _excel_col_index(reference)
                     if column > 64:
                         raise ValueError("Too many columns.")
+                    if column in seen: raise ValueError("Duplicate cell reference.")
+                    seen.add(column)
                     while len(cells) < column: cells.append("")
                     kind = cell.attrib.get("t")
                     value = cell.findtext("a:v", default="", namespaces=N)
                     if kind == "inlineStr": value = "".join(cell.find("a:is", N).itertext())
-                    elif kind == "s": value = strings[int(value)]
+                    elif kind == "s":
+                        index = int(value)
+                        if index < 0: raise ValueError("Invalid shared string reference.")
+                        value = strings[index]
                     cells[column - 1] = value
                 if any(cells): values.append(cells)
                 if len(values) > MAX_ROWS + 1:
@@ -118,8 +127,8 @@ def parse_xlsx(data):
                         offset = serial + (1 if not epoch1904 and 0 < serial < 60 else 0)
                         row[i] = (origin + timedelta(days=offset)).strftime("%Y-%m-%d")
             return records(headers, values)
-    except (BadZipFile, KeyError, ValueError, IndexError, AttributeError, ET.ParseError, OverflowError, RuntimeError) as exc:
-        raise HTTPException(422, "XLSX could not be parsed safely: " + str(exc)[:160]) from exc
+    except (BadZipFile, KeyError, ValueError, IndexError, AttributeError, ET.ParseError, DefusedXmlException, OverflowError, RuntimeError, NotImplementedError) as exc:
+        raise HTTPException(422, "XLSX could not be parsed safely. Check its format, cell references and expansion limits.") from exc
 
 
 def xlsx_template(headers):
@@ -129,7 +138,6 @@ def xlsx_template(headers):
         archive.writestr("_rels/.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
         archive.writestr("xl/workbook.xml", '<workbook xmlns="'+N['a']+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Employees" sheetId="1" r:id="rId1"/></sheets></workbook>')
         archive.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
-        cells = ''.join(f'<c t="inlineStr"><is><t>{escape(value)}</t></is></c>' for value in headers)
         # Cell references are required by our bounded parser and Excel readers.
         def letters(index):
             result = ""

@@ -34,6 +34,7 @@ function ImportsWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const fileSequence = useRef(0);
+  const mutation = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,13 +52,14 @@ function ImportsWorkspace() {
     if (!selectedId) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined;
     async function poll() {
+      const revision = mutation.current;
       try {
         const result = await apiRequest<Job>(`/api/imports/${selectedId}`, { signal: controller.signal });
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || revision !== mutation.current) return;
         setJob(result);
         setJobs((current) => current.map((item) => item.id === result.id ? result : item));
         if (!terminal(result)) timer = setTimeout(() => void poll(), 1500);
-      } catch (reason) { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Job status could not be loaded. Select the job to retry polling."); }
+      } catch (reason) { if (!controller.signal.aborted && revision === mutation.current) setError(reason instanceof Error ? reason.message : "Job status could not be loaded. Select the job to retry polling."); }
     }
     void poll();
     return () => { controller.abort(); clearTimeout(timer); };
@@ -103,12 +105,12 @@ function ImportsWorkspace() {
 
   async function resume() {
     if (!job || busy) return;
-    setBusy(true); setError("");
+    setBusy(true); setError(""); mutation.current += 1;
     try {
       const result = await apiRequest<Job>(`/api/imports/${job.id}/resume`, { method: "POST" });
       setJob(result); setSelectedId(result.id); setPollRevision((current) => current + 1);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Import could not be resumed."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setPollRevision((current) => current + 1); }
   }
 
   async function template(format: "csv" | "xlsx" = "csv") {
@@ -119,10 +121,10 @@ function ImportsWorkspace() {
 
   async function jobAction(action: "cancel" | "purge") {
     if (!job || busy) return;
-    setBusy(true); setError("");
+    setBusy(true); setError(""); mutation.current += 1;
     try { const result = await apiRequest<Job>(`/api/imports/${job.id}/${action}`, { method: "POST" }); setJob(result); setPollRevision((current) => current + 1); setJobsRevision((current) => current + 1); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Job could not be updated."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setPollRevision((current) => current + 1); }
   }
 
   async function downloadResults() {
@@ -147,7 +149,7 @@ function ImportsWorkspace() {
         <button className="button button-primary" disabled={!upload || busy} onClick={() => void validate()}>Validate file</button>
       </section>
       {preview && <section className="recognition-history report-preview"><h2>2. Review validation</h2><p>{preview.valid} of {preview.total} rows valid at preview. Relationships and duplicates are checked again during import.</p><Results rows={preview.results} /><label className="import-ack"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} />Import valid rows independently. Successful rows stay committed when another row fails.</label><button className="button button-primary" disabled={!acknowledged || !preview.valid || busy} onClick={() => void submit()}>Start background import</button></section>}
-      <section className="recognition-history report-preview"><h2>Recent import jobs</h2><p>{jobsTotal} jobs ? Page {jobsPage}. Select a job to inspect results and poll its progress.</p>{!jobs.length && <p>No import jobs yet.</p>}<div className="import-job-list">{jobs.map((item) => <button className="button button-secondary" key={item.id} onClick={() => { setJob(null); setSelectedId(item.id); setPollRevision((current) => current + 1); }} aria-label={`Inspect import ${item.id}`}>{item.created_at.replace("T", " ")} · {item.state.replaceAll("_", " ")} · {item.processed}/{item.total}</button>)}</div><nav className="audit-actions" aria-label="Import job pages"><button className="button button-secondary" disabled={jobsPage === 1} onClick={() => setJobsPage(jobsPage - 1)}>Previous jobs</button><button className="button button-secondary" disabled={jobsPage * 20 >= jobsTotal} onClick={() => setJobsPage(jobsPage + 1)}>Next jobs</button></nav></section>
+      <section className="recognition-history report-preview"><h2>Recent import jobs</h2><p>{jobsTotal} jobs / Page {jobsPage}. Select a job to inspect results and poll its progress.</p>{!jobs.length && <p>No import jobs yet.</p>}<div className="import-job-list">{jobs.map((item) => <button className="button button-secondary" key={item.id} disabled={busy} onClick={() => { setJob(null); setSelectedId(item.id); setPollRevision((current) => current + 1); }} aria-label={`Inspect import ${item.id}`}>{item.created_at.replace("T", " ")} · {item.state.replaceAll("_", " ")} · {item.processed}/{item.total}</button>)}</div><nav className="audit-actions" aria-label="Import job pages"><button className="button button-secondary" disabled={jobsPage === 1} onClick={() => setJobsPage(jobsPage - 1)}>Previous jobs</button><button className="button button-secondary" disabled={jobsPage * 20 >= jobsTotal} onClick={() => setJobsPage(jobsPage + 1)}>Next jobs</button></nav></section>
     </>}
     {job && <section className="recognition-history report-preview" aria-label="Import job status"><h2>Import progress</h2><p className="import-job-id">Job {job.id}</p><p role="status">{job.state.replaceAll("_", " ")} · {job.processed}/{job.total} processed · {job.succeeded} imported · {job.failed} invalid</p><progress value={job.processed} max={job.total} aria-label="Import progress" /><p>Each result is saved with its employee and audit entry. Interrupted jobs resume from the last saved row. Completed invalid rows are not retried; correct them and submit a new file.</p>{job.error && <p role="alert">{job.error}</p>}{!terminal(job) && <button className="button button-secondary" disabled={busy} onClick={() => void resume()}>Resume stalled import</button>}<p>Jobs recover automatically after a restart or temporary worker interruption. Manual resume requires the submitting administrator; cancellation is available to an organization administrator and preserves all committed employees.</p><div className="audit-actions">{!terminal(job) && <button className="button button-secondary" disabled={busy} onClick={() => void jobAction("cancel")}>Cancel remaining rows</button>}{terminal(job) && job.state !== "purged" && <button className="button button-secondary" disabled={busy} onClick={() => void jobAction("purge")}>Purge saved row details</button>}{!!job.results?.length && <button className="button button-secondary" onClick={() => void downloadResults()}>Download row results</button>}</div>{job.state === "purged" && <p>Saved row details have been purged. Audit entries, counts and request identity are retained.</p>}<Results rows={job.results || []} /></section>}
   </AppShell>;

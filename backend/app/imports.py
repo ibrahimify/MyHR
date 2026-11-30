@@ -3,13 +3,11 @@
 Workers use independent sessions. Replaying a job processes only uncommitted rows.
 No broker, scheduler, or production worker service is required.
 """
-import csv
 import hashlib
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from io import StringIO
 from threading import BoundedSemaphore, Lock
 from uuid import uuid4
 
@@ -30,8 +28,6 @@ from src.database.models import Employee, ImportJob, Organization, SystemUser, T
 from src.services.employee_service import _validate_salary
 from src.services.employee_service import EmployeeActor, EmployeeServiceError, _create_employee
 
-MAX_ROWS = 500
-MAX_BYTES = 1_000_000
 executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="myhr-import")
 capacity = BoundedSemaphore(8)
 active = set()
@@ -156,8 +152,15 @@ def preview_rows(session, tenant, rows):
         except (ValueError,OverflowError): pass
     employees = session.query(Employee).filter(Employee.organization_id==tenant, or_(
         func.upper(Employee.employee_id).in_(codes), func.lower(Employee.work_email).in_(emails), Employee.id.in_(ids))).all()
-    by_code = {row.employee_id.upper():(row.id,row.status) for row in employees}
-    by_email = {row.work_email.lower():(row.id,row.status) for row in employees if row.work_email}
+    def unique_lookup(key):
+        lookup = {}
+        for row in employees:
+            value = key(row)
+            if value:
+                lookup[value] = None if value in lookup else (row.id, row.status)
+        return lookup
+    by_code = unique_lookup(lambda row:row.employee_id.upper())
+    by_email = unique_lookup(lambda row:row.work_email.lower() if row.work_email else None)
     by_id = {row.id:(row.id,row.status) for row in employees}
     results = []
     for raw in rows:
@@ -279,7 +282,8 @@ def process_one(session, context, job_id):
     if job is None or job.state not in ("queued", "running"):
         return False
     profile = session.query(SystemUser).filter_by(id=job.actor_id, organization_id=context.organization_id, role="admin", is_active=True).first()
-    if profile is None:
+    if profile is None or (get_settings().auth_mode == "supabase" and
+                           (not context.auth_user_id or profile.auth_user_id != context.auth_user_id)):
         job.state = "interrupted"; job.error = "The submitting administrator is no longer active. Restore access before resuming."
         session.commit(); return False
     rows = json.loads(job.rows_json)

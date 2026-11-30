@@ -451,6 +451,7 @@ class AuditLog(Base):
     action examples: "employee.create", "promotion.approve", "sanction.issue"
     """
     __tablename__ = "audit_log"
+    __table_args__ = (Index("ix_audit_log_tenant_time", "organization_id", "performed_at", "id"),)
 
     id              = Column(Integer, primary_key=True, autoincrement=True)
     organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False, default=1, server_default="1", index=True)

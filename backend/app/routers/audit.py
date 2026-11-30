@@ -1,16 +1,20 @@
 """Administrator audit inspection; explicit tenant predicates supplement RLS."""
 import json
+from tempfile import SpooledTemporaryFile
 from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
+from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
 
 from app.context import OrganizationContext, get_authorized_session, get_organization_context
 from app.routers.recognition import _actor
 from src.database.connection import log_action
 from src.database.models import AuditLog
-from src.services.audit_service import query_events, serialize, export_csv, export_pdf
+from src.services.audit_service import query_events, serialize, write_csv, metadata
+from src.services.audit_pdf import write_pdf
 
 router = APIRouter(prefix="/api/audit", tags=["audit inspection"])
 
@@ -44,19 +48,34 @@ def events(response: Response, page: int = Query(default=1, ge=1, le=100000), pa
 def export(format: Literal["csv", "pdf"] = "csv", values: dict = Depends(filters), context=Depends(admin),
            session: Session = Depends(get_authorized_session)):
     query = query_events(session, context.organization_id, **values)
-    rows = query.limit(2001).all()
-    if len(rows) > 2000:
-        raise HTTPException(422, "Export is limited to 2000 events. Narrow the filters.")
-    content = export_csv(rows) if format == "csv" else export_pdf(rows)
-    actor = _actor(session, context)
-    log_action(session, action="audit.export" if format == "csv" else "audit.export_pdf",
-               organization_id=context.organization_id, performed_by_id=actor.user_id, target_table="audit_log",
-               description=f"Audit log exported to {format.upper()}: {len(rows)} events",
-               after_value=json.dumps({"filters": values, "count": len(rows), "format": format}, default=str))
-    session.commit()
-    return Response(content, media_type="text/csv" if format == "csv" else "application/pdf",
+    # One SELECT/cursor provides a consistent statement snapshot, excludes the
+    # later export event and fetches only 200 ORM rows at a time. Finish before
+    # committing the audit record or sending bytes; no live DB cursor during download.
+    stream = SpooledTemporaryFile(max_size=1_000_000, mode="w+b")
+    try:
+        rows = query.yield_per(200)
+        count = write_csv(rows, stream) if format == "csv" else write_pdf(rows, stream, serialize)
+        actor = _actor(session, context)
+        log_action(session, action="audit.export" if format == "csv" else "audit.export_pdf",
+                   organization_id=context.organization_id, performed_by_id=actor.user_id, target_table="audit_log",
+                   description=f"Audit log exported to {format.upper()}: {count} events",
+                   after_value=json.dumps({"filters": values, "count": count, "format": format}, default=str))
+        session.commit(); stream.seek(0)
+    except BaseException:
+        stream.close(); raise
+    def chunks():
+        try:
+            while content := stream.read(65536): yield content
+        finally: stream.close()
+    return StreamingResponse(chunks(), background=BackgroundTask(stream.close), media_type="text/csv" if format == "csv" else "application/pdf",
                     headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
                              "Content-Disposition": f'attachment; filename="myhr-audit.{format}"'})
+
+
+@router.get("/metadata")
+def overview(response: Response, context=Depends(admin), session: Session = Depends(get_authorized_session)):
+    response.headers["Cache-Control"] = "no-store"
+    return metadata(session, context.organization_id)
 
 
 @router.get("/{event_id}")

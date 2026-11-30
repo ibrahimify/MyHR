@@ -1,5 +1,12 @@
 # Audit-log inspection — 2026-11-30
 
+**Current follow-up:** [completion implementation and release gate](WEB_AUDIT_IMPORT_COMPLETION.md)
+updates the historical limitations below. Desktop onboarding parity, built-in
+recovery/retention, complete audit exports and multilingual PDF are implemented
+on the closure branch. Hosted verification and merge are still gated by database
+network access. The original milestone evidence below remains historical.
+
+
 Started from reporting checkpoint PR #55, merged into `web` at
 `fd163a3409c45911c711fb2f151fb9454cc5c619`; its Web CI run `46333846233`
 passed. PR #54 is also merged (`12d2a4d0cde492127f28cc3543f6524a4384acaf`).
