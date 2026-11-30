@@ -10,7 +10,6 @@ from src.core.time import utc_now
 
 from sqlalchemy import func
 
-from src.core.app_settings import company_name, company_subtitle
 from src.core.i18n import is_rtl, t
 from src.database.connection import get_session, OTHER_TITLE_NAME
 from src.database.models import (
@@ -175,9 +174,17 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None, *, sess
         audit_rows = _audit_rows(audit_logs)
         filter_summary = _filter_summary(session, filters)
 
+        if organization_name is None:
+            # Desktop settings depend on Qt; web reports provide a tenant name.
+            from src.core.app_settings import company_name, company_subtitle
+            report_company = company_name("MyHR")
+            report_subtitle = company_subtitle("Employee Management")
+        else:
+            report_company = organization_name
+            report_subtitle = "Employee Management"
         summary = t(
             "yearly_report_summary_text",
-            company=organization_name or company_name("MyHR"),
+            company=report_company,
             year=year,
             headcount=len(active_employees),
             promotions=len(promotions),
@@ -185,8 +192,8 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None, *, sess
             sanctions=len(sanctions),
         )
         return YearlyReport(
-            company=organization_name or company_name("MyHR"),
-            subtitle="Employee Management" if organization_name else company_subtitle("Employee Management"),
+            company=report_company,
+            subtitle=report_subtitle,
             year=year,
             generated_at=utc_now(),
             executive_summary=summary,
