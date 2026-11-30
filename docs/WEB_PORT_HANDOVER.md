@@ -253,16 +253,16 @@ Deployment, landing, packaging and platform administration remain later work.
 
 ## Security note
 
-Completion follow-up is paused at the user's request on
-`feature/import-parity-recovery`, draft PR [#58](https://github.com/ibrahimify/MyHR/pull/58).
-Source commit `b3f73a40b2af710906de60ec46b8a6704703e6db` passed exact Web CI
-`46468123437` (332 desktop, 98 backend, 30 browser, frontend and security checks).
-Read [the complete resume checkpoint](WEB_COMPLETION_RESUME.md) before continuing. See
-[implementation, verification and hosted release gate](WEB_AUDIT_IMPORT_COMPLETION.md).
-It is not merged: Postgres connections time out on both pooler ports, while Auth
-HTTPS remains reachable. No hosted changes or fixtures were created. The last
-released `web` checkpoint is PR #57 merge
-`2d3efb43b515559c08367988f18ab35bfbf633b4`, merged CI `46374464902` passed.
+Completion follow-up PR [#58](https://github.com/ibrahimify/MyHR/pull/58) is in
+final release verification. Source checkpoint a30afc740de0e629aacf975ffa427451c5e0e712
+passed Web CI46469282213 (332 desktop,98 backend,30 browser,frontend/security).
+Hosted access is restored; b6d7038f0b51 applied after rollback probe. Authenticated
+onboarding/history/jobs/audit/tenant isolation passed with zero fixture residue.
+A PostgreSQL grouping defect was fixed and affected checks passed; inspect final
+head CI before merge and merged-web CI afterwards. See
+[completion evidence](WEB_AUDIT_IMPORT_COMPLETION.md), [current checkpoint](WEB_COMPLETION_RESUME.md)
+and [remaining delivery plan](WEB_DELIVERY_ROADMAP.md). The last pre58 released
+web checkpoint is 2d3efb43b515559c08367988f18ab35bfbf633b4 (PR57).
 
 Keep credentials in environment variables or git-ignored `.env` files. Rotate
 any credential that may have been exposed; never place secrets in source,

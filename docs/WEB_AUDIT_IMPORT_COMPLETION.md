@@ -2,8 +2,8 @@
 
 This follow-up closes the engineering gaps documented after PRs #56 and #57.
 It is draft PR [#58](https://github.com/ibrahimify/MyHR/pull/58) on
-`feature/import-parity-recovery`, not yet merged. The user requested a fresh
-pause checkpoint; [resume notes](WEB_COMPLETION_RESUME.md) contain exact next steps.
+`feature/import-parity-recovery`, awaiting final exact-head CI and merge. The overnight goal is active;
+[delivery roadmap](WEB_DELIVERY_ROADMAP.md) tracks the remaining product work.
 The pause checkpoint `1849e32` is preserved in history.
 
 ## Delivered implementation
@@ -76,22 +76,41 @@ Exact-source Web CI **46468123437** passed on
 GitGuardian checks passed. This pause update changes documentation/license
 whitespace only; inspect its exact PR head CI before release.
 
-## Hosted gate and cleanup
+## Hosted verification and cleanup — 2026-12-01
 
-The authorized ignored configuration is available and Supabase Auth HTTPS health
-returns 200. Postgres connection attempts to the configured pooler on both 5432
-and 6543 time out. The rollback-only migration probe never established a database
-connection. No migration, verification fixtures or audit entries were created by
-this follow-up; no cleanup deletion was necessary. Last verified hosted Alembic
-head remains `a27c0b96d431`; it has not been re-read successfully this session.
+Network access was restored on both pooler ports. The hosted rollback-only index
+upgrade/downgrade/upgrade probe passed with zero schema residue, then migration
+`b6d7038f0b51` was applied transactionally with a bounded lock timeout.
 
-Essential network access has been requested. After it is restored: run the
-rollback-only index probe, apply the tested migration, start a dedicated loopback
-API with the ignored Auth config, run bounded authenticated audit/import parity,
-foreign-tenant/cancellation/purge verification and strict run-owned cleanup.
-Preserve shared counters. Do not merge this candidate until that gate and exact
-final commit required CI checks pass. Hosted role/account and deployed-browser
-coverage must be reported accurately; do not infer it from SQLite browser tests.
+Real Supabase password sign-in and normal JWT/profile/RLS API sessions passed:
+XLSX onboarding, forward managers, named hierarchy, custom IDs, degree title,
+commendation/sanction/weighted performance history, two successful rows and one
+foreign-manager rejection, idempotent submission, cancellation, purge and results
+CSV. Foreign jobs could not be listed, inspected, resumed, cancelled, purged or
+exported. Audit metadata, secret-redacted snapshots, literal multilingual CSV/PDF,
+foreign-event denial, unauthenticated401 and restricted-role RLS across commits
+passed. The hosted PDF was rendered and inspected.
+
+Hosted verification found a PostgreSQL-only GROUP BY failure: rebuilding the
+actor expression produced different bind positions in SELECT/GROUP BY/ORDER BY.
+Reusing one expression fixes it. All five affected audit tests passed (7.26s),
+then the complete hosted driver passed. The same final read-only reviewer found
+no additional concern in the supplied exact delta, with the original review
+limits retained. No full local suite was repeated for this narrow fix; final CI
+must cover the exact final commit.
+
+Each driver attempt removed only its unpredictable marker/exact-ID fixtures,
+associated history/hierarchy/jobs/audits and synthetic foreign organization.
+Zero residue was asserted, including interrupted attempts (one test-driver
+reference-casing correction, then the PostgreSQL failure). Shared reference
+counters were preserved. The dedicated owned API was stopped. No real employee
+records or real profile roles were modified.
+
+The hosted application ran on loopback with real hosted Auth/Postgres. This is
+not a public deployment or a separate signed-in HR/foreign-account matrix;
+local no-RLS tests and hosted foreign fixtures test those authorization boundaries.
+Global dispatcher discovery was disabled during hosted fixture checks to avoid
+sweeping unrelated jobs; the real API-process restart regression covers recovery.
 
 ## Historical checkpoints
 

@@ -95,7 +95,10 @@ def metadata(session, organization_id):
     counts = session.query(func.count(AuditLog.id),
         func.sum(case((AuditLog.performed_at >= midnight, 1), else_=0)),
         func.sum(case((AuditLog.performed_at >= midnight-timedelta(days=6), 1), else_=0))).filter(*scope).one()
-    actors = session.query(actor_expression().label("actor"), func.count(AuditLog.id).label("count")).filter(*scope).group_by(actor_expression()).order_by(func.count(AuditLog.id).desc(), actor_expression()).all()
+    # Reuse the same bound expression: PostgreSQL treats different bind slots in
+    # SELECT/GROUP BY as distinct expressions even when their values are equal.
+    actor = actor_expression()
+    actors = session.query(actor.label("actor"), func.count(AuditLog.id).label("count")).filter(*scope).group_by(actor).order_by(func.count(AuditLog.id).desc(), actor).all()
     targets = [row[0] for row in session.query(AuditLog.target_table).filter(*scope, AuditLog.target_table.is_not(None), AuditLog.target_table != "").distinct().order_by(AuditLog.target_table)]
     return dict(total=counts[0], today=counts[1] or 0, last_7=counts[2] or 0,
                 most_active=actors[0][0] if actors else None, actors=sorted(row[0] for row in actors), targets=targets)
