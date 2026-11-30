@@ -24,6 +24,16 @@ from src.database.models import (
 )
 
 
+def company_name(default):
+    from src.core.app_settings import company_name as get_company_name
+    return get_company_name(default)
+
+
+def company_subtitle(default):
+    from src.core.app_settings import company_subtitle as get_company_subtitle
+    return get_company_subtitle(default)
+
+
 @dataclass(frozen=True)
 class ReportMetric:
     label: str
@@ -176,7 +186,6 @@ def build_yearly_report(year: int, filters: ReportFilters | None = None, *, sess
 
         if organization_name is None:
             # Desktop settings depend on Qt; web reports provide a tenant name.
-            from src.core.app_settings import company_name, company_subtitle
             report_company = company_name("MyHR")
             report_subtitle = company_subtitle("Employee Management")
         else:
