@@ -21,6 +21,27 @@ Self-service password changes use Supabase Auth and require the current password
 MyHR never receives it. Authentication-service logs are the source for password
 changes; no unverifiable client-reported success is written to the MyHR audit.
 
+## Desktop parity notes
+
+Web Settings is a tabbed page mirroring the desktop order with only the
+web-appropriate tabs: General, Salary ranges, Reports, Users. Salary ranges hosts
+the job title management UI and Reports hosts yearly report generation; both reuse
+the shared panel components that back the standalone `/titles` and `/reports`
+routes, which stay reachable for deep links. The following differences from the
+desktop app are intentional:
+
+- No SQLite Database tab. The hosted deployment is Supabase-managed, so the
+  desktop-only database maintenance tab is not recreated on web.
+- User management uses Supabase Auth invitations and verified-email sign-in
+  instead of local password accounts.
+- A separate My account page provides self-service password change through
+  Supabase Auth; this is a web-specific feature kept outside the Settings tabs.
+- The promotion rules editor lives under the Promotions page (its "Rules" tab)
+  rather than a Settings tab.
+- Salary ranges and Reports are administrator-only. Gating is enforced by the
+  backend, which returns 403 for non-administrators; the tabs surface that denial
+  inline, matching how reports access is already gated.
+
 ## Verification
 
 - Migrations c7204a619e32 and d8a4c26a95f7 passed a rollback-only hosted
