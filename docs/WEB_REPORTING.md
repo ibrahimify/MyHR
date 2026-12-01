@@ -36,6 +36,17 @@ confirmed that those scripts and literal tags appeared; correct mixed-direction
 ordering across wrapped lines remains unverified. The temporary sample contained
 no real or hosted data and was removed after inspection.
 
+Authenticated hosted verification on 2026-12-01 used a unique temporary copy
+of the reporting fixture, synthetic Arabic/CJK title labels, and an owned
+loopback server with background dispatch disabled. Sign-in, filtered report,
+foreign filter rejection, CSV/PDF tenant isolation, PDF character extraction,
+and unauthenticated denial passed. Fixture business/history/organization rows
+were checked for zero residue; deletion of the run's export audit entries was
+committed, though no separate post-delete audit count was recorded. The unique
+temporary PDF, manifest, and scripts were removed and the owned server stopped.
+This verifies hosted Auth and database integration with a loopback server, not a
+public deployment or complex mixed-direction typography.
+
 Validation includes backend tenant/permission/export tests without RLS,
 browser preview/download and mobile/denial checks, desktop regression, and
 authenticated hosted checks with temporary own-tenant and foreign-tenant
