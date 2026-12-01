@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "MyHR employee management for the web and Windows.",
 };
 
-// Render a download only when the operator has configured a real HTTPS URL.
+// Render a download only when the operator has configured an HTTPS URL.
 function windowsDownloadUrl(): string | null {
   const value = process.env.MYHR_WINDOWS_DOWNLOAD_URL;
   if (!value) return null;
