@@ -2,15 +2,19 @@ from app.preview_start import validate_environment
 from fastapi.testclient import TestClient
 
 
-def test_preview_rejects_unsafe_defaults_and_does_not_echo_secrets():
+def test_preview_rejects_unsafe_defaults_and_does_not_echo_secrets(tmp_path):
     assert len(validate_environment({})) == 4
+    ca = tmp_path / "ca.crt"
+    ca.write_text("synthetic certificate placeholder", encoding="utf-8")
     env = {"MYHR_AUTH_MODE": "supabase", "MYHR_SUPABASE_URL": "https://example.supabase.co",
            "MYHR_CORS_ORIGINS": "https://example.vercel.app",
-           "MYHR_DATABASE_URL": "postgresql://user:secret@example.com:5432/postgres?sslmode=require"}
+           "PGSSLROOTCERT": str(ca),
+           "MYHR_DATABASE_URL": "postgresql://user:secret@example.com:5432/postgres?sslmode=verify-full"}
     assert validate_environment(env) == []
     for key, value in (("MYHR_AUTH_MODE", "local"), ("MYHR_SUPABASE_URL", "http://example.com"),
                        ("MYHR_CORS_ORIGINS", "https://*.example.com"),
-                       ("MYHR_DATABASE_URL", "postgresql://user:secret@example.com/db?sslmode=disable")):
+                       ("MYHR_DATABASE_URL", "postgresql://user:secret@example.com/db?sslmode=require"),
+                       ("PGSSLROOTCERT", str(tmp_path / "missing.crt"))):
         errors = validate_environment({**env, key: value})
         assert errors and "secret" not in str(errors)
 

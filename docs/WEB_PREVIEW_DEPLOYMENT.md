@@ -38,9 +38,8 @@ in Render's private environment settings, never to the repository or chat:
   explicitly trusted origins can be comma-separated; do not use a wildcard.
 
 The preview entry point refuses to start with local authentication, an absent
-database, a non-TLS connection, or invalid origins. It permits `require` for
-compatibility, but that mode does not authenticate the server; verify-full with
-the correct CA is the release target. It does not verify database availability,
+database, a connection without `verify-full` and a readable CA file, or invalid
+origins. It does not verify database availability,
 schema version, or service capacity. Do not enable a platform-operator
 allowlist until an appropriate operator and deployment are deliberately set up.
 No migrations run automatically on startup; before launch, confirm the intended

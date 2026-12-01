@@ -26,15 +26,19 @@ def validate_environment(env):
         errors.append("MYHR_CORS_ORIGINS must contain HTTPS origins")
     try:
         database = urlsplit(env.get("MYHR_DATABASE_URL", ""))
-        sslmode = parse_qs(database.query).get("sslmode", [])
+        params = parse_qs(database.query, keep_blank_values=True)
+        sslmode = params.get("sslmode", [])
+        root_values = params.get("sslrootcert", [env.get("PGSSLROOTCERT", "")])
+        root_certificate = root_values[0] if len(root_values) == 1 else ""
         valid_database = (database.scheme in ("postgresql", "postgresql+psycopg")
                           and bool(database.hostname) and bool(database.username)
                           and bool(database.password) and database.path not in ("", "/")
-                          and sslmode in (["require"], ["verify-ca"], ["verify-full"]))
-    except ValueError:
+                          and sslmode == ["verify-full"] and bool(root_certificate)
+                          and os.path.isfile(root_certificate) and os.access(root_certificate, os.R_OK))
+    except (ValueError, OSError):
         valid_database = False
     if not valid_database:
-        errors.append("MYHR_DATABASE_URL must be a TLS-enabled Postgres connection")
+        errors.append("MYHR_DATABASE_URL must use verify-full with a readable CA certificate")
     return errors
 
 

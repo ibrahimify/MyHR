@@ -5,11 +5,13 @@
 Render preview API is at https://myhr-backend.onrender.com; Vercel built
 feature/preview-deployment 6c65507 and authenticated dashboard access succeeded.
 Public checks returned 200 for `/health` and 401 for an unauthenticated dashboard
-request. Full workflow, tenant isolation, restart/sleep recovery and cleanup
-remain unverified. The deployed database connection uses sslmode=require, which
-does not verify server identity. A read-only local connection verified successfully
-with the project's CA and sslmode=verify-full; live configuration is pending.
-Focused CORS guard and middleware tests passed.
+request. Render configuration specifies `sslmode=verify-full` and the project CA;
+authenticated dashboard access passed after deployment. A local read-only
+connection independently verified the same CA. CORS preflight allowed the
+configured frontend and rejected an unrelated origin. A live one-row invalid
+synthetic import completed with the expected row error and idempotent retry;
+its job and audit entry were independently verified removed. Foreign-tenant and
+restart/sleep recovery checks against the public deployment remain unverified.
 
 PR69 merged at c567113c36a0ca2ef88b1881eb05fa4d8a42a252 after exact-head
 CI 46711181963 passed; merged CI 46711989525 passed. The independent reviewer
