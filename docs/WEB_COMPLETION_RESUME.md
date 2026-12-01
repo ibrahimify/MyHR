@@ -146,3 +146,58 @@ identity suspension remains enforced; the local development helper no longer
 requires a session. Pagination loading now starts in event handlers. Focused
 auth/platform tests (10), lint and both affected browser tests passed after the
 fixes. Exact-head full CI must be rerun before merging PR61.
+
+PR61 merged at ac71ffd672c543e3bda9619e81ad39225ae1f652 after all required
+checks passed on fa2b18ff8c26758740f3ce64fe1106c686c6f4c9 (CI46552113307).
+Merged-web CI46552599908 passed. Hosted platform verification and its cleanup
+are documented in WEB_PLATFORM_ADMIN.md; real second-account invitation and
+public deployment remain unverified.
+
+## Windows installer in progress
+
+Branch feature/windows-installer starts at the reviewed PR61 head, which is an
+ancestor of the merge. The first-run launcher creates a profile-local database
+atomically with user-chosen admin and officer passwords; the focused isolated
+initialization, overwrite and legacy-default rejection test passed. PyInstaller
+and a signed Inno Setup compiler are installed only in ignored .scratch. The
+first packaging attempt exposed and fixed spec-relative paths; the next build is
+running. No installer has yet been verified or published. Complete bundled-app
+and installer install/launch/upgrade/uninstall tests, document security and
+signing limits, obtain the final read-only review, and run exact-head CI before
+any PR merge. Preserve profile data on uninstall. The desktop's existing
+password storage remains SHA-256 and should not be represented as modern KDF.
+
+## Missed 09:00 checkpoint, 2026-12-01
+
+The session resumed after the 09:00 Budapest checkpoint; delivery was not
+complete at that time. The platform merge and green CI above are complete.
+Windows packaging is uncommitted on feature/windows-installer, with the first-run
+database test passing and a clean, pinned build running; no setup executable has
+yet been verified or published. A separate ../MyHR-landing worktree contains
+uncommitted public landing changes on feature/public-landing. Its implementation
+and tests are unfinished. The implementation helper and read-only reviewer hit
+an agent usage limit; no installer review is claimed. Hosting accounts and a
+verified public deployment remain unavailable, and previously documented web
+parity gaps and final integrated release checks remain. No release URL or
+percentage completion is asserted. Continue authorized work rather than treating
+this checkpoint as a finished application.
+
+## Landing and installer follow-up
+
+Public landing PR62 merged at 8896399762679b93910cb19a727027f237e45f49;
+exact PR CI46646294046 and merged-web CI46646978915 passed. Public hosting
+and an installer download URL have not been configured or verified.
+
+On feature/windows-installer, the pinned Windows build completed and the
+setup executable SHA-256 was
+908f4be137fffd4aa45ac65fe611ca2ed00db263b61848d850e3218ec20695ee
+(87,294,095 bytes). The final bundle was checked for Python and Qt notices,
+Qt runtime and exclusion of unused Qt Data Visualization. A synthetic profile
+passed installed first-run setup, authenticated login, upgrade and uninstall;
+its database hash stayed unchanged across upgrade/uninstall. A separately
+launched frozen app completed the synthetic review worker. The reviewer
+inspected the actual diffs and license-file attribution; this was not a license
+compliance certification. Installer signing, public download and exact-head CI
+are still pending. Local run-owned synthetic directories remain under ignored
+.scratch because automatic policy review blocked the requested recursive cleanup;
+no hosted records were created in these installer checks.
