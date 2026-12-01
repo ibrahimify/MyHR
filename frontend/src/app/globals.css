@@ -582,8 +582,8 @@ button { color: inherit; }
   .page-header { min-height: 0; align-items: flex-start; margin-bottom: 18px; }
   .page-header h1 { font-size: 26px; }
   .page-header > div > p:last-child, .environment-badge { display: none; }
-  .header-actions { padding-top: 20px; }
-  .header-actions .button { width: 42px; padding: 0; font-size: 0; }
+  .header-actions { padding-top: 20px; flex-wrap: wrap; }
+  .page-header .header-actions .button { width: 42px; padding: 0; font-size: 0; }
   .panel-heading { align-items: flex-start; }
   .panel-heading p { display: none; }
   .toolbar { align-items: stretch; flex-direction: column; }

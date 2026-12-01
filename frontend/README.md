@@ -24,8 +24,8 @@ existing workspace. The default Windows link points to the tested unsigned
 preview release. `MYHR_WINDOWS_DOWNLOAD_URL` can override it at build time;
 set an empty or invalid value to hide the link. Verify any replacement artifact
 before changing this setting.
-The landing page and installer URL have not yet been verified in a public
-deployment; the local browser tests do not establish release availability.
+The public preview is at https://project-lw3ef.vercel.app/welcome. The default
+installer is an unsigned GitHub prerelease; verify its checksum before use.
 
 ## Checks
 

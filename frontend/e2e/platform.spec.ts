@@ -21,6 +21,7 @@ test("platform operator provisions and suspends an organization", async ({ page 
 });
 
 test("platform directory and audit pagination show the loaded page", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.route("**/api/platform/organizations?page=*", route => {
     const number = Number(new URL(route.request().url()).searchParams.get("page"));
     const item = { id: number, name: `Organization ${number}`, slug: `org-${number}`, is_active: true, revision: 1, linked_active_admins: 1 };
@@ -32,6 +33,7 @@ test("platform directory and audit pagination show the loaded page", async ({ pa
   });
   await page.goto("/platform");
   await expect(page.getByRole("heading", { name: "Organization 1" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).not.toHaveCSS("font-size", "0px");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Organization 2" })).toBeVisible();
   await page.getByRole("button", { name: "Next activity" }).click();

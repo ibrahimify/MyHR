@@ -13,28 +13,27 @@ The web platform uses a Next.js frontend, a FastAPI backend, shared SQLAlchemy
 models and business services, and Supabase Postgres. The desktop application
 continues to use local SQLite and remains independently runnable.
 
-> **Current checkpoint:** Supabase authentication, tenant security, employee,
-> organization hierarchy, and job-title workflows are implemented. The first
-> administrator completed signed-in hosted mutations, tenant isolation and
-> audit verification with synthetic-data cleanup. Remaining feature modules
-> are still required. Resume from
-> [Web Port Handover](docs/WEB_PORT_HANDOVER.md).
+> **Public preview:** [Open MyHR](https://project-lw3ef.vercel.app/welcome).
+> The demonstration organization contains clearly labelled synthetic employees.
+> The Windows download is an [unsigned preview installer](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01).
+> The free backend can sleep; import recovery after interruption remains unverified.
 
 ## Project status
 
 | Area | Status | Evidence |
 | --- | --- | --- |
 | Desktop application | Working baseline | `python main.py` and the desktop test suite |
-| FastAPI backend | Employees, organization structure and titles complete | Tenant-scoped APIs, validation, audit logging and tests |
-| Next.js frontend | Three working feature areas | Responsive employee, organization hierarchy and job-title workspaces |
+| FastAPI backend | Public preview | Tenant-scoped APIs, validation, audit logging and tests |
+| Next.js frontend | Public preview | Responsive employee, reporting, administration and other workspaces |
 | Tenant-ready schema | Deployed | Organization scope, tenant uniqueness and hosted PostgreSQL migration head verified |
 | Database migrations | Verified | SQLite migration tests, PostgreSQL rendering and hosted migration completed |
 | Supabase deployment | Auth/database verified | Signed-in mutations, tenant isolation, audit entries and synthetic cleanup passed |
 | Web authentication and RLS | Implemented and linked | JWT verification, administrator profile mapping, login UI and 14 RLS policies |
-| Production deployment | Not started | Vercel and backend hosting are deliberately deferred |
+| Public hosting | Preview | Vercel frontend and Render free backend deploy from `web` |
 
-The frontend/backend are not publicly deployed. Hosted Supabase Auth and Postgres
-were verified through the locally running app.
+Authenticated access was verified against the hosted frontend and backend.
+This preview is not a production reliability or security certification; see
+[deployment verification and limits](docs/WEB_PREVIEW_DEPLOYMENT.md).
 
 ## Architecture
 

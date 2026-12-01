@@ -1,7 +1,7 @@
 # Public preview deployment preparation
 
-This is a proposed Render API and Vercel frontend setup, not evidence of a live
-deployment. The free Render service sleeps when idle and may restart at any time.
+The public preview uses Render for the API and Vercel for the frontend, both
+tracking `web`. The free Render service sleeps when idle and may restart at any time.
 Queued jobs can pause until the service receives traffic and starts again. It is
 not a production background-worker guarantee; verify interruption and recovery
 before use. Render states that its free instances are not for production.
@@ -72,6 +72,37 @@ Verify invitation redirect and email only when appropriately configured and
 authorized. Inspect exact final commit CI and review, report cold starts,
 recovery behavior, account access, cleanup and any unverified production limits.
 Never call a public preview production-ready solely because health returns 200.
+
+## Synthetic demonstration data
+
+The hosted organization named `MyHR Demo Organization` contains three synthetic
+employees (`DEMO-WEB-01` through `DEMO-WEB-03`) and the `SYNTHETIC-DEMO` title.
+They were created through the authenticated API and durable import workflow;
+repeating the seeder detected the existing records without creating duplicates.
+No desktop employee data was imported. These records are intended to remain in
+the demonstration organization and are visibly marked as synthetic.
+On 2026-12-01, authenticated live requests for dashboard, report options,
+import policy and synthetic scenarios returned 200; the tenant administrator
+was denied access to the platform operator endpoint with 403. Desktop login and
+desktop/mobile dashboard screenshots were captured from the live deployment.
+A synthetic-only anomaly-review job completed on the public backend; its result
+was purged and the run-owned job was removed and verified absent. Its output is
+for human review and does not trigger personnel decisions.
+
+For another explicitly designated demo organization, an administrator can run
+`python scripts/seed_web_demo.py` with `MYHR_DEMO_API_URL`, `MYHR_DEMO_TOKEN`,
+and `MYHR_DEMO_ORGANIZATION` set privately in the process environment. The API
+URL must be an HTTPS origin. The organization name must match exactly and include
+`demo`. The script checks reserved identifiers and the demo title, previews the
+import, uses a fixed idempotency key and verifies the resulting directory entries.
+It refuses partial or conflicting demo data for manual inspection. Never save a
+token to the repository, a command history or a screenshot.
+
+The restart test observed an invalid-row job running before a service restart and
+completing afterward, but did not prove the job was interrupted. Restart recovery
+is inconclusive, and idle-sleep recovery and invitation email delivery have not
+been verified in the public deployment. The database password previously exposed
+in a screenshot must be rotated through the provider and updated in Render.
 
 References: [Render FastAPI deployment](https://render.com/docs/deploy-fastapi),
 [Render free-instance limits](https://render.com/docs/free),

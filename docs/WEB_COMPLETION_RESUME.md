@@ -2,6 +2,16 @@
 
 ## Latest dashboard and release checkpoint
 
+PR70 merged at `44bf24bee138e168f5ccba8dd68c789c8b7a1ef9`; exact-head CI
+`46732888015` and merge CI `46733626415` passed. Render and Vercel deploy from
+`web`, and the signed-in dashboard was observed after deployment. Three labelled
+synthetic demo employees and one demo title were created through the hosted API;
+the import and a repeat no-op were verified, and the dashboard showed three.
+Issues 49 and 50 were closed after checking their implementation and evidence.
+The Windows installer is an unsigned prerelease. Interruption recovery remains
+inconclusive, idle-sleep recovery is unverified, and the previously exposed
+database credential still requires rotation. See `WEB_PREVIEW_DEPLOYMENT.md`.
+
 Render preview API is at https://myhr-backend.onrender.com; Vercel built
 feature/preview-deployment 6c65507 and authenticated dashboard access succeeded.
 Public checks returned 200 for `/health` and 401 for an unauthenticated dashboard

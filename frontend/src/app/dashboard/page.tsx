@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Activity, Award, ChevronRight, RefreshCw, ShieldAlert, TrendingUp, UsersRound } from "lucide-react";
+import { Activity, Award, ChevronRight, ClipboardList, RefreshCw, ShieldAlert, TrendingUp, UsersRound } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { RequireAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/api";
@@ -15,7 +15,7 @@ function DashboardWorkspace() {
   const [data, setData] = useState<Dashboard | null>(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(true); const sequence = useRef(0);
   const load = useCallback(async () => { const id = ++sequence.current; setLoading(true); setError(""); try { const result = await apiRequest<Dashboard>("/api/dashboard"); if (id === sequence.current) setData(result); } catch (reason) { if (id === sequence.current) setError(reason instanceof Error ? reason.message : "Dashboard could not be loaded."); } finally { if (id === sequence.current) setLoading(false); } }, []);
   useEffect(() => { const timer = window.setTimeout(() => void load(), 0); const requests = sequence; return () => { window.clearTimeout(timer); requests.current++; }; }, [load]);
-  return <AppShell activePath="/dashboard"><header className="page-header"><div><p className="breadcrumb">Overview <ChevronRight size={13} /> Dashboard</p><h1>Dashboard</h1><p>A current view of your workforce and the decisions awaiting review.</p></div><div className="header-actions"><Link className="button button-secondary" href="/reports">Yearly reports</Link><button className="button button-secondary" disabled={loading} onClick={() => void load()}><RefreshCw size={16} />Refresh</button></div></header>
+  return <AppShell activePath="/dashboard"><header className="page-header"><div><p className="breadcrumb">Overview <ChevronRight size={13} /> Dashboard</p><h1>Dashboard</h1><p>A current view of your workforce and the decisions awaiting review.</p></div><div className="header-actions"><Link className="button button-secondary" href="/reports"><ClipboardList size={16} aria-hidden="true" />Yearly reports</Link><button className="button button-secondary" disabled={loading} onClick={() => void load()}><RefreshCw size={16} />Refresh</button></div></header>
     {error && <p role="alert">{error} <button className="button button-secondary" onClick={() => void load()}>Retry</button></p>}{loading && !data && <p role="status">Loading dashboard...</p>}
     {data && <><section className="dashboard-metrics" aria-label="Workforce overview"><Metric icon={<UsersRound size={19} />} value={data.total_employees} label="Employees" detail={`${data.active_employees} active`} /><Metric icon={<TrendingUp size={19} />} value={data.eligible_promotions} label="Eligible for promotion" detail={`${data.increments_due} annual increments due`} /><Metric icon={<Award size={19} />} value={data.commendations_this_year} label="Commendations" detail="Issued this calendar year" /><Metric icon={<ShieldAlert size={19} />} value={data.active_sanctions} label="Active sanctions" detail="Open disciplinary actions" /></section>
     <TimelinePanel />

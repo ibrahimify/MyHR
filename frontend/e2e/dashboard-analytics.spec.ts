@@ -19,6 +19,7 @@ test("dashboard analytics fit a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Promotion trend" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Yearly reports" }).locator("svg")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   if (process.env.CAPTURE_UI) await page.screenshot({ path: "test-results/dashboard-analytics-mobile.png", fullPage: true });
 });
