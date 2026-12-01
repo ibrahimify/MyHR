@@ -35,6 +35,16 @@ npm run build
 npx playwright test --config playwright.welcome-auth.config.ts
 ```
 
+## Dependency security checkpoint
+
+On 2026-12-01, the lockfile was updated from dev-only `cross-spawn` 7.0.6 to
+7.1.2, within ESLint's existing compatible range, for the Windows batch-file
+command-injection advisory [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+Both `npm audit` (including development dependencies) and
+`npm audit --omit=dev` reported zero vulnerabilities at the time of the check.
+Audit results are a point-in-time dependency check, not a guarantee about
+application behavior or future advisories.
+
 ## Boundaries
 
 - Reuse the established MyHR information architecture and terminology.
