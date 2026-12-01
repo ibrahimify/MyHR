@@ -10,9 +10,24 @@ desktop defaults. A second application-level tenant boundary supplements RLS.
 
 Headcount and salary describe current employee records; activity is for the
 selected year. Employee filters do not restrict organization-wide audit totals.
-The web dashboard is a concise overview and does not yet reproduce all desktop
-dashboard timeframe and historical charts. The report is a live snapshot, so a
-download can differ from an earlier preview.
+The workforce timeline follows the desktop's week, four-week, rolling-year and
+year-to-date buckets. It shows currently active employees whose join dates fall
+before each bucket end, plus recorded promotion and increment events. The
+headcount series is not a reconstruction of past employment status, and deleted
+or currently inactive employees are absent, matching the desktop calculation.
+The current bucket can include future-dated records through its end, as on
+desktop. Large-tenant memory and query performance have not been benchmarked.
+Other desktop dashboard timeframe controls and charts are not yet reproduced.
+The report is a live snapshot, so a download can differ from an earlier preview.
+
+Focused local timeline tests verify period boundaries, both authorized roles,
+and foreign-tenant history exclusion without relying on RLS; browser checks
+cover selection, exact-value tables and mobile layout. Desktop and mobile
+synthetic screenshots were inspected. Authenticated hosted verification covered
+all four periods and foreign-tenant exclusion; unauthenticated access was denied.
+Independent post-cleanup counts were zero for all run-owned audit entries,
+history, employees, titles, foreign user and organization. Full exact-head CI
+remains pending for this checkpoint.
 
 ## PDF character coverage
 
