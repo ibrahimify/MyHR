@@ -47,3 +47,14 @@ another installation. Ignored backend/.env, frontend/.env.local and
 .scratch/LOCAL_AUTH_HANDOVER.md contain authorized configuration. local_auth.load()
 returns DPAPI credentials; never print them/tokens. Prepared ignored hosted drivers
 remain local. No permanent branch, research holdout or scientific decision changed.
+
+## Settings progress checkpoint
+
+Initial settings commit f84df92 adds tenant settings data, migration, API and
+UI for organization information and role/active management of existing users.
+Focused backend/migration tests passed4; lint/build passed. First browser run
+found missing PUT in CORS; fixed and both affected browser tests passed (23.8s).
+Account invitation/provisioning, self-service password change, tenant branding
+propagation, concurrency/hosted verification and full milestone suites remain.
+The schema migration is NOT applied hosted. Do not merge this partial work.
+Arbitrary linking by email was removed: require identity-owner consent.
