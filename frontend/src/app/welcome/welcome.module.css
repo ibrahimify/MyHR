@@ -1,0 +1,26 @@
+.page { min-height: 100vh; display: flex; flex-direction: column; background: #f9faf9; color: #17211d; }
+.header, .footer { width: min(1120px, calc(100% - 48px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.header { height: 88px; border-bottom: 1px solid #e4e9e5; }
+.brand, .headerLink, .actions a, .footer a { text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; color: #17211d; font-weight: 700; font-size: 19px; letter-spacing: -.04em; }
+.mark { width: 34px; height: 34px; display: grid; place-items: center; background: #173d30; color: white; border-radius: 10px; }
+.headerLink { display: inline-flex; align-items: center; gap: 8px; color: #40574a; font-size: 14px; font-weight: 600; }
+.main { flex: 1; width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.hero { padding: clamp(90px, 15vw, 170px) 0 clamp(90px, 13vw, 150px); max-width: 760px; }
+.eyebrow { color: #477a60; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+.hero h1 { margin: 24px 0; font-size: clamp(64px, 11vw, 112px); line-height: .96; letter-spacing: -.075em; font-weight: 650; }
+.actions { margin-top: 40px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.primary, .secondary { min-height: 50px; display: inline-flex; justify-content: center; align-items: center; gap: 12px; padding: 0 20px; border-radius: 8px; font-size: 14px; font-weight: 650; }
+.primary { color: white; background: #173d30; }
+.primary:hover { background: #25553f; }
+.secondary { color: #173d30; border: 1px solid #c9d5cd; background: white; }
+.secondary:hover { background: #eef4ef; }
+.unavailable { padding: 0 8px; color: #5b6b61; font-size: 14px; }
+.features { border-top: 1px solid #dfe7e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; padding: 36px 0 88px; }
+.features h2 { margin: 0 0 10px; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+.features p { color: #5a6c61; line-height: 1.65; font-size: 16px; }
+.footer { min-height: 84px; border-top: 1px solid #e4e9e5; color: #5a6c61; font-size: 13px; }
+.footer div { display: flex; gap: 24px; }
+.footer a { color: #40574a; }
+.page a:focus-visible { outline: 3px solid #4d9970; outline-offset: 4px; }
+@media (max-width: 650px) { .header, .footer, .main { width: calc(100% - 40px); } .header { height: 72px; } .hero { padding: 85px 0; } .features { grid-template-columns: 1fr; gap: 32px; padding-bottom: 64px; } .features h2 { margin-top: 10px; } .footer { gap: 20px; flex-wrap: wrap; padding: 24px 0; } }

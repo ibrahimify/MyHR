@@ -1,5 +1,16 @@
 # MyHR Web Port Handover
 
+## Public landing checkpoint
+
+The public `/welcome` page introduces MyHR and links to the existing workspace.
+Its installer button appears only with a configured HTTPS URL; no download or
+deployed URL has been asserted. Focused Playwright checks passed in local mode
+(2) and synthetic Supabase mode (1), including public access and the login
+redirect. Frontend lint and production build passed. A read-only reviewer
+inspected the actual implementation diff and found no blocking issue; invalid
+URL variants, signed-in routing, and the public deployment were not separately
+exercised. A real release URL must be configured and verified before use.
+
 Engineering checkpoint for continuing the web port. It contains no credentials.
 
 ## Goal
