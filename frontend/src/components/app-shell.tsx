@@ -4,7 +4,6 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Award,
-  BriefcaseBusiness,
   Building2,
   ClipboardList,
   CloudUpload,
@@ -25,7 +24,7 @@ import { apiRequest } from "@/lib/api";
 const navigationGroups = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" }, { label: "Reports", icon: ClipboardList, href: "/reports" }],
+    items: [{ label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" }],
   },
   {
     label: "People",
@@ -55,7 +54,6 @@ const navigationGroups = [
   {
     label: "System",
     items: [
-      { label: "Job titles", icon: BriefcaseBusiness, href: "/titles" },
       { label: "Settings", icon: Settings, href: "/settings" },
       { label: "My account", icon: UsersRound, href: "/account" },
     ],

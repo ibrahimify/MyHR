@@ -8,8 +8,31 @@ test("edits tenant settings and protects the last administrator", async ({ page 
   await expect(page.getByRole("status")).toHaveText("Organization settings saved.");
   await page.reload();
   await expect(page.getByLabel("Organization name")).toHaveValue("Synthetic organization");
+  await page.getByRole("tab", { name: "Users" }).click();
   await page.getByRole("button", { name: "Deactivate" }).first().click();
   await expect(page.getByRole("alert").filter({ hasText: "last active administrator" })).toBeVisible();
+});
+
+test("exposes salary ranges and reports as settings tabs", async ({ page }) => {
+  await page.goto("/settings");
+  const tabs = page.getByRole("tablist", { name: "Settings sections" });
+  await expect(tabs.getByRole("tab", { name: "General" })).toBeVisible();
+  await expect(tabs.getByRole("tab", { name: "Salary ranges" })).toBeVisible();
+  await expect(tabs.getByRole("tab", { name: "Reports" })).toBeVisible();
+  await expect(tabs.getByRole("tab", { name: "Users" })).toBeVisible();
+
+  await tabs.getByRole("tab", { name: "Salary ranges" }).click();
+  await expect(page.getByRole("heading", { name: "Title directory" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Local Demo Associate/ })).toBeVisible();
+
+  await tabs.getByRole("tab", { name: "Reports" }).click();
+  await expect(page.getByRole("heading", { name: "Yearly reports", level: 1 })).toBeVisible();
+  await page.getByLabel("Employee status").selectOption("active");
+  await page.getByRole("button", { name: "Prepare report" }).click();
+  await expect(page.getByRole("heading", { name: "Monthly activity" })).toBeVisible();
+
+  await tabs.getByRole("tab", { name: "Users" }).click();
+  await expect(page.getByRole("heading", { name: "Users", level: 2 })).toBeVisible();
 });
 
 test("hides settings when access is denied", async ({ page }) => {

@@ -5,7 +5,6 @@ test("manages a job title through the shared workspace", async ({ page }, testIn
   await page.goto("/titles");
 
   await expect(page.getByRole("heading", { name: "Job titles", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Job titles" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("button", { name: /Local Demo Associate/ })).toBeVisible();
 
   const addButton = page.getByRole("button", { name: "Add title" });
