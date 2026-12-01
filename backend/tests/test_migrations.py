@@ -32,6 +32,7 @@ def test_initial_migration_builds_tenant_ready_schema(tmp_path, monkeypatch):
         "audit_log",
         "system_user",
         "import_job",
+        "synthetic_review_job",
     }
     assert expected_tenant_tables.issubset(set(inspector.get_table_names()))
     for table_name in expected_tenant_tables:
@@ -72,7 +73,17 @@ def test_postgres_migration_quotes_user_table_and_enables_tenant_rls(monkeypatch
     assert 'REFERENCES "system_user"' in sql
     assert "REFERENCES system_user" not in sql
     assert "GRANT myhr_api TO postgres" in sql
-    assert sql.count("ENABLE ROW LEVEL SECURITY") == 17
-    assert sql.count("CREATE POLICY myhr_tenant_access") == 17
+    assert sql.count("ENABLE ROW LEVEL SECURITY") == 18
+    assert sql.count("CREATE POLICY myhr_tenant_access") == 18
     assert "REVOKE ALL ON import_job FROM anon, authenticated, PUBLIC" in sql
     assert "GRANT SELECT, INSERT, UPDATE ON import_job TO myhr_api" in sql
+
+
+def test_synthetic_job_migration_restricts_roles_and_forces_rls(monkeypatch):
+    monkeypatch.setenv("MYHR_DATABASE_URL", "postgresql+psycopg://user:password@example.test/postgres")
+    output = StringIO()
+    command.upgrade(Config(str(BACKEND_ROOT / "alembic.ini"), output_buffer=output), "head", sql=True)
+    sql = output.getvalue()
+    assert "REVOKE ALL ON synthetic_review_job FROM anon, authenticated, PUBLIC" in sql
+    assert "ALTER TABLE synthetic_review_job FORCE ROW LEVEL SECURITY" in sql
+    assert "GRANT SELECT, INSERT, UPDATE ON synthetic_review_job TO myhr_api" in sql

@@ -50,6 +50,24 @@ class ImportJob(Base):
     updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
 
 
+class SyntheticReviewJob(Base):
+    """Durable state for an isolated, synthetic-only development demonstration."""
+    __tablename__ = "synthetic_review_job"
+    __table_args__ = (Index("ix_synthetic_review_tenant_created", "organization_id", "created_at", "id"),)
+    id = Column(String(36), primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False)
+    actor_id = Column(Integer, ForeignKey("system_user.id"), nullable=False)
+    scenario_index = Column(Integer, nullable=False)
+    state = Column(String(24), nullable=False, default="queued")
+    progress = Column(Integer, nullable=False, default=0)
+    stage = Column(String(32), nullable=False, default="queued")
+    lease_token = Column(String(36), nullable=True)
+    result_json = Column(Text, nullable=True)
+    error = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+
 # Tenant root. Desktop installations use the seeded default organization.
 class Organization(Base):
     __tablename__ = "organization"

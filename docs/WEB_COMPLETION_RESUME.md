@@ -93,3 +93,38 @@ service calls with synthetic claims, not real second-account JWT/email delivery.
 Issuer now must remain linked in hosted mode; focused tenant tests and hosted
 rollback redemption reran after fix. Hosted server stopped. See WEB_SETTINGS.md.
 Finish browser/invitation/password verification, final reviewer and exact-head CI.
+
+## Settings merged; anomaly review next — 2026-12-01
+
+PR59 merged to web at 7ff2eddcc989402c32220276773725e177752916. Exact PR
+head c2edab288fb6eacc75fe17d3a8e53055c91e6518 passed Web CI46544081185:
+backend, desktop, frontend and 32 browser tests, plus GitGuardian. Merged-head
+Web CI46544532973 passed on the merged commit. The independent reviewer inspected the actual diff;
+its wrong-account switch finding was fixed, and local-only sign-out avoids other
+sessions. Hosted evidence, cleanups and remaining SMTP/password/concurrency
+limits are in WEB_SETTINGS.md. Account-switch flow was not browser-tested with
+real hosted Auth. No email was sent during verification.
+
+New branch feature/synthetic-anomaly-review is based on the merge. Desktop
+src/ui/pages/anomaly_review.py uses the shared demo_pipeline.py: three fixed
+synthetic development scenarios, evidence queue, method comparison and labeled
+synthetic evaluation. It does not use real employee histories or the locked
+holdout. Isolation Forest requires scikit-learn, absent from backend requirements;
+model execution needs a bounded resource and deployment-compatible dependency
+and must never drive personnel actions. Design tenant-scoped jobs and inspect
+restart/isolation/retention carefully; do not reuse employee-import rows in a way
+that implies imports or touches personnel data. No anomaly implementation or
+new migration has been made yet. Next inspect merged CI, implement on this branch,
+test and document independently; research/duplicate tasks remain separate.
+
+## Synthetic review implementation checkpoint
+
+On feature/synthetic-anomaly-review, the desktop synthetic demonstration has a
+separate admin-only tenant-scoped job API and web evidence/queue/comparison/truth
+workspace with CSV/PDF. Hosted migration e95b21ac4301 was rollback-probed then
+applied. Real Authenticated API synthetic execution and foreign denial, RLS,
+exports, simultaneous PostgreSQL claim and exact fixture cleanup passed; owned
+server stopped. The final reviewer inspected the actual diff and findings were
+addressed. See WEB_SYNTHETIC_REVIEW.md for limits. Complete focused tests after
+the last UI/policy changes, full exact-head CI, PR review/merge and merged CI.
+No holdout was touched and no real employee was used or changed.

@@ -84,6 +84,7 @@ def score_isolation_forest(
     random_state: int,
     *,
     n_estimators: int = 100,
+    n_jobs: int = -1,
 ) -> IsolationForestScores:
     """Fit without a label-derived contamination rate and return ranking scores."""
 
@@ -98,7 +99,7 @@ def score_isolation_forest(
     model = IsolationForest(
         contamination="auto",
         random_state=random_state,
-        n_jobs=-1,
+        n_jobs=n_jobs,
         n_estimators=n_estimators,
     )
     model.fit(train_matrix)

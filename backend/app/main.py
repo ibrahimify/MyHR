@@ -21,6 +21,7 @@ from app.routers.reporting import router as reporting_router
 from app.routers.audit import router as audit_router
 from app.routers.imports import router as import_router
 from app.routers.tenant_admin import router as tenant_admin_router
+from app.routers.synthetic_reviews import router as synthetic_review_router
 
 # Reuse the existing desktop packages. Imported here to confirm the backend
 # can reference them; the model and policy modules are not re-declared.
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     application.include_router(audit_router)
     application.include_router(import_router)
     application.include_router(tenant_admin_router)
+    application.include_router(synthetic_review_router)
 
     @application.get("/health", tags=["system"])
     def health() -> dict:

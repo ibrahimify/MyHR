@@ -462,6 +462,7 @@ def evaluate_fixed_budget_demo(
     scenario: ScenarioDataset,
     review_budget: float = 0.10,
     n_estimators: int = 25,
+    n_jobs: int = -1,
     cancelled=None,
     progress=None,
     representations: tuple[str, ...] = (
@@ -539,6 +540,7 @@ def evaluate_fixed_budget_demo(
             representation.feature_names,
             scenario.config.model_seed,
             n_estimators=n_estimators,
+            n_jobs=n_jobs,
         ).scores
         runtime_ms = (perf_counter() - started) * 1000
         predictions = _top_budget_predictions(
