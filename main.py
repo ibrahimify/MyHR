@@ -75,7 +75,7 @@ class AppTooltipFilter(QObject):
 def main():
     init_db()
 
-    app = QApplication(sys.argv)
+    app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("MyHR")
     app.setStyle("Fusion")
     apply_theme(app)
