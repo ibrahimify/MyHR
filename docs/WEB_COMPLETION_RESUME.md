@@ -81,3 +81,15 @@ tenant tests passed after expiry checks. Prior lint/build passed before the
 latest sign-up/name UI changes. No settings migration was applied hosted; no
 real account or email was created/sent. Continue with invitation security review,
 real hosted identity verification and cleanup, browser/full suites and exact CI.
+
+## Hosted settings verification
+
+Both settings migrations were rollback-probed with forced RLS/grants/isolation
+and applied hosted; head d8a4c26a95f7. Authenticated real-admin settings/branding/
+users/invitation, wrong-email/foreign denial and RLS checks passed, synthetic
+fixture/audit cleanup zero residue. Actual redemption of two synthetic Auth
+identities in a rollback-only transaction passed and left no residue; it used
+service calls with synthetic claims, not real second-account JWT/email delivery.
+Issuer now must remain linked in hosted mode; focused tenant tests and hosted
+rollback redemption reran after fix. Hosted server stopped. See WEB_SETTINGS.md.
+Finish browser/invitation/password verification, final reviewer and exact-head CI.

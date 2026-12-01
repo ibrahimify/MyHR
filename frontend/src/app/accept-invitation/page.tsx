@@ -21,6 +21,16 @@ export default function AcceptInvitation() {
     } catch { setError("Authentication is unavailable. Try again."); }
     finally { setBusy(false); }
   }
+  async function switchAccount() {
+    const client = getSupabaseBrowserClient();
+    if (!client) { setError("Hosted authentication is required."); return; }
+    setBusy(true); setError("");
+    try {
+      const { error: failure } = await client.auth.signOut();
+      if (failure) setError("Sign-out failed. Try again.");
+    } catch { setError("Authentication is unavailable. Try again."); }
+    finally { setBusy(false); }
+  }
   async function accept() {
     const [id, token] = window.location.hash.slice(1).split(".");
     if (!id || !token) { setError("The invitation link is incomplete."); return; }
@@ -29,5 +39,5 @@ export default function AcceptInvitation() {
     catch (reason) { setError(reason instanceof Error ? reason.message : "Invitation could not be accepted."); }
     finally { setBusy(false); }
   }
-  return <main className="login-page"><section className="login-panel"><h1>Join an organization</h1><p>Sign in with the verified email address specified in your invitation.</p>{error && <p role="alert">{error}</p>}{message && <p role="status">{message}{message.startsWith("Invitation accepted") && <> <Link href="/">Open workspace</Link></>}</p>}{ready && !user && <form onSubmit={signIn}><label className="field">Email<input name="email" type="email" required /></label><label className="field">Password<input name="password" type="password" minLength={8} required /></label><button className="button button-primary" disabled={busy}>{creating ? "Create account" : "Sign in"}</button><button type="button" className="button button-secondary" disabled={busy} onClick={() => { setCreating(!creating); setError(""); setMessage(""); }}>{creating ? "I already have an account" : "Create a sign-in account"}</button></form>}{ready && user && !message && <button className="button button-primary" disabled={busy} onClick={() => void accept()}>Accept invitation</button>}</section></main>;
+  return <main className="login-page"><section className="login-panel"><h1>Join an organization</h1><p>Sign in with the verified email address specified in your invitation.</p>{error && <p role="alert">{error}</p>}{message && <p role="status">{message}{message.startsWith("Invitation accepted") && <> <Link href="/">Open workspace</Link></>}</p>}{ready && !user && <form onSubmit={signIn}><label className="field">Email<input name="email" type="email" required /></label><label className="field">Password<input name="password" type="password" minLength={8} required /></label><button className="button button-primary" disabled={busy}>{creating ? "Create account" : "Sign in"}</button><button type="button" className="button button-secondary" disabled={busy} onClick={() => { setCreating(!creating); setError(""); setMessage(""); }}>{creating ? "I already have an account" : "Create a sign-in account"}</button></form>}{ready && user && !message && <><button className="button button-primary" disabled={busy} onClick={() => void accept()}>Accept invitation</button><button type="button" className="button button-secondary" disabled={busy} onClick={() => void switchAccount()}>Sign in with another account</button></>}</section></main>;
 }

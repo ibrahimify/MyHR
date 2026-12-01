@@ -133,7 +133,9 @@ def accept_invitation(session, claims, invitation_id, secret):
         invitation.accepted_at is not None or invitation.revoked_at is not None or
         invitation.expires_at <= utc_now() or not email or email.lower() != invitation.email):
         raise HTTPException(404, "Invitation unavailable.")
-    creator = session.query(SystemUser.id).filter_by(id=invitation.created_by_id,organization_id=invitation.organization_id,role="admin",is_active=True).first()
+    creator_query = session.query(SystemUser.id).filter_by(id=invitation.created_by_id,organization_id=invitation.organization_id,role="admin",is_active=True)
+    if get_settings().auth_mode == "supabase": creator_query = creator_query.filter(SystemUser.auth_user_id.is_not(None))
+    creator = creator_query.first()
     if not creator: raise HTTPException(409, "Invitation is no longer valid. Contact an administrator.")
     if session.query(SystemUser.id).filter((SystemUser.auth_user_id==subject) | ((SystemUser.organization_id==invitation.organization_id) & (func.lower(SystemUser.username)==invitation.email))).first():
         raise HTTPException(409, "This account is already linked or unavailable.")
