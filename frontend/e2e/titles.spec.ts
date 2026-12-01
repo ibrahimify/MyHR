@@ -76,6 +76,31 @@ test("keeps title management usable on a mobile viewport", async ({ page }, test
   }
 });
 
+test("creates, edits and deletes a title in dark theme", async ({ page }) => {
+  await page.goto("/titles");
+  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Add title" }).click();
+  const create = page.getByRole("dialog", { name: "Add job title" });
+  await create.getByLabel("Code").fill("DARK-L3");
+  await create.getByLabel("Display name").fill("Dark Synthetic Lead");
+  await create.getByLabel("Minimum salary").fill("5200");
+  await create.getByLabel("Maximum salary").fill("6800");
+  await create.getByRole("button", { name: "Add title" }).click();
+  await expect(page.getByRole("status")).toContainText("Dark Synthetic Lead was added");
+  await page.getByRole("button", { name: /Dark Synthetic Lead/ }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
+  const edit = page.getByRole("dialog", { name: "Edit job title" });
+  await edit.getByLabel("Display name").fill("Dark Synthetic Updated");
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status")).toContainText("Dark Synthetic Updated was updated");
+  await page.getByRole("button", { name: /Dark Synthetic Updated/ }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete title" }).click();
+  await expect(page.getByRole("status")).toContainText("Dark Synthetic Updated was deleted");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 async function hideDevelopmentOverlay(page: import("@playwright/test").Page) {
   await page.locator("nextjs-portal").evaluateAll((portals) => {
     for (const portal of portals) (portal as HTMLElement).style.display = "none";

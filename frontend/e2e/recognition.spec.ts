@@ -1,4 +1,59 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+async function tabTo(page: Page, target: Locator) {
+  for (let i = 0; i < 80; i++) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press("Tab");
+  }
+  await expect(target).toBeFocused();
+}
+
+test("issues a commendation and issues and resolves a sanction using the keyboard", async ({ page }) => {
+  await page.goto("/commendations");
+  const issueAward = page.getByRole("button", { name: "Issue commendation" });
+  await tabTo(page, issueAward);
+  await page.keyboard.press("Enter");
+  let dialog = page.getByRole("dialog", { name: "Issue commendation" });
+  await expect(dialog.getByLabel("Title", { exact: true })).toBeFocused();
+  await page.keyboard.type("Keyboard Synthetic Award");
+  await tabTo(page, dialog.getByLabel("Description"));
+  await page.keyboard.type("Keyboard award evidence");
+  await tabTo(page, dialog.getByLabel("Search employees"));
+  await page.keyboard.type("Ada Lovelace");
+  const awardRecipient = dialog.getByRole("radio", { name: /Ada Lovelace/ });
+  await expect(awardRecipient).toBeEnabled();
+  await tabTo(page, awardRecipient);
+  await page.keyboard.press("Space");
+  await tabTo(page, dialog.getByRole("button", { name: "Issue", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Keyboard Synthetic Award" })).toBeVisible();
+
+  await page.goto("/sanctions");
+  await tabTo(page, page.getByRole("button", { name: "Issue sanction" }));
+  await page.keyboard.press("Enter");
+  dialog = page.getByRole("dialog", { name: "Issue sanction" });
+  await expect(dialog.getByLabel("Delay in months")).toBeFocused();
+  await tabTo(page, dialog.getByLabel("Reason"));
+  await page.keyboard.type("Keyboard sanction evidence");
+  await tabTo(page, dialog.getByLabel("Search employees"));
+  await page.keyboard.type("Grace Hopper");
+  const sanctionRecipient = dialog.getByRole("radio", { name: /Grace Hopper/ });
+  await expect(sanctionRecipient).toBeEnabled();
+  await tabTo(page, sanctionRecipient);
+  await page.keyboard.press("Space");
+  await tabTo(page, dialog.getByRole("button", { name: "Issue", exact: true }));
+  await page.keyboard.press("Enter");
+  const record = page.getByRole("article").filter({ hasText: "Keyboard sanction evidence" });
+  await expect(record).toContainText("Active");
+  await tabTo(page, record.getByRole("button", { name: "Resolve" }));
+  await page.keyboard.press("Enter");
+  const confirm = page.getByRole("alertdialog", { name: "Resolve sanction?" });
+  await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(confirm.getByRole("button", { name: "Resolve sanction" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(record).toContainText("Resolved");
+});
 
 test("issues individual and team awards and resolves a sanction", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 1000 });

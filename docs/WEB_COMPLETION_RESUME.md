@@ -2,6 +2,22 @@
 
 ## Latest dashboard and release checkpoint
 
+PR68 promotion trend and organization distribution merged at
+e1298065b45cda973ba7cca5c5df30be749a39e3; exact-head CI 46710176617 passed.
+Merged CI 46710976540 was running at this checkpoint. The final reviewer inspected
+the implementation and documentation; a usage limit prevented re-review of the
+last three exact-match test selector changes, which passed six focused browser
+tests before full CI. Hosted synthetic analytics fixtures and audits had
+independent zero cleanup counts. The user has a Vercel account but no backend
+host; no Vercel CLI or linked project was found locally and there is no deployed
+public application. No service purchase is authorized.
+
+Issue #49 dark-theme title create/edit/delete and #50 keyboard commendation and
+sanction issuance/resolution now have focused local browser coverage; all eight
+title and recognition tests passed. This is not an exhaustive accessibility or
+screen-reader audit. The requested independent reviewer became unavailable due to
+a usage limit before reviewing these test-only changes. Full CI is still required.
+
 PR65 dependency security merged at 0b329dc5adb5698d3587a55d8a48bfc92a631d04;
 exact CI 46652140919 and merged CI 46652860739 passed. PR66 linked the verified
 unsigned Windows preview from the landing page and merged at
