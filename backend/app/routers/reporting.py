@@ -8,6 +8,7 @@ from app.context import OrganizationContext, get_authorized_session, get_organiz
 from app.routers.recognition import _actor
 from src.database.connection import log_action
 from src.services.web_reporting_service import dashboard, report_options, report, csv_export, pdf_export, ReportError
+from src.services.dashboard_timeline import dashboard_timeline
 
 router = APIRouter(prefix="/api", tags=["dashboard and reports"])
 
@@ -20,6 +21,15 @@ def admin(context):
 @router.get("/dashboard")
 def get_dashboard(session: Session = Depends(get_authorized_session), context: OrganizationContext = Depends(get_organization_context)):
     return dashboard(session, context.organization_id)
+
+
+@router.get("/dashboard/timeline")
+def get_dashboard_timeline(response: Response, period: Literal["week", "month", "year", "ytd"] = "month",
+                           session: Session = Depends(get_authorized_session),
+                           context: OrganizationContext = Depends(get_organization_context)):
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return dashboard_timeline(session, context.organization_id, period)
 
 
 @router.get("/reports/options")
