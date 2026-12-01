@@ -11,9 +11,25 @@ desktop defaults. A second application-level tenant boundary supplements RLS.
 Headcount and salary describe current employee records; activity is for the
 selected year. Employee filters do not restrict organization-wide audit totals.
 The web dashboard is a concise overview and does not yet reproduce all desktop
-dashboard timeframe and historical charts. PDF uses ReportLab's standard fonts;
-coverage of non-Latin employee and organization names is not assured. The
-report is a live snapshot, so a download can differ from an earlier preview.
+dashboard timeframe and historical charts. The report is a live snapshot, so a
+download can differ from an earlier preview.
+
+## PDF character coverage
+
+The web report PDF embeds the same Noto Sans, Amiri and Noto Sans CJK fonts as
+the audit export, shapes Arabic, and displays unsupported characters and
+invisible controls as explicit `[U+XXXX]` markers. User-supplied values are
+escaped before ReportLab markup is constructed; CSV retains its existing text
+and spreadsheet-formula protections. The desktop report renderer is unchanged.
+The renderer shapes each complete explicit line before ReportLab wraps it, so
+complex mixed-direction text spanning wrapped lines has not been verified for
+typographic fidelity. Glyph coverage is limited to the bundled fonts, and PDF
+text extraction can differ from logical reading order for shaped Arabic.
+
+Focused local verification: four backend reporting tests passed, including
+synthetic Latin, Arabic and CJK text, embedded font checks, literal HTML-like
+text, an unsupported emoji marker, tenant isolation and export audit entries.
+The synthetic checks are not a hosted or assistive-technology validation.
 
 Validation includes backend tenant/permission/export tests without RLS,
 browser preview/download and mobile/denial checks, desktop regression, and
