@@ -8,8 +8,9 @@ before use. Render states that its free instances are not for production.
 
 ## Render API
 
-Connect the repository, choose branch `web`, a Python Web Service and free
-compute. Use repository root as the root directory. Build command:
+Connect the repository, choose the reviewed preview feature branch for initial
+verification, a Python Web Service and free compute. After that branch merges,
+switch deployment to `web`. Use repository root as the root directory. Build command:
 
 ```
 python -m pip install -r backend/requirements.txt
@@ -42,8 +43,9 @@ No migrations run automatically on startup.
 
 ## Vercel frontend
 
-Import the same GitHub repository and select `web`, with `frontend` as the root
-directory. Set the build command to `node scripts/verify-preview.mjs && npm run
+Import the same GitHub repository and select the reviewed preview feature branch
+for initial verification, with `frontend` as the root directory. Switch to `web`
+after merge. Set the build command to `node scripts/verify-preview.mjs && npm run
 build`, which rejects missing/insecure URLs, local auth and known secret key
 formats before building. Set the build-time variables `NEXT_PUBLIC_API_URL` to the Render HTTPS
 origin, `NEXT_PUBLIC_AUTH_MODE` to `supabase`, `NEXT_PUBLIC_SUPABASE_URL` to the
