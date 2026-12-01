@@ -532,6 +532,33 @@ button { color: inherit; }
 .login-panel > p:not(.eyebrow) { margin: 0 0 24px; color: var(--text-muted); }
 .login-panel form { display: grid; gap: 16px; }
 .login-panel .button { width: 100%; margin-top: 3px; }
+.login-panel-parity { position: relative; width: min(100%, 450px); text-align: center; }
+.login-panel-parity .eyebrow,
+.login-panel-parity h1,
+.login-panel-parity > p:not(.eyebrow) { text-align: center; }
+.login-panel-parity form { text-align: left; }
+.login-mark-parity { margin-inline: auto; width: 56px; height: 56px; }
+.login-field > span:first-child { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+.login-input {
+  display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--input, var(--surface));
+}
+.login-input:focus-within { border-color: var(--brand); }
+.login-input-icon { color: var(--text-muted); flex: none; }
+.login-input input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); padding: 11px 0; font-size: 15px; }
+.login-input input:focus { outline: none; }
+.login-password-toggle {
+  display: grid; place-items: center; width: 30px; height: 30px; flex: none;
+  border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.login-password-toggle:hover { background: var(--hover, rgba(127, 127, 127, 0.14)); }
+.login-separator { margin: 26px 0 16px; border: 0; border-top: 1px solid var(--border); }
+.login-footer { margin: 0 0 10px; text-align: center; color: var(--text-muted); font-size: 14px; }
+.login-roles { display: flex; justify-content: center; gap: 18px; }
+.login-role { display: inline-flex; align-items: center; gap: 7px; color: var(--text-muted); font-size: 14px; }
+.login-role-dot { width: 10px; height: 10px; border-radius: 3px; }
+.login-role-admin { background: #064e3b; }
+.login-role-hr { background: #9fe870; }
 .spin { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { to { background-position: -200% 0; } }
