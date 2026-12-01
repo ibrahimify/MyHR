@@ -12,7 +12,7 @@ from app.context import OrganizationContext
 from app.imports import (session_for, schedule, local_lock, cancel_job, purge_job)
 from app.synthetic_reviews import dispatch_once as dispatch_synthetic_reviews
 from src.core.time import utc_now
-from src.database.models import ImportJob, SystemUser, Organization
+from src.database.models import ImportJob, SystemUser, Organization, PlatformOrganizationStatus
 
 
 def dispatch_once(factory=None, schedule_fn=None):
@@ -22,7 +22,8 @@ def dispatch_once(factory=None, schedule_fn=None):
     with (factory or db.SessionLocal)() as discovery:
         eligible = exists(select(SystemUser.id).where(SystemUser.id==ImportJob.actor_id,
             SystemUser.organization_id==ImportJob.organization_id, SystemUser.role=="admin", SystemUser.is_active.is_(True),
-            SystemUser.auth_user_id.is_not(None) if settings.auth_mode=="supabase" else True))
+            SystemUser.auth_user_id.is_not(None) if settings.auth_mode=="supabase" else True)) & ~exists(select(PlatformOrganizationStatus.organization_id).where(
+            PlatformOrganizationStatus.organization_id==ImportJob.organization_id, PlatformOrganizationStatus.is_active.is_(False)))
         candidates = discovery.query(ImportJob.id, ImportJob.organization_id, ImportJob.actor_id,
                                      ImportJob.state, ImportJob.updated_at).filter(or_(
             and_(ImportJob.state.in_(active_states), ImportJob.updated_at <= now-timedelta(days=settings.import_upload_retention_days)),

@@ -128,3 +128,15 @@ server stopped. The final reviewer inspected the actual diff and findings were
 addressed. See WEB_SYNTHETIC_REVIEW.md for limits. Complete focused tests after
 the last UI/policy changes, full exact-head CI, PR review/merge and merged CI.
 No holdout was touched and no real employee was used or changed.
+
+## Platform administration checkpoint
+
+PR60 merged web 5c44e09c4e5fd1781feb55941e0633ef92c3b6f3; merged CI46548772927
+passed. On feature/platform-administration, server-owned operator allowlisting,
+separate platform audit, consent-based first-admin invitations, safe default
+seeding and organization suspension are implemented. Hosted migration
+f437a1d9e286 was rollback-probed then applied. Real Authenticated platform API
+and synthetic organization cleanup passed; Postgres concurrent suspension/job
+publication passed. No persistent operator allowlist was set. Final reviewer
+inspected actual diff and a worker race was fixed. See WEB_PLATFORM_ADMIN.md for
+limits. Finish focused checks, full exact-head CI, PR and merge/merged CI.

@@ -12,13 +12,15 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 from fastapi.encoders import jsonable_encoder
+from sqlalchemy import exists, select
 
 from app import db
 from app.config import get_settings
+from app.organization_access import organization_is_active
 from app.context import OrganizationContext
 from app.imports import actor_for, session_for
 from src.core.time import utc_now
-from src.database.models import Organization, SyntheticReviewJob, SystemUser
+from src.database.models import Organization, SyntheticReviewJob, SystemUser, PlatformOrganizationStatus
 
 executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="synthetic-review")
 capacity = BoundedSemaphore(1)
@@ -59,7 +61,7 @@ def create_job(session, context, scenario_index):
 def _actor_valid(session, context, job):
     actor = session.query(SystemUser).filter_by(id=job.actor_id, organization_id=context.organization_id,
                                                role="admin", is_active=True).first()
-    return bool(actor and (get_settings().auth_mode != "supabase" or (context.auth_user_id is not None and actor.auth_user_id == context.auth_user_id)))
+    return bool(organization_is_active(session, context.organization_id) and actor and (get_settings().auth_mode != "supabase" or (context.auth_user_id is not None and actor.auth_user_id == context.auth_user_id)))
 
 
 def claim(session, context, job_id):
@@ -80,11 +82,14 @@ def claim(session, context, job_id):
 
 def update_worker(context, job_id, token, *, progress=None, stage=None, result=None, failure=False):
     with local_lock, session_for(context) as session:
+        organization = session.query(Organization).filter_by(id=context.organization_id).with_for_update().first()
+        if organization is None:
+            return False
         job = get_job(session, context.organization_id, job_id, lock=True)
         if job.state != "running" or job.lease_token != token:
             return False
         if not _actor_valid(session, context, job):
-            job.state = "failed"; job.error = "The submitting administrator is no longer active."
+            job.state = "failed"; job.error = "The organization or submitting administrator is no longer active."
             job.lease_token = None; job.updated_at = utc_now(); session.commit(); return False
         if failure:
             job.state = "failed"; job.error = "The synthetic analysis failed. You can retry it."
@@ -143,6 +148,9 @@ def dispatch_once(factory=None, schedule_fn=None):
                  .join(SystemUser, (SystemUser.id == SyntheticReviewJob.actor_id) &
                        (SystemUser.organization_id == SyntheticReviewJob.organization_id))
                  .filter(SystemUser.role == "admin", SystemUser.is_active.is_(True))
+                 .filter(~exists(select(PlatformOrganizationStatus.organization_id).where(
+                     PlatformOrganizationStatus.organization_id == SyntheticReviewJob.organization_id,
+                     PlatformOrganizationStatus.is_active.is_(False))))
                  .filter((SyntheticReviewJob.state == "queued") |
                          ((SyntheticReviewJob.state == "running") &
                           (SyntheticReviewJob.updated_at <= utc_now() - LEASE_TIMEOUT))))

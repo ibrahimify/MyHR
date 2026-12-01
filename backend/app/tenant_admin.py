@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException
 
 from app.config import get_settings
+from app.organization_access import organization_is_active
 from src.database.connection import log_action
 from src.core.time import utc_now
 from src.database.models import Organization, OrganizationSettings, OrganizationInvitation, SystemUser
@@ -23,6 +24,7 @@ def locked_admin(session, context):
         session.connection().exec_driver_sql("BEGIN IMMEDIATE")
     organization = session.query(Organization).filter_by(id=context.organization_id).with_for_update().first()
     if organization is None: raise HTTPException(404, "Organization not found.")
+    if not organization_is_active(session, context.organization_id): raise HTTPException(403, "This organization is suspended.")
     query = session.query(SystemUser).filter_by(organization_id=context.organization_id, role="admin", is_active=True)
     actor = query.filter_by(id=context.user_id).first() if context.user_id else query.order_by(SystemUser.id).first()
     if actor is None or (get_settings().auth_mode == "supabase" and
@@ -127,6 +129,7 @@ def accept_invitation(session, claims, invitation_id, secret):
     candidate = session.query(OrganizationInvitation.organization_id).filter_by(id=invitation_id).first()
     if email is None or candidate is None: raise HTTPException(404, "Invitation unavailable.")
     session.query(Organization).filter_by(id=candidate.organization_id).with_for_update().one()
+    if not organization_is_active(session, candidate.organization_id): raise HTTPException(404, "Invitation unavailable.")
     invitation = session.query(OrganizationInvitation).filter_by(id=invitation_id,organization_id=candidate.organization_id).with_for_update().first()
     digest = hashlib.sha256(secret.encode()).hexdigest()
     if (invitation is None or not secrets.compare_digest(invitation.token_digest,digest) or

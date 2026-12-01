@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import SessionLocal, get_identity_session
+from app.organization_access import organization_is_active
 from src.database.connection import DEFAULT_ORGANIZATION_ID
 from src.database.models import SystemUser
 
@@ -78,6 +79,8 @@ def get_organization_context(
 ) -> OrganizationContext:
     """Resolve tenant and role from a verified identity and server-owned profile."""
     if claims is None:
+        if not organization_is_active(session, DEFAULT_ORGANIZATION_ID):
+            raise HTTPException(403, "This organization is suspended.")
         return OrganizationContext(organization_id=DEFAULT_ORGANIZATION_ID, role="admin")
 
     profile = session.scalar(
@@ -91,6 +94,8 @@ def get_organization_context(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account is not assigned to an active MyHR profile.",
         )
+    if not organization_is_active(session, profile.organization_id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This organization is suspended.")
     if profile.role not in {"admin", "hr_officer"}:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
