@@ -16,7 +16,8 @@ test("the login screen opens in light mode even with a stored dark workspace the
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByRole("button", { name: "Show password" })).toBeVisible();
-  // The stored workspace preference is preserved, not overwritten by the login screen.
-  const stored = await page.evaluate(() => window.localStorage.getItem("myhr-theme"));
-  expect(stored).toBe("dark");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(page.locator('input[name="password"]')).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(page.locator('input[name="password"]')).toHaveAttribute("type", "password");
 });

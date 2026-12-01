@@ -10,19 +10,9 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // The login screen always presents in light mode, even after signing out of a
-  // dark workspace. Force light while this page is mounted without overwriting
-  // the stored workspace preference, then restore it on unmount so the workspace
-  // theme is unchanged. The theme toggle itself lives in the workspace shell,
-  // owned by the shared theme component, and is intentionally absent here.
+  // Signing out of a dark workspace must return to the light login screen.
   useEffect(() => {
-    const root = document.documentElement;
-    const previous = root.dataset.theme;
-    root.dataset.theme = "light";
-    return () => {
-      const stored = window.localStorage.getItem("myhr-theme");
-      root.dataset.theme = stored === "dark" ? "dark" : previous ?? "light";
-    };
+    document.documentElement.dataset.theme = "light";
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {

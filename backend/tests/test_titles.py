@@ -196,6 +196,15 @@ def test_foreign_titles_are_hidden_from_read_update_and_delete(api):
     assert client.delete("/api/titles/2").status_code == 404
 
 
+def test_hr_officer_cannot_access_title_management(api):
+    client, _ = api
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 1, "hr_officer")
+    assert client.get("/api/titles").status_code == 403
+    assert client.post("/api/titles", json=title_payload()).status_code == 403
+    assert client.patch("/api/titles/1", json={"label": "Changed"}).status_code == 403
+    assert client.delete("/api/titles/1").status_code == 403
+
+
 def test_delete_is_blocked_by_employee_rule_and_promotion_history(api):
     client, session_factory = api
     with session_factory() as session:
