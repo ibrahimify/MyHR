@@ -13,7 +13,10 @@ synthetic import completed with the expected row error and idempotent retry;
 its job and audit entry were independently verified removed. A second synthetic
 foreign-tenant job was excluded from the public job list and denied on status,
 results and resume; its job, user and organization were independently verified
-removed. Restart/sleep recovery against the public deployment remains unverified.
+removed. A 500-row invalid synthetic import was observed running before a Render
+restart and later completed with row errors; its job and audit entry were verified
+removed. The test did not establish whether the restart interrupted processing,
+so restart recovery remains inconclusive and sleep recovery remains unverified.
 
 PR69 merged at c567113c36a0ca2ef88b1881eb05fa4d8a42a252 after exact-head
 CI 46711181963 passed; merged CI 46711989525 passed. The independent reviewer
