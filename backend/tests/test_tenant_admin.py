@@ -81,3 +81,32 @@ def test_invitation_requires_matching_verified_identity_and_is_single_use(api, m
         row = s.query(SystemUser).filter_by(auth_user_id=subject).one()
         assert row.organization_id == 1 and row.role == 'hr_officer' and row.username == 'invitee@example.test'
         assert s.query(AuditLog).filter_by(action='settings.user_create',organization_id=1,target_id=row.id).count() == 1
+
+
+def test_expired_revoked_and_issuer_disabled_invitations_cannot_be_accepted(api, monkeypatch):
+    from datetime import timedelta
+    from uuid import uuid4
+    from app.context import verify_access_token
+    from app.db import get_identity_session
+    from app import tenant_admin
+    from src.core.time import utc_now
+    client, factory = api
+    def identity_session():
+        with factory() as session: yield session
+    client.app.dependency_overrides[get_identity_session] = identity_session
+    client.app.dependency_overrides[verify_access_token] = lambda: {'sub':str(uuid4())}
+    monkeypatch.setattr(tenant_admin, 'verified_email', lambda session, sub:'invitee@example.test')
+    for mode in ('expired','revoked','issuer'):
+        with factory() as s:
+            s.get(SystemUser,1).is_active=True; s.commit()
+        result=client.post('/api/settings/invitations',json={'email':'invitee@example.test','full_name':'Invitee','role':'hr_officer'}).json()
+        with factory() as s:
+            item=s.get(OrganizationInvitation,result['id'])
+            if mode=='expired': item.expires_at=utc_now()-timedelta(seconds=1)
+            if mode=='revoked': item.revoked_at=utc_now()
+            if mode=='issuer': s.get(SystemUser,1).is_active=False
+            s.commit()
+        response=client.post('/api/settings/invitations/'+result['id']+'/accept',json={'token':result['token']})
+        assert response.status_code == (409 if mode=='issuer' else 404)
+    with factory() as s:
+        assert s.query(SystemUser).filter_by(username='invitee@example.test').count()==0

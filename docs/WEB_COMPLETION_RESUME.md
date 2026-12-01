@@ -73,3 +73,11 @@ confirmation and real Auth ownership checks, safe hosted migration/cleanup, full
 suites and final review. Privileged session queries auth.users only after verified
 JWT; no password is stored by MyHR. Explicitly verify production Auth settings
 and SMTP/redirect behavior; never claim hosted email delivery without testing.
+
+Invitation checkpoint 54061bf is pushed to draft PR59. Additional uncommitted
+changes test expired/revoked/disabled-issuer invitations and allow editing user
+names. Six initial backend/migration tests passed; the five current focused
+tenant tests passed after expiry checks. Prior lint/build passed before the
+latest sign-up/name UI changes. No settings migration was applied hosted; no
+real account or email was created/sent. Continue with invitation security review,
+real hosted identity verification and cleanup, browser/full suites and exact CI.
