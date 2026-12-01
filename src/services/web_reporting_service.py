@@ -15,6 +15,7 @@ from src.core.time import utc_now
 from src.database.connection import calculate_months_remaining_batch, get_increment_due_employees
 from src.database.models import Organization, Employee, OrgUnit, Title, PromotionHistory, Commendation, Sanction, AuditLog
 from src.services.reporting_service import ReportFilters, available_report_years, build_yearly_report
+from src.services.audit_pdf import fonts, runs, visible_text, visual_line
 from src.services.tenant_scope import tenant_scope
 
 SCOPE_NOTE = ("Headcount and salary reflect current employee records; activity reflects the selected year. "
@@ -103,17 +104,31 @@ def pdf_export(data):
     output = BytesIO()
     doc = SimpleDocTemplate(output, pagesize=A4, leftMargin=38, rightMargin=38, topMargin=42, bottomMargin=40)
     styles = getSampleStyleSheet()
-    story = [Paragraph(escape(data["company"]), styles["Title"]),
-             Paragraph(f"{data['year']} {escape(data['report_type'].title())} report", styles["Heading2"]),
-             Paragraph(escape(data["filter_summary"]), styles["Normal"]),
-             Paragraph(escape(SCOPE_NOTE), styles["Normal"]), Spacer(1, 14)]
+    fonts()
+    for style in styles.byName.values():
+        style.fontName = "AuditLatin"
+        style.wordWrap = "CJK"
+
+    def paragraph(value, style):
+        # Shape literal text before assigning fonts; never interpret user markup.
+        # Replace unsupported glyphs both before and after shaping.
+        shaped = [visible_text(visual_line(line)) for line in visible_text(value).split("\n")]
+        markup = "<br/>".join("".join(
+            f'<font name="{name}">{escape(text)}</font>' for name, text in runs(line)
+        ) for line in shaped)
+        return Paragraph(markup, style)
+
+    story = [paragraph(data["company"], styles["Title"]),
+             paragraph(f"{data['year']} {data['report_type'].title()} report", styles["Heading2"]),
+             paragraph(data["filter_summary"], styles["Normal"]),
+             paragraph(SCOPE_NOTE, styles["Normal"]), Spacer(1, 14)]
     if data["report_type"] != "audit":
-        story.extend([Paragraph(escape(data["executive_summary"]), styles["Normal"]), Spacer(1, 12)])
+        story.extend([paragraph(data["executive_summary"], styles["Normal"]), Spacer(1, 12)])
     for title, headers, rows in sections(data):
-        heading = Paragraph(escape(title), styles["Heading2"])
+        heading = paragraph(title, styles["Heading2"])
         heading.keepWithNext = True
         story.append(heading)
-        cells = [[Paragraph(escape(str(value or "")), styles["BodyText"]) for value in row] for row in [headers, *rows]]
+        cells = [[paragraph(str(value or ""), styles["BodyText"]) for value in row] for row in [headers, *rows]]
         table = Table(cells, repeatRows=1, hAlign="LEFT", colWidths=[(A4[0] - 76) / len(headers)] * len(headers))
         table.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8eee9")),
             ("VALIGN", (0, 0), (-1, -1), "TOP"), ("GRID", (0, 0), (-1, -1), .3, colors.HexColor("#d4dbd5")),

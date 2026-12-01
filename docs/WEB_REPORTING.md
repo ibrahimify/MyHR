@@ -11,9 +11,41 @@ desktop defaults. A second application-level tenant boundary supplements RLS.
 Headcount and salary describe current employee records; activity is for the
 selected year. Employee filters do not restrict organization-wide audit totals.
 The web dashboard is a concise overview and does not yet reproduce all desktop
-dashboard timeframe and historical charts. PDF uses ReportLab's standard fonts;
-coverage of non-Latin employee and organization names is not assured. The
-report is a live snapshot, so a download can differ from an earlier preview.
+dashboard timeframe and historical charts. The report is a live snapshot, so a
+download can differ from an earlier preview.
+
+## PDF character coverage
+
+The web report PDF embeds the same Noto Sans, Amiri and Noto Sans CJK fonts as
+the audit export, shapes Arabic, and displays unsupported characters and
+invisible controls as explicit `[U+XXXX]` markers. User-supplied values are
+escaped before ReportLab markup is constructed; CSV retains its existing text
+and spreadsheet-formula protections. The desktop report renderer is unchanged.
+The renderer shapes each complete explicit line before ReportLab wraps it, so
+complex mixed-direction text spanning wrapped lines has not been verified for
+typographic fidelity. Glyph coverage is limited to the bundled fonts, and PDF
+text extraction can differ from logical reading order for shaped Arabic.
+
+Focused local verification: four backend reporting tests passed, including
+synthetic Latin, Arabic and CJK text, embedded font checks, literal HTML-like
+text, an unsupported emoji marker, tenant isolation and export audit entries.
+The synthetic checks are not a hosted or assistive-technology validation.
+An additional two-page synthetic PDF with a long, wrapped Arabic/Latin/CJK
+line and literal markup was rendered to images. Visual inspection of page one
+confirmed that those scripts and literal tags appeared; correct mixed-direction
+ordering across wrapped lines remains unverified. The temporary sample contained
+no real or hosted data and was removed after inspection.
+
+Authenticated hosted verification on 2026-12-01 used a unique temporary copy
+of the reporting fixture, synthetic Arabic/CJK title labels, and an owned
+loopback server with background dispatch disabled. Sign-in, filtered report,
+foreign filter rejection, CSV/PDF tenant isolation, PDF character extraction,
+and unauthenticated denial passed. Fixture business/history/organization rows
+were checked for zero residue; deletion of the run's export audit entries was
+committed, though no separate post-delete audit count was recorded. The unique
+temporary PDF, manifest, and scripts were removed and the owned server stopped.
+This verifies hosted Auth and database integration with a loopback server, not a
+public deployment or complex mixed-direction typography.
 
 Validation includes backend tenant/permission/export tests without RLS,
 browser preview/download and mobile/denial checks, desktop regression, and

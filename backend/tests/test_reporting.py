@@ -63,3 +63,29 @@ def test_csv_cells_neutralize_spreadsheet_formulas(api):
     data = client.get('/api/reports/yearly?year=2024').json()
     data['audit_rows'] = [['test', '1', '=HYPERLINK("https://example.test")']]
     assert b"'=HYPERLINK" in csv_export(data)
+
+
+def test_pdf_embeds_multilingual_fonts_and_keeps_untrusted_text_literal(api):
+    client, _ = api
+    from src.services.audit_pdf import visual_line, visible_text
+    from src.services.web_reporting_service import pdf_export
+
+    data = client.get('/api/reports/yearly?year=2024').json()
+    data['company'] = 'Latin Árv íz 中文 مرحبا'
+    data['filter_summary'] = '<b>literal & safe</b> 😀'
+    data['department_rows'] = [['日本語 中文', '1', '1', '100']]
+    data['audit_rows'] = [['العربية', '1', '<img src="https://invalid.test/x"/>']]
+    reader = PdfReader(BytesIO(pdf_export(data)))
+    text = ''.join(page.extract_text() for page in reader.pages).replace('\n', '')
+    for expected in ('Latin', 'Árv', '中文', '日本語', '<b>literal & safe</b>',
+                     '[U+1F600]', '<img src="https://invalid.test/x"/>'):
+        assert expected in text
+    assert all('/Annots' not in page for page in reader.pages)
+    # Arabic is shaped and represented in the PDF, rather than replaced by boxes.
+    for char in visual_line(visible_text('مرحبا')):
+        assert char in text
+    fonts = [font.get_object() for page in reader.pages
+             for font in page['/Resources']['/Font'].get_object().values()]
+    embedded = [font for font in fonts if font.get('/FontDescriptor')
+                and font['/FontDescriptor'].get_object().get('/FontFile2')]
+    assert len(embedded) >= 3
