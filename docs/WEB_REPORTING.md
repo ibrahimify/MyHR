@@ -22,7 +22,8 @@ year-to-date and custom windows, with daily, three-day or monthly buckets.
 Preset counts stop at the current UTC instant; custom date ends are inclusive
 and ranges are limited to 366 days. Organization distribution supports division,
 department, unit and team, including the desktop's top-13 grouping. Ties use a
-deterministic name order; missing or foreign hierarchy references are unassigned.
+deterministic name order. A missing or foreign direct unit is unassigned; a
+missing or foreign ancestor falls back to the employee's own unit name.
 The report is a live snapshot, so a download can differ from an earlier preview.
 
 Focused local timeline tests verify period boundaries, both authorized roles,
