@@ -82,6 +82,41 @@ class Organization(Base):
         return f"<Organization {self.slug}>"
 
 
+class PlatformOrganizationStatus(Base):
+    """Optional cloud lifecycle override; absent means active for desktop compatibility."""
+    __tablename__ = "platform_organization_status"
+    organization_id = Column(Integer, ForeignKey("organization.id"), primary_key=True)
+    is_active = Column(Boolean, nullable=False, default=True)
+    revision = Column(Integer, nullable=False, default=1)
+    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class PlatformInvitation(Base):
+    """Consent-based first-administrator invitation issued by a platform operator."""
+    __tablename__ = "platform_invitation"
+    id = Column(String(36), primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False, index=True)
+    token_digest = Column(String(64), nullable=False, unique=True)
+    email = Column(String(255), nullable=False)
+    full_name = Column(String(255), nullable=False)
+    issued_by = Column(String(36), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    accepted_at = Column(DateTime, nullable=True)
+    revoked_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+
+
+class PlatformAudit(Base):
+    """Operator actions are separate from tenant audit logs."""
+    __tablename__ = "platform_audit"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    actor_subject = Column(String(36), nullable=False)
+    organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False, index=True)
+    action = Column(String(64), nullable=False)
+    detail = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+
+
 class OrganizationSettings(Base):
     """Cloud tenant settings; desktop QSettings retains its existing behavior."""
     __tablename__ = "organization_settings"

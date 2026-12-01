@@ -57,8 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready || !usesSupabaseAuth) return;
-    if (!user && pathname !== "/login" && pathname !== "/accept-invitation") router.replace("/login");
-    if (user && pathname === "/login") router.replace("/");
+    if (!user && pathname !== "/login" && pathname !== "/accept-invitation") router.replace(pathname === "/platform" ? "/login?next=%2Fplatform" : "/login");
+    if (user && pathname === "/login") router.replace(new URLSearchParams(window.location.search).get("next") === "/platform" ? "/platform" : "/");
   }, [pathname, ready, router, user]);
 
   const value = useMemo<AuthState>(

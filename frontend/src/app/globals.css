@@ -675,3 +675,12 @@ button { color: inherit; }
 .import-ack { display:flex; gap:12px; align-items:center; margin:20px 0; } .import-ack input { width:20px; height:20px; flex-shrink:0; }
 .import-job-list { display:grid; gap:12px; } .import-job-list button { justify-content:start; white-space:normal; overflow-wrap:anywhere; text-align:left; }
 .import-job-id { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; } progress { width:100%; accent-color:var(--brand); }
+.platform-workspace {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 40px 0 64px;
+}
+.platform-workspace .recognition-history { margin: 18px 0; }
+.platform-workspace article { border-top: 1px solid var(--border, #d9e0e9); padding: 18px 0; }
+.platform-workspace article form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: end; margin-top: 12px; }
+@media (max-width: 640px) { .platform-workspace { width: calc(100% - 32px); padding-top: 24px; } }

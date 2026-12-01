@@ -18,6 +18,7 @@ from sqlalchemy.exc import DBAPIError
 
 from app import db
 from app.config import get_settings
+from app.organization_access import organization_is_active
 from app.schemas.employees import EmployeeCreate
 from app.import_files import parse_csv, MAX_ROWS, MAX_BYTES
 from src.services.import_format import TEMPLATE_HEADERS, SANCTION_TYPES, _normalize_degree
@@ -132,6 +133,8 @@ def resolve_values(session, tenant, raw, values):
 
 
 def actor_for(session, context):
+    if not organization_is_active(session, context.organization_id):
+        raise HTTPException(403, "This organization is suspended.")
     query = session.query(SystemUser).filter_by(organization_id=context.organization_id, role="admin", is_active=True)
     profile = query.filter_by(id=context.user_id).first() if context.user_id else query.order_by(SystemUser.id).first()
     if profile is None:
@@ -282,9 +285,9 @@ def process_one(session, context, job_id):
     if job is None or job.state not in ("queued", "running"):
         return False
     profile = session.query(SystemUser).filter_by(id=job.actor_id, organization_id=context.organization_id, role="admin", is_active=True).first()
-    if profile is None or (get_settings().auth_mode == "supabase" and
+    if not organization_is_active(session, context.organization_id) or profile is None or (get_settings().auth_mode == "supabase" and
                            (not context.auth_user_id or profile.auth_user_id != context.auth_user_id)):
-        job.state = "interrupted"; job.error = "The submitting administrator is no longer active. Restore access before resuming."
+        job.state = "interrupted"; job.error = "The organization or submitting administrator is no longer active. Restore access before resuming."
         session.commit(); return False
     rows = json.loads(job.rows_json)
     if job.processed < job.total:

@@ -32,10 +32,12 @@ export default function AcceptInvitation() {
     finally { setBusy(false); }
   }
   async function accept() {
-    const [id, token] = window.location.hash.slice(1).split(".");
-    if (!id || !token) { setError("The invitation link is incomplete."); return; }
+    const parts = window.location.hash.slice(1).split(".");
+    const platform = parts[0] === "platform";
+    const [id, token] = platform ? parts.slice(1) : parts;
+    if (!id || !token || parts.length !== (platform ? 3 : 2)) { setError("The invitation link is incomplete."); return; }
     setBusy(true); setError("");
-    try { await apiRequest(`/api/settings/invitations/${encodeURIComponent(id)}/accept`, { method: "POST", body: JSON.stringify({ token }) }); window.history.replaceState(null, "", window.location.pathname); setMessage("Invitation accepted. You can now open your workspace."); }
+    try { await apiRequest(`/api/${platform ? "platform" : "settings"}/invitations/${encodeURIComponent(id)}/accept`, { method: "POST", body: JSON.stringify({ token }) }); window.history.replaceState(null, "", window.location.pathname); setMessage("Invitation accepted. You can now open your workspace."); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Invitation could not be accepted."); }
     finally { setBusy(false); }
   }
