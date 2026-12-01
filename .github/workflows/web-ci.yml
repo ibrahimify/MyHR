@@ -138,6 +138,10 @@ jobs:
         working-directory: frontend
         run: npm run test:e2e
 
+      - name: Verify public landing with authentication enabled
+        working-directory: frontend
+        run: npx playwright test --config playwright.welcome-auth.config.ts
+
       - name: Upload browser diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

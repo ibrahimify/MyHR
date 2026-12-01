@@ -5,6 +5,7 @@ const apiPort = 8100;
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "welcome-auth.spec.ts",
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
