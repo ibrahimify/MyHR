@@ -47,7 +47,7 @@ const navigationGroups = [
     items: [
       { label: "Sanctions", icon: TriangleAlert, href: "/sanctions" },
       { label: "Audit log", icon: ClipboardList, href: "/audit" },
-      { label: "Anomaly review", icon: Search },
+      { label: "Anomaly review", icon: Search, href: "/anomaly-review" },
     ],
   },
   {
@@ -68,7 +68,7 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit" | "/imports" | "/settings" | "/account";
+  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit" | "/imports" | "/settings" | "/account" | "/anomaly-review";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();

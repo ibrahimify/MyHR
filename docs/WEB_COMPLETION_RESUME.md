@@ -116,3 +116,15 @@ restart/isolation/retention carefully; do not reuse employee-import rows in a wa
 that implies imports or touches personnel data. No anomaly implementation or
 new migration has been made yet. Next inspect merged CI, implement on this branch,
 test and document independently; research/duplicate tasks remain separate.
+
+## Synthetic review implementation checkpoint
+
+On feature/synthetic-anomaly-review, the desktop synthetic demonstration has a
+separate admin-only tenant-scoped job API and web evidence/queue/comparison/truth
+workspace with CSV/PDF. Hosted migration e95b21ac4301 was rollback-probed then
+applied. Real Authenticated API synthetic execution and foreign denial, RLS,
+exports, simultaneous PostgreSQL claim and exact fixture cleanup passed; owned
+server stopped. The final reviewer inspected the actual diff and findings were
+addressed. See WEB_SYNTHETIC_REVIEW.md for limits. Complete focused tests after
+the last UI/policy changes, full exact-head CI, PR review/merge and merged CI.
+No holdout was touched and no real employee was used or changed.

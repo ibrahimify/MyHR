@@ -10,6 +10,7 @@ from app import db
 from app.config import get_settings
 from app.context import OrganizationContext
 from app.imports import (session_for, schedule, local_lock, cancel_job, purge_job)
+from app.synthetic_reviews import dispatch_once as dispatch_synthetic_reviews
 from src.core.time import utc_now
 from src.database.models import ImportJob, SystemUser, Organization
 
@@ -72,6 +73,7 @@ async def lifespan(application):
             while not stop.is_set():
                 try:
                     dispatch_once()
+                    dispatch_synthetic_reviews()
                     application.state.import_dispatcher_error = False
                 except SQLAlchemyError:
                     application.state.import_dispatcher_error = True

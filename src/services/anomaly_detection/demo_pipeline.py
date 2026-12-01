@@ -175,6 +175,7 @@ def run_demo_scenario(
     *,
     employee_count: int = 240,
     review_budget: float = 0.10,
+    n_jobs: int = -1,
     progress: ProgressCallback | None = None,
     cancelled: CancellationCallback | None = None,
 ) -> DemoRunResult:
@@ -224,6 +225,7 @@ def run_demo_scenario(
         scenario,
         review_budget=review_budget,
         n_estimators=model_estimators,
+        n_jobs=n_jobs,
         cancelled=cancelled,
         progress=(
             None
