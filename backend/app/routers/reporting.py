@@ -1,5 +1,6 @@
 """Authenticated dashboard and administrator report exports."""
 from typing import Literal
+from datetime import date
 import json
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
@@ -9,6 +10,7 @@ from app.routers.recognition import _actor
 from src.database.connection import log_action
 from src.services.web_reporting_service import dashboard, report_options, report, csv_export, pdf_export, ReportError
 from src.services.dashboard_timeline import dashboard_timeline
+from src.services.dashboard_analytics import promotion_trend, organization_distribution
 
 router = APIRouter(prefix="/api", tags=["dashboard and reports"])
 
@@ -30,6 +32,28 @@ def get_dashboard_timeline(response: Response, period: Literal["week", "month", 
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return dashboard_timeline(session, context.organization_id, period)
+
+
+@router.get("/dashboard/promotion-trend")
+def get_promotion_trend(response: Response, period: Literal["week", "month", "year", "ytd", "custom"] = "month",
+                        start: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                        end: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                        session: Session = Depends(get_authorized_session), context=Depends(get_organization_context)):
+    try:
+        result = promotion_trend(session, context.organization_id, period,
+                                 date.fromisoformat(start) if start else None,
+                                 date.fromisoformat(end) if end else None)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.get("/dashboard/organization-distribution")
+def get_organization_distribution(response: Response, level: Literal["division", "department", "unit", "team"] = "division",
+                                  session: Session = Depends(get_authorized_session), context=Depends(get_organization_context)):
+    response.headers["Cache-Control"] = "no-store"
+    return organization_distribution(session, context.organization_id, level)
 
 
 @router.get("/reports/options")

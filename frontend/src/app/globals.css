@@ -666,7 +666,7 @@ button { color: inherit; }
 .dashboard-timeline { margin: 0 0 16px; }
 .timeline-controls { display:flex; flex-wrap:wrap; gap:12px; }
 .timeline-controls label { display:grid; gap:5px; color:var(--text-muted); font-size:13px; }
-.timeline-controls select { min-height:40px; min-width:150px; padding:0 10px; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:6px; }
+.timeline-controls select, .timeline-controls input { min-height:40px; min-width:150px; padding:0 10px; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:6px; }
 .timeline-chart { display:block; width:100%; height:180px; overflow:visible; }
 .timeline-chart line { stroke:var(--border); stroke-width:1; vector-effect:non-scaling-stroke; }
 .timeline-chart polyline { fill:none; stroke:var(--brand); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }

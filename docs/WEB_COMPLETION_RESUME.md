@@ -1,5 +1,22 @@
 # Current MyHR overnight checkpoint — 2026-12-01
 
+## Latest dashboard and release checkpoint
+
+PR65 dependency security merged at 0b329dc5adb5698d3587a55d8a48bfc92a631d04;
+exact CI 46652140919 and merged CI 46652860739 passed. PR66 linked the verified
+unsigned Windows preview from the landing page and merged at
+47a9c69b5c441c6f4cec06abea18d68affbe052c; exact CI 46652232191 and merged CI
+46653092967 passed. PR67 workforce timeline merged at
+8b46e4995be6d0b34c3f6bdc59911179daf4530e; exact CI 46653224429 and merged CI
+46653892163 passed. Hosted synthetic timeline cleanup was independently zero.
+The website has not been publicly deployed: Vercel and compatible backend hosting
+access remain unresolved. The Windows preview artifact and checksum are recorded
+later in this document. Do not claim the entire application is complete.
+
+Dashboard promotion trend and organization distribution work follows PR67; see
+WEB_REPORTING.md for hosted verification, cleanup, local checks and limitations.
+Its exact PR head CI and merge must pass before it becomes part of web.
+
 The user resumed autonomous work through morning/full delivery. Do not treat the
 previous pause as active. Follow WEB_DELIVERY_ROADMAP.md; preserve existing work.
 

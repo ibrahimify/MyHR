@@ -17,7 +17,13 @@ headcount series is not a reconstruction of past employment status, and deleted
 or currently inactive employees are absent, matching the desktop calculation.
 The current bucket can include future-dated records through its end, as on
 desktop. Large-tenant memory and query performance have not been benchmarked.
-Other desktop dashboard timeframe controls and charts are not yet reproduced.
+The separate promotion trend supports the desktop week, 30-day, rolling-year,
+year-to-date and custom windows, with daily, three-day or monthly buckets.
+Preset counts stop at the current UTC instant; custom date ends are inclusive
+and ranges are limited to 366 days. Organization distribution supports division,
+department, unit and team, including the desktop's top-13 grouping. Ties use a
+deterministic name order. A missing or foreign direct unit is unassigned; a
+missing or foreign ancestor falls back to the employee's own unit name.
 The report is a live snapshot, so a download can differ from an earlier preview.
 
 Focused local timeline tests verify period boundaries, both authorized roles,
@@ -26,8 +32,18 @@ cover selection, exact-value tables and mobile layout. Desktop and mobile
 synthetic screenshots were inspected. Authenticated hosted verification covered
 all four periods and foreign-tenant exclusion; unauthenticated access was denied.
 Independent post-cleanup counts were zero for all run-owned audit entries,
-history, employees, titles, foreign user and organization. Full exact-head CI
-remains pending for this checkpoint.
+history, employees, titles, foreign user and organization. PR #67 exact-head
+CI 46653224429 and merged-web CI 46653892163 passed; merged web checkpoint is
+8b46e4995be6d0b34c3f6bdc59911179daf4530e.
+
+Focused analytics API tests cover both roles, date boundaries and foreign or
+malformed relationships without relying on RLS. Browser tests cover controls,
+custom dates, mobile layout and stale response handling. A real authenticated
+hosted loopback run exercised all preset/custom trend periods and all hierarchy
+levels, foreign exclusion, no-store, invalid dates and unauthenticated denial.
+Independent cleanup counts were zero for run-owned audits, promotion histories,
+employees, eight units, titles, foreign user and organization. A hosted HR-officer
+login, screen-reader rendering and large-tenant performance were not verified.
 
 ## PDF character coverage
 
