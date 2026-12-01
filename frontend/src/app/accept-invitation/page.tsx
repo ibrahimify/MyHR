@@ -26,7 +26,7 @@ export default function AcceptInvitation() {
     if (!client) { setError("Hosted authentication is required."); return; }
     setBusy(true); setError("");
     try {
-      const { error: failure } = await client.auth.signOut();
+      const { error: failure } = await client.auth.signOut({ scope: 'local' });
       if (failure) setError("Sign-out failed. Try again.");
     } catch { setError("Authentication is unavailable. Try again."); }
     finally { setBusy(false); }
