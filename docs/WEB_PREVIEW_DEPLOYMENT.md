@@ -75,8 +75,8 @@ Never call a public preview production-ready solely because health returns 200.
 
 ## Synthetic demonstration data
 
-The hosted organization named `MyHR Demo Organization` contains three synthetic
-employees (`DEMO-WEB-01` through `DEMO-WEB-03`) and the `SYNTHETIC-DEMO` title.
+The hosted organization named `MyHR Demo Organization` contains 60 synthetic
+employees (`DEMO-WEB-01` through `DEMO-WEB-60`) and the `SYNTHETIC-DEMO` title.
 They were created through the authenticated API and durable import workflow;
 repeating the seeder detected the existing records without creating duplicates.
 No desktop employee data was imported. These records are intended to remain in
@@ -95,7 +95,8 @@ and `MYHR_DEMO_ORGANIZATION` set privately in the process environment. The API
 URL must be an HTTPS origin. The organization name must match exactly and include
 `demo`. The script checks reserved identifiers and the demo title, previews the
 import, uses a fixed idempotency key and verifies the resulting directory entries.
-It refuses partial or conflicting demo data for manual inspection. Never save a
+It recognizes the original three-record demo and refuses other partial or
+conflicting demo data for manual inspection. Never save a
 token to the repository, a command history or a screenshot.
 
 The restart test observed an invalid-row job running before a service restart and

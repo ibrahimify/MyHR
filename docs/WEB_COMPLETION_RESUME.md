@@ -4,9 +4,10 @@
 
 PR70 merged at `44bf24bee138e168f5ccba8dd68c789c8b7a1ef9`; exact-head CI
 `46732888015` and merge CI `46733626415` passed. Render and Vercel deploy from
-`web`, and the signed-in dashboard was observed after deployment. Three labelled
+`web`, and the signed-in dashboard was observed after deployment. Sixty labelled
 synthetic demo employees and one demo title were created through the hosted API;
-the import and a repeat no-op were verified, and the dashboard showed three.
+the import and a repeat no-op were verified. The signed-in dashboard was observed
+showing 60 after the expansion.
 Issues 49 and 50 were closed after checking their implementation and evidence.
 The Windows installer is an unsigned prerelease. Interruption recovery remains
 inconclusive, idle-sleep recovery is unverified, and the previously exposed

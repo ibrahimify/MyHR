@@ -45,7 +45,8 @@ def test_mismatched_tenant_or_existing_rows_are_never_modified(organization, ite
     assert all(method == "GET" for method in calls)
 
 
-def test_import_is_verified_and_uses_a_stable_idempotency_key():
+@pytest.mark.parametrize("expand_existing", [False, True])
+def test_import_is_verified_and_uses_a_stable_idempotency_key(expand_existing):
     import json
     imported = False
     requests = []
@@ -55,22 +56,25 @@ def test_import_is_verified_and_uses_a_stable_idempotency_key():
         if request.url.path.endswith("branding"):
             data = {"name": "MyHR Demo Organization"}
         elif request.url.path == "/api/employees":
-            items = [{"employee_id": code, "first_name": first, "last_name": last} for code, first, last, _, _ in PEOPLE] if imported else []
+            rows = PEOPLE if imported else demo.INITIAL_PEOPLE if expand_existing else ()
+            items = [{"employee_id": code, "first_name": first, "last_name": last} for code, first, last, _, _ in rows]
             data = {"items": items, "total": len(items)}
         elif request.url.path == "/api/titles" and request.method == "GET":
             data = {"items": []}
         elif request.url.path == "/api/titles":
             data = {**demo.TITLE, "id": 12}
         elif request.url.path.endswith("/preview"):
-            data = {"total": 3, "valid": 3}
+            count = len(PEOPLE) - (len(demo.INITIAL_PEOPLE) if expand_existing else 0)
+            data = {"total": count, "valid": count}
         elif request.url.path == "/api/imports":
             payload = json.loads(request.content)
-            assert payload["idempotency_key"] == demo.KEY
-            assert "DEMO-WEB-01" in payload["csv_text"]
+            assert payload["idempotency_key"] == (demo.KEY_EXPANSION if expand_existing else demo.KEY_ALL)
+            assert ("DEMO-WEB-01" in payload["csv_text"]) is not expand_existing
             data = {"id": "job"}
         else:
             imported = True
-            data = {"id": "job", "state": "completed", "succeeded": 3, "failed": 0}
+            count = len(PEOPLE) - (len(demo.INITIAL_PEOPLE) if expand_existing else 0)
+            data = {"id": "job", "state": "completed", "succeeded": count, "failed": 0}
         return httpx.Response(200, json=data)
     with client_for(handler) as client:
         assert seed(client, "MyHR Demo Organization") == "created"

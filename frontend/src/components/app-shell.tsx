@@ -12,7 +12,6 @@ import {
   LogOut,
   Menu,
   Network,
-  Search,
   Settings,
   TrendingUp,
   TriangleAlert,
@@ -47,7 +46,6 @@ const navigationGroups = [
     items: [
       { label: "Sanctions", icon: TriangleAlert, href: "/sanctions" },
       { label: "Audit log", icon: ClipboardList, href: "/audit" },
-      { label: "Anomaly review", icon: Search, href: "/anomaly-review" },
     ],
   },
   {
