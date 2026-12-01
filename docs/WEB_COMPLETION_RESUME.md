@@ -8,7 +8,9 @@ PR70 merged at `44bf24bee138e168f5ccba8dd68c789c8b7a1ef9`; exact-head CI
 synthetic demo employees and one demo title were created through the hosted API;
 the import and a repeat no-op were verified. The signed-in dashboard was observed
 showing 60 after the expansion.
-Issues 49 and 50 were closed after checking their implementation and evidence.
+Issue 50 was closed after checking its implementation and evidence. Issue 49
+was reopened after a parity audit found title-management endpoints lacked the
+desktop administrator-only restriction; the release branch adds that gate.
 The Windows installer is an unsigned prerelease. Interruption recovery remains
 inconclusive, idle-sleep recovery is unverified, and the previously exposed
 database credential still requires rotation. See `WEB_PREVIEW_DEPLOYMENT.md`.
