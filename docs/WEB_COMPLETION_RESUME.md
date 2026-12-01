@@ -201,3 +201,15 @@ compliance certification. Installer signing, public download and exact-head CI
 are still pending. Local run-owned synthetic directories remain under ignored
 .scratch because automatic policy review blocked the requested recursive cleanup;
 no hosted records were created in these installer checks.
+
+Installer PR63 merged as 01368f74415717509527f8e32a6a71cc5524d962 after
+exact-head CI46649374118 passed; merged CI46650002233 passed. The unsigned
+Windows preview was published at
+https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01.
+GitHub reports the recorded SHA-256 and 87,294,095-byte size; an unauthenticated
+HTTP HEAD to the executable returned 200. This is a preview, not a signed build
+or evidence that the hosted web application has been deployed.
+
+Multilingual reporting PR64 merged as 32d5e922d0fa1dc47dbc2dba4c0e907cd30d465f
+after exact-head CI46649639389 passed; merged CI46650286455 passed. See
+WEB_REPORTING.md for hosted cleanup and mixed-direction rendering limits.

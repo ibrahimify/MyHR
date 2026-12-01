@@ -20,10 +20,10 @@ npm run dev
 Open `http://localhost:3000`.
 
 The public product page is available at `/welcome`; its web button opens the
-existing workspace. Set `MYHR_WINDOWS_DOWNLOAD_URL` at build time to the HTTPS
-URL of a published installer to show the Windows download button. Without a
-valid URL the page states that the download is not yet available. Do not set
-this value until the installer has actually been published and verified.
+existing workspace. The default Windows link points to the tested unsigned
+preview release. `MYHR_WINDOWS_DOWNLOAD_URL` can override it at build time;
+set an empty or invalid value to hide the link. Verify any replacement artifact
+before changing this setting.
 The landing page and installer URL have not yet been verified in a public
 deployment; the local browser tests do not establish release availability.
 
