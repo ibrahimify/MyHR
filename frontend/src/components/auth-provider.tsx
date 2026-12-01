@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready || !usesSupabaseAuth) return;
-    if (!user && pathname !== "/login") router.replace("/login");
+    if (!user && pathname !== "/login" && pathname !== "/accept-invitation") router.replace("/login");
     if (user && pathname === "/login") router.replace("/");
   }, [pathname, ready, router, user]);
 

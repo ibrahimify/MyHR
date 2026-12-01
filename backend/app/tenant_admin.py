@@ -1,12 +1,19 @@
 """Tenant administration; web identities are managed by Supabase Auth."""
 import hashlib
 import json
+import secrets
+from datetime import timedelta
+from uuid import uuid4, UUID
+
+from sqlalchemy import func, text
+from sqlalchemy.exc import IntegrityError
 
 from fastapi import HTTPException
 
 from app.config import get_settings
 from src.database.connection import log_action
-from src.database.models import Organization, OrganizationSettings, SystemUser
+from src.core.time import utc_now
+from src.database.models import Organization, OrganizationSettings, OrganizationInvitation, SystemUser
 
 
 def locked_admin(session, context):
@@ -84,3 +91,62 @@ def save_user(session, context, user_id, values):
         description="Organization user updated", before_value=json.dumps(before), after_value=json.dumps(after))
     session.commit()
     return after
+
+
+def create_invitation(session, context, values):
+    _, actor = locked_admin(session, context)
+    email = values["email"].lower()
+    if session.query(SystemUser.id).filter(SystemUser.organization_id==context.organization_id, func.lower(SystemUser.username)==email).first():
+        raise HTTPException(409, "This organization already has a profile with that email.")
+    secret = secrets.token_urlsafe(32)
+    invitation = OrganizationInvitation(id=str(uuid4()), organization_id=context.organization_id,
+        token_digest=hashlib.sha256(secret.encode()).hexdigest(), email=email,
+        full_name=values["full_name"], role=values["role"], created_by_id=actor.id,
+        expires_at=utc_now()+timedelta(days=2))
+    session.add(invitation)
+    log_action(session, organization_id=context.organization_id, performed_by_id=actor.id,
+        action="settings.user_invite", target_table="organization_invitation",
+        description="Invitation created", after_value=json.dumps({"invitation_id":invitation.id,"email":email,"role":invitation.role}))
+    session.commit()
+    return {"id":invitation.id, "token":secret, "expires_at":invitation.expires_at.isoformat()}
+
+
+def verified_email(session, subject):
+    # Never authorize against user-editable JWT metadata; read verified Auth record.
+    if session.get_bind().dialect.name != "postgresql": return None
+    return session.execute(text("SELECT email FROM auth.users WHERE id=CAST(:id AS uuid) AND email_confirmed_at IS NOT NULL AND deleted_at IS NULL AND (banned_until IS NULL OR banned_until < now())"), {"id":subject}).scalar_one_or_none()
+
+
+def accept_invitation(session, claims, invitation_id, secret):
+    """Redeem once only for a verified Auth identity with the invited email."""
+    if not claims or not claims.get("sub"):
+        raise HTTPException(401, "Sign in to a verified account to accept an invitation.")
+    try: subject = str(UUID(str(claims["sub"])))
+    except (ValueError, TypeError) as exc: raise HTTPException(401, "Invalid account.") from exc
+    email = verified_email(session, subject)
+    candidate = session.query(OrganizationInvitation.organization_id).filter_by(id=invitation_id).first()
+    if email is None or candidate is None: raise HTTPException(404, "Invitation unavailable.")
+    session.query(Organization).filter_by(id=candidate.organization_id).with_for_update().one()
+    invitation = session.query(OrganizationInvitation).filter_by(id=invitation_id,organization_id=candidate.organization_id).with_for_update().first()
+    digest = hashlib.sha256(secret.encode()).hexdigest()
+    if (invitation is None or not secrets.compare_digest(invitation.token_digest,digest) or
+        invitation.accepted_at is not None or invitation.revoked_at is not None or
+        invitation.expires_at <= utc_now() or not email or email.lower() != invitation.email):
+        raise HTTPException(404, "Invitation unavailable.")
+    creator = session.query(SystemUser.id).filter_by(id=invitation.created_by_id,organization_id=invitation.organization_id,role="admin",is_active=True).first()
+    if not creator: raise HTTPException(409, "Invitation is no longer valid. Contact an administrator.")
+    if session.query(SystemUser.id).filter((SystemUser.auth_user_id==subject) | ((SystemUser.organization_id==invitation.organization_id) & (func.lower(SystemUser.username)==invitation.email))).first():
+        raise HTTPException(409, "This account is already linked or unavailable.")
+    user = SystemUser(organization_id=invitation.organization_id,auth_user_id=subject,username=invitation.email,
+        password_hash="supabase-auth-only",full_name=invitation.full_name,role=invitation.role,is_active=True)
+    session.add(user)
+    try: session.flush()
+    except IntegrityError as exc:
+        session.rollback()
+        raise HTTPException(409, "This account is already linked or unavailable.") from exc
+    invitation.accepted_at=utc_now()
+    log_action(session, organization_id=invitation.organization_id, performed_by_id=user.id,
+        action="settings.user_create", target_table="system_user", target_id=user.id,
+        description="User accepted an organization invitation", after_value=json.dumps(user_data(user)))
+    session.commit()
+    return {"accepted":True}

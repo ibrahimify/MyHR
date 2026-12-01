@@ -76,6 +76,22 @@ class OrganizationSettings(Base):
     updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
 
 
+class OrganizationInvitation(Base):
+    """One-use invitation; the bearer secret is stored only as a SHA-256 digest."""
+    __tablename__ = "organization_invitation"
+    id = Column(String(36), primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organization.id"), nullable=False, index=True)
+    token_digest = Column(String(64), nullable=False, unique=True)
+    email = Column(String(255), nullable=False)
+    full_name = Column(String(255), nullable=False)
+    role = Column(Enum("admin", "hr_officer", name="invitation_role_enum"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("system_user.id"), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    accepted_at = Column(DateTime, nullable=True)
+    revoked_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+
+
 class ReferenceCounter(Base):
     """Transaction-safe counters for human-readable references."""
     __tablename__ = "reference_counter"

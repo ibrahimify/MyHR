@@ -58,3 +58,18 @@ Account invitation/provisioning, self-service password change, tenant branding
 propagation, concurrency/hosted verification and full milestone suites remain.
 The schema migration is NOT applied hosted. Do not merge this partial work.
 Arbitrary linking by email was removed: require identity-owner consent.
+
+## Invitation implementation in progress
+
+One-use random invitation links are implemented locally. Only digests persist;
+acceptance requires a verified Supabase Auth identity whose server-verified email
+matches, and checks expiry/replay/issuer status under tenant lock. Sign-up/sign-in
+and acceptance UI is present. Synthetic mocked tests cover secret handling, wrong
+identity/token and replay; 6 focused backend/migration tests passed. Tenant
+branding and current-password change UI were added. Lint/build passed before
+the latest small sign-up correction. This is unfinished and unverified hosted:
+need invitation expiry/issuer/concurrency tests, full browser flows, registration
+confirmation and real Auth ownership checks, safe hosted migration/cleanup, full
+suites and final review. Privileged session queries auth.users only after verified
+JWT; no password is stored by MyHR. Explicitly verify production Auth settings
+and SMTP/redirect behavior; never claim hosted email delivery without testing.

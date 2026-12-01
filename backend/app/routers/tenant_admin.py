@@ -1,15 +1,18 @@
 """Organization settings and tenant profile administration."""
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
+import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
-from app.context import get_authorized_session
+from app.context import get_authorized_session, get_organization_context, verify_access_token
+from app.db import get_identity_session
 from app.routers.audit import admin
-from app.tenant_admin import settings_data, save_settings, save_user, user_data
+from app.tenant_admin import settings_data, save_settings, save_user, user_data, create_invitation, accept_invitation
 from src.database.models import SystemUser
 
 router = APIRouter(prefix="/api/settings", tags=["organization settings"])
@@ -45,6 +48,44 @@ class UserInput(BaseModel):
     role: Literal["admin", "hr_officer"]
     is_active: bool
     revision: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class InvitationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    email: str = Field(min_length=3, max_length=255)
+    full_name: str = Field(min_length=1, max_length=255)
+    role: Literal["admin", "hr_officer"]
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, value):
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",value): raise ValueError("Invalid email.")
+        return value.lower()
+
+
+class RedemptionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=40, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+@router.post("/invitations", status_code=201)
+def invite(body: InvitationInput, response: Response, context=Depends(admin), session: Session=Depends(get_authorized_session)):
+    response.headers["Cache-Control"] = "no-store"
+    return create_invitation(session, context, body.model_dump())
+
+
+@router.post("/invitations/{invitation_id}/accept")
+def accept(invitation_id: UUID, body: RedemptionInput, response: Response,
+           claims=Depends(verify_access_token), session: Session=Depends(get_identity_session)):
+    response.headers["Cache-Control"] = "no-store"
+    return accept_invitation(session, claims, str(invitation_id), body.token)
+
+
+@router.get("/branding")
+def branding(response: Response, context=Depends(get_organization_context), session: Session=Depends(get_authorized_session)):
+    response.headers["Cache-Control"] = "no-store"
+    values = settings_data(session, context.organization_id)
+    return {"name": values["name"], "subtitle": values["subtitle"]}
 
 
 @router.get("")

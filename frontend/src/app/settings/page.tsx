@@ -13,6 +13,7 @@ function Workspace() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [invitation, setInvitation] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([apiRequest<Settings>("/api/settings", { signal: controller.signal }), apiRequest<{items: User[]}>("/api/settings/users", { signal: controller.signal })])
@@ -23,7 +24,7 @@ function Workspace() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!settings || busy) return;
     setBusy(true); setError(""); setMessage("");
-    try { setSettings(await apiRequest<Settings>("/api/settings", { method: "PUT", body: JSON.stringify(settings) })); setMessage("Organization settings saved."); }
+    try { setSettings(await apiRequest<Settings>("/api/settings", { method: "PUT", body: JSON.stringify(settings) })); window.dispatchEvent(new Event("myhr-branding-changed")); setMessage("Organization settings saved."); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Settings could not be saved."); }
     finally { setBusy(false); }
   }
@@ -35,12 +36,23 @@ function Workspace() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "User could not be updated."); }
     finally { setBusy(false); }
   }
+  async function invite(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (busy) return;
+    const form = event.currentTarget; const data = new FormData(form);
+    setBusy(true); setError(""); setInvitation("");
+    try {
+      const result = await apiRequest<{id: string; token: string}>("/api/settings/invitations", { method: "POST", body: JSON.stringify({ email: data.get("email"), full_name: data.get("full_name"), role: data.get("role") }) });
+      setInvitation(`${window.location.origin}/accept-invitation#${result.id}.${result.token}`); form.reset();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Invitation could not be created."); }
+    finally { setBusy(false); }
+  }
   return <AppShell activePath="/settings"><header className="page-header"><div><p className="breadcrumb">System / Settings</p><h1>Organization settings</h1><p>Manage your organization and its linked accounts.</p></div></header>
     {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
     {settings && <><form className="recognition-history recognition-form" onSubmit={save}><h2>Organization information</h2>
       {([["name", "Organization name"], ["subtitle", "Subtitle"], ["address", "Address"], ["fiscal_start", "Fiscal year start (MM-DD)"], ["timezone", "Timezone"]] as const).map(([key, label]) => <label key={key}>{label}<input required={key !== "address"} value={settings[key]} onChange={event => setSettings({ ...settings, [key]: event.target.value })} /></label>)}
       <button className="button button-primary" disabled={busy}>Save organization settings</button></form>
-      <section className="recognition-history"><h2>Users</h2><p>Sign-in accounts are managed through Supabase Auth. This page manages existing linked profiles.</p>
-      <div className="report-table"><div><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><td>{user.full_name}<br /><small>{user.username}</small></td><td><select aria-label={`Role for ${user.username}`} value={user.role} disabled={busy} onChange={event => void update(user, { role: event.target.value as User["role"] })}><option value="admin">Administrator</option><option value="hr_officer">HR officer</option></select></td><td>{user.is_active ? "Active" : "Inactive"}{!user.linked && " · Not linked"}</td><td><button className="button button-secondary" disabled={busy} onClick={() => void update(user, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Reactivate"}</button></td></tr>)}</tbody></table></div></div></section></>}
+      <section className="recognition-history"><h2>Users</h2><p>Sign-in accounts are managed through Supabase Auth. Invitees sign in with their verified email to join this organization.</p>
+      <div className="report-table"><div><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><td>{user.full_name}<br /><small>{user.username}</small></td><td><select aria-label={`Role for ${user.username}`} value={user.role} disabled={busy} onChange={event => void update(user, { role: event.target.value as User["role"] })}><option value="admin">Administrator</option><option value="hr_officer">HR officer</option></select></td><td>{user.is_active ? "Active" : "Inactive"}{!user.linked && " · Not linked"}</td><td><button className="button button-secondary" disabled={busy} onClick={() => void update(user, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Reactivate"}</button></td></tr>)}</tbody></table></div></div></section>
+      <form className="recognition-history recognition-form" onSubmit={invite}><h2>Invite a user</h2><p>Create a single-use link and share it with the intended user. It expires in 48 hours.</p><label>Email<input name="email" type="email" required maxLength={255} /></label><label>Full name<input name="full_name" required maxLength={255} /></label><label>Role<select name="role"><option value="hr_officer">HR officer</option><option value="admin">Administrator</option></select></label><button className="button button-primary" disabled={busy}>Create invitation</button>{invitation && <label>Invitation link<input readOnly value={invitation} onFocus={event => event.currentTarget.select()} /></label>}</form></>}
   </AppShell>;
 }
