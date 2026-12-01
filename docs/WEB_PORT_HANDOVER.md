@@ -9,7 +9,12 @@ deployed URL has been asserted. Focused Playwright checks passed in local mode
 redirect. Frontend lint and production build passed. A read-only reviewer
 inspected the actual implementation diff and found no blocking issue; invalid
 URL variants, signed-in routing, and the public deployment were not separately
-exercised. A real release URL must be configured and verified before use.
+exercised. At that checkpoint, the release URL was not yet configured.
+
+The landing page now defaults to the tested unsigned Windows preview at
+https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01.
+The executable's public HTTP response and GitHub asset digest were verified;
+hosting of the landing page itself remains unverified.
 
 Engineering checkpoint for continuing the web port. It contains no credentials.
 
