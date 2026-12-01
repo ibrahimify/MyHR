@@ -64,6 +64,18 @@ class Organization(Base):
         return f"<Organization {self.slug}>"
 
 
+class OrganizationSettings(Base):
+    """Cloud tenant settings; desktop QSettings retains its existing behavior."""
+    __tablename__ = "organization_settings"
+    organization_id = Column(Integer, ForeignKey("organization.id"), primary_key=True)
+    subtitle = Column(String(255), nullable=False, default="Employee Management")
+    address = Column(String(1000), nullable=False, default="")
+    fiscal_start = Column(String(5), nullable=False, default="01-01")
+    timezone = Column(String(100), nullable=False, default="Europe/Budapest")
+    revision = Column(Integer, nullable=False, default=1)
+    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now)
+
+
 class ReferenceCounter(Base):
     """Transaction-safe counters for human-readable references."""
     __tablename__ = "reference_counter"

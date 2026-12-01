@@ -57,7 +57,7 @@ const navigationGroups = [
     label: "System",
     items: [
       { label: "Job titles", icon: BriefcaseBusiness, href: "/titles" },
-      { label: "Settings", icon: Settings },
+      { label: "Settings", icon: Settings, href: "/settings" },
     ],
   },
 ];
@@ -66,7 +66,7 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit" | "/imports";
+  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit" | "/imports" | "/settings";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();

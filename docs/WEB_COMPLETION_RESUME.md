@@ -3,6 +3,18 @@
 The user resumed autonomous work through morning/full delivery. Do not treat the
 previous pause as active. Follow WEB_DELIVERY_ROADMAP.md; preserve existing work.
 
+PR58 is MERGED into web at329575cd95635405e96273eb8b40f5f9ad555800.
+Final feature commit ca8168e72dde75a2f72d1b6cc26fbed1cb87a043 passed all
+checks (Web CI46540849316). Merged CI46541306516 passed on exact merge commit.
+Current branch is feature/tenant-settings-users, advanced to that web merge.
+Settings branch now includes an initial tenant settings/users API, frontend,
+migration c7204a619e32 and focused tests. No hosted settings migration or
+verification has run. Account creation/linking/password recovery remain unfinished;
+linking arbitrary known emails is unsafe without identity-owner consent. Review
+concurrency, UI, auth and complete provisioning before considering milestone done.
+The services preserve desktop QSettings, lock organization writes, use revisions,
+protect last admin, and link only existing verified Auth identities using metadata
+queries (no passwords). Account registration/password recovery still need design.
 PR58 feature/import-parity-recovery contains completed audit/import parity.
 Source/checkpoint a30afc740de0e629aacf975ffa427451c5e0e712 passed Web CI46469282213:
 332 desktop,98 backend,30 browser,frontend and GitGuardian. Hosted access restored;

@@ -1,0 +1,41 @@
+"""Authorization and stale-write checks without reliance on RLS."""
+from app.context import OrganizationContext, get_organization_context
+from src.database.models import AuditLog, OrganizationSettings, SystemUser
+from tests.test_employees import api
+
+
+def test_settings_are_scoped_validated_and_audited(api):
+    client, factory = api
+    initial = client.get('/api/settings').json()
+    assert initial['revision'] == 0
+    values = initial | dict(name='Updated tenant', fiscal_start='02-29', timezone='Europe/Budapest')
+    result = client.put('/api/settings', json=values)
+    assert result.status_code == 200 and result.json()['revision'] == 1
+    assert client.put('/api/settings', json=values).status_code == 409
+    assert client.put('/api/settings', json=result.json() | {'timezone':'Not/AZone'}).status_code == 422
+    with factory() as s:
+        assert s.get(OrganizationSettings, 2) is None
+        assert s.query(AuditLog).filter_by(organization_id=1,action='settings.general').count() == 1
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(2, 2, 'admin')
+    assert client.get('/api/settings').json()['name'] != 'Updated tenant'
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 1, 'hr_officer')
+    assert client.get('/api/settings').status_code == 403
+    assert client.get('/api/settings/users').status_code == 403
+
+
+def test_users_protect_last_admin_and_cross_tenant_records(api):
+    client, factory = api
+    user = client.get('/api/settings/users').json()['items'][0]
+    payload = dict(full_name=user['full_name'],role=user['role'],is_active=False,revision=user['revision'])
+    assert client.put('/api/settings/users/1',json=payload).status_code == 409
+    assert client.put('/api/settings/users/2',json=payload).status_code == 404
+    with factory() as s:
+        s.add(SystemUser(id=3,organization_id=1,username='hr',password_hash='unused',role='hr_officer',full_name='HR',is_active=True))
+        s.commit()
+    hr = next(item for item in client.get('/api/settings/users').json()['items'] if item['id']==3)
+    changed = client.put('/api/settings/users/3',json=dict(full_name='Updated HR',role='hr_officer',is_active=False,revision=hr['revision']))
+    assert changed.status_code == 200 and not changed.json()['is_active']
+    assert client.put('/api/settings/users/3',json=dict(full_name='Other',role='admin',is_active=True,revision=hr['revision'])).status_code == 409
+    with factory() as s:
+        entry = s.query(AuditLog).filter_by(organization_id=1,action='settings.user_deactivate').one()
+        assert 'password' not in entry.after_value and 'unused' not in entry.after_value
