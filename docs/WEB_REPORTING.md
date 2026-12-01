@@ -30,6 +30,11 @@ Focused local verification: four backend reporting tests passed, including
 synthetic Latin, Arabic and CJK text, embedded font checks, literal HTML-like
 text, an unsupported emoji marker, tenant isolation and export audit entries.
 The synthetic checks are not a hosted or assistive-technology validation.
+An additional two-page synthetic PDF with a long, wrapped Arabic/Latin/CJK
+line and literal markup was rendered to images. Visual inspection of page one
+confirmed that those scripts and literal tags appeared; correct mixed-direction
+ordering across wrapped lines remains unverified. The temporary sample contained
+no real or hosted data and was removed after inspection.
 
 Validation includes backend tenant/permission/export tests without RLS,
 browser preview/download and mobile/denial checks, desktop regression, and
