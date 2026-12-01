@@ -40,7 +40,8 @@ in Render's private environment settings, never to the repository or chat:
 The preview entry point refuses to start with local authentication, an absent
 database, a connection without `verify-full` and a readable CA file, or invalid
 origins. It does not verify database availability,
-schema version, or service capacity. Do not enable a platform-operator
+certificate validity, schema version, or service capacity. The database driver
+checks the certificate during connection. Do not enable a platform-operator
 allowlist until an appropriate operator and deployment are deliberately set up.
 No migrations run automatically on startup; before launch, confirm the intended
 database is already at the required Alembic revision using an authorized operator.

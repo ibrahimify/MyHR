@@ -10,8 +10,10 @@ authenticated dashboard access passed after deployment. A local read-only
 connection independently verified the same CA. CORS preflight allowed the
 configured frontend and rejected an unrelated origin. A live one-row invalid
 synthetic import completed with the expected row error and idempotent retry;
-its job and audit entry were independently verified removed. Foreign-tenant and
-restart/sleep recovery checks against the public deployment remain unverified.
+its job and audit entry were independently verified removed. A second synthetic
+foreign-tenant job was excluded from the public job list and denied on status,
+results and resume; its job, user and organization were independently verified
+removed. Restart/sleep recovery against the public deployment remains unverified.
 
 PR69 merged at c567113c36a0ca2ef88b1881eb05fa4d8a42a252 after exact-head
 CI 46711181963 passed; merged CI 46711989525 passed. The independent reviewer
