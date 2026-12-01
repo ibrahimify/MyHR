@@ -20,6 +20,7 @@ from app.routers.progression import router as progression_router
 from app.routers.reporting import router as reporting_router
 from app.routers.audit import router as audit_router
 from app.routers.imports import router as import_router
+from app.routers.tenant_admin import router as tenant_admin_router
 
 # Reuse the existing desktop packages. Imported here to confirm the backend
 # can reference them; the model and policy modules are not re-declared.
@@ -39,7 +40,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
     application.include_router(employee_router)
@@ -50,6 +51,7 @@ def create_app() -> FastAPI:
     application.include_router(reporting_router)
     application.include_router(audit_router)
     application.include_router(import_router)
+    application.include_router(tenant_admin_router)
 
     @application.get("/health", tags=["system"])
     def health() -> dict:

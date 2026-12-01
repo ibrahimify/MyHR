@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { apiRequest } from "@/lib/api";
 
 const navigationGroups = [
   {
@@ -57,7 +58,8 @@ const navigationGroups = [
     label: "System",
     items: [
       { label: "Job titles", icon: BriefcaseBusiness, href: "/titles" },
-      { label: "Settings", icon: Settings },
+      { label: "Settings", icon: Settings, href: "/settings" },
+      { label: "My account", icon: UsersRound, href: "/account" },
     ],
   },
 ];
@@ -66,13 +68,21 @@ export function AppShell({
   activePath,
   children,
 }: {
-  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit" | "/imports";
+  activePath: "/" | "/org-hierarchy" | "/titles" | "/commendations" | "/sanctions" | "/promotions" | "/dashboard" | "/reports" | "/audit" | "/imports" | "/settings" | "/account";
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();
+  const [branding, setBranding] = useState({ name: "MyHR", subtitle: "Employee Management" });
   const [navigationOpen, setNavigationOpen] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarBodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const refresh = () => { void apiRequest<{ name: string; subtitle: string }>("/api/settings/branding", { signal: controller.signal }).then(value => { if (!controller.signal.aborted) setBranding(value); }).catch(() => {}); };
+    refresh(); window.addEventListener("myhr-branding-changed", refresh);
+    return () => { controller.abort(); window.removeEventListener("myhr-branding-changed", refresh); };
+  }, []);
 
   useEffect(() => {
     if (!navigationOpen) return;
@@ -119,7 +129,7 @@ export function AppShell({
         <div className="sidebar-heading">
           <Link className="brand" href="/" aria-label="MyHR employees">
             <span className="brand-mark"><Building2 size={21} /></span>
-            <span><b>MyHR.</b><small>Employee Management</small></span>
+            <span><b>{branding.name}</b><small>{branding.subtitle}</small></span>
           </Link>
           <button
             className="mobile-menu-button"

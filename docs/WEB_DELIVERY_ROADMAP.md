@@ -19,7 +19,7 @@ are outside this engineering goal and remain prohibited/human gated.
 |---|---|---|
 | Auth, employees, hierarchy, titles, recognition, progression | Implemented and merged, prior hosted synthetic verification | Final integrated role/browser regression and parity audit |
 | Dashboard/reporting | Implemented and merged | Documented desktop timeframe/historical-chart and non-Latin reporting PDF gaps need resolution or an explicit approved scope decision |
-| Audit/import completion | PR58 draft, head a30afc740de0e629aacf975ffa427451c5e0e712; all checks passed, Web CI46469282213 | Hosted probe/indexes/parity/isolation/zero-residue cleanup passed; final grouping fix needs exact CI, merge and merged CI |
+| Audit/import completion | PR58 draft, head a30afc740de0e629aacf975ffa427451c5e0e712; all checks passed, Web CI46469282213 | Merged PR58 at329575cd95635405e96273eb8b40f5f9ad555800 after exact green CI; hosted checks and cleanup passed; merged CI46541306516 passed |
 | Organization settings/users | Desktop implementation exists; no web route/workspace | Tenant settings, linked Auth profiles, role/active management, last-admin protection, audit, session/job semantics and verification |
 | Anomaly review | Desktop is explicitly a synthetic-only demonstration; web navigation disabled | Faithful asynchronous synthetic demo/review workflow, explanations, separate duplicate task, reproducibility, tenant job isolation; no new scientific experiment or personnel automation |
 | Platform/MASTER administration | Reserved role in roadmap; no implemented platform workspace found | Explicit platform identity boundary, organization lifecycle and administrator assignment, cross-tenant authorization tests, audit and hosted verification |

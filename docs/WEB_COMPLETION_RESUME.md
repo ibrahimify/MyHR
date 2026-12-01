@@ -3,6 +3,18 @@
 The user resumed autonomous work through morning/full delivery. Do not treat the
 previous pause as active. Follow WEB_DELIVERY_ROADMAP.md; preserve existing work.
 
+PR58 is MERGED into web at329575cd95635405e96273eb8b40f5f9ad555800.
+Final feature commit ca8168e72dde75a2f72d1b6cc26fbed1cb87a043 passed all
+checks (Web CI46540849316). Merged CI46541306516 passed on exact merge commit.
+Current branch is feature/tenant-settings-users, advanced to that web merge.
+Settings branch now includes an initial tenant settings/users API, frontend,
+migration c7204a619e32 and focused tests. No hosted settings migration or
+verification has run. Account creation/linking/password recovery remain unfinished;
+linking arbitrary known emails is unsafe without identity-owner consent. Review
+concurrency, UI, auth and complete provisioning before considering milestone done.
+The services preserve desktop QSettings, lock organization writes, use revisions,
+protect last admin, and link only existing verified Auth identities using metadata
+queries (no passwords). Account registration/password recovery still need design.
 PR58 feature/import-parity-recovery contains completed audit/import parity.
 Source/checkpoint a30afc740de0e629aacf975ffa427451c5e0e712 passed Web CI46469282213:
 332 desktop,98 backend,30 browser,frontend and GitGuardian. Hosted access restored;
@@ -35,3 +47,49 @@ another installation. Ignored backend/.env, frontend/.env.local and
 .scratch/LOCAL_AUTH_HANDOVER.md contain authorized configuration. local_auth.load()
 returns DPAPI credentials; never print them/tokens. Prepared ignored hosted drivers
 remain local. No permanent branch, research holdout or scientific decision changed.
+
+## Settings progress checkpoint
+
+Initial settings commit f84df92 adds tenant settings data, migration, API and
+UI for organization information and role/active management of existing users.
+Focused backend/migration tests passed4; lint/build passed. First browser run
+found missing PUT in CORS; fixed and both affected browser tests passed (23.8s).
+Account invitation/provisioning, self-service password change, tenant branding
+propagation, concurrency/hosted verification and full milestone suites remain.
+The schema migration is NOT applied hosted. Do not merge this partial work.
+Arbitrary linking by email was removed: require identity-owner consent.
+
+## Invitation implementation in progress
+
+One-use random invitation links are implemented locally. Only digests persist;
+acceptance requires a verified Supabase Auth identity whose server-verified email
+matches, and checks expiry/replay/issuer status under tenant lock. Sign-up/sign-in
+and acceptance UI is present. Synthetic mocked tests cover secret handling, wrong
+identity/token and replay; 6 focused backend/migration tests passed. Tenant
+branding and current-password change UI were added. Lint/build passed before
+the latest small sign-up correction. This is unfinished and unverified hosted:
+need invitation expiry/issuer/concurrency tests, full browser flows, registration
+confirmation and real Auth ownership checks, safe hosted migration/cleanup, full
+suites and final review. Privileged session queries auth.users only after verified
+JWT; no password is stored by MyHR. Explicitly verify production Auth settings
+and SMTP/redirect behavior; never claim hosted email delivery without testing.
+
+Invitation checkpoint 54061bf is pushed to draft PR59. Additional uncommitted
+changes test expired/revoked/disabled-issuer invitations and allow editing user
+names. Six initial backend/migration tests passed; the five current focused
+tenant tests passed after expiry checks. Prior lint/build passed before the
+latest sign-up/name UI changes. No settings migration was applied hosted; no
+real account or email was created/sent. Continue with invitation security review,
+real hosted identity verification and cleanup, browser/full suites and exact CI.
+
+## Hosted settings verification
+
+Both settings migrations were rollback-probed with forced RLS/grants/isolation
+and applied hosted; head d8a4c26a95f7. Authenticated real-admin settings/branding/
+users/invitation, wrong-email/foreign denial and RLS checks passed, synthetic
+fixture/audit cleanup zero residue. Actual redemption of two synthetic Auth
+identities in a rollback-only transaction passed and left no residue; it used
+service calls with synthetic claims, not real second-account JWT/email delivery.
+Issuer now must remain linked in hosted mode; focused tenant tests and hosted
+rollback redemption reran after fix. Hosted server stopped. See WEB_SETTINGS.md.
+Finish browser/invitation/password verification, final reviewer and exact-head CI.
