@@ -2,13 +2,19 @@
 
 ## Latest dashboard and release checkpoint
 
+Render preview API is at https://myhr-backend.onrender.com; Vercel built
+feature/preview-deployment 6c65507 and authenticated dashboard access succeeded.
+Public checks returned 200 for `/health` and 401 for an unauthenticated dashboard
+request. Full workflow, tenant isolation, restart/sleep recovery and cleanup
+remain unverified. The deployed database connection uses sslmode=require, which
+does not verify server identity. A read-only local connection verified successfully
+with the project's CA and sslmode=verify-full; live configuration is pending.
+Focused CORS guard and middleware tests passed.
+
 PR69 merged at c567113c36a0ca2ef88b1881eb05fa4d8a42a252 after exact-head
 CI 46711181963 passed; merged CI 46711989525 passed. The independent reviewer
-was unavailable due to a usage limit for its test-only diff. The user confirmed
-they have Vercel and was asked to create a free Render account. Preview startup
-guard and deployment preparation are on feature/preview-deployment; hosted
-deployment, actual background restart/sleep behavior, account access and review
-are still unverified. Render free compute is a preview, not production hosting.
+was unavailable for its test-only diff. Render free compute is a preview,
+not production hosting.
 
 PR68 promotion trend and organization distribution merged at
 e1298065b45cda973ba7cca5c5df30be749a39e3; exact-head CI 46710176617 passed.

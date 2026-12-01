@@ -1,4 +1,5 @@
 from app.preview_start import validate_environment
+from fastapi.testclient import TestClient
 
 
 def test_preview_rejects_unsafe_defaults_and_does_not_echo_secrets():
@@ -12,3 +13,20 @@ def test_preview_rejects_unsafe_defaults_and_does_not_echo_secrets():
                        ("MYHR_DATABASE_URL", "postgresql://user:secret@example.com/db?sslmode=disable")):
         errors = validate_environment({**env, key: value})
         assert errors and "secret" not in str(errors)
+
+
+def test_preview_cors_guard_and_middleware_use_same_environment(monkeypatch):
+    from app.main import create_app
+    origin = "https://preview.example.com"
+    monkeypatch.setenv("MYHR_CORS_ORIGINS", origin)
+    client = TestClient(create_app())
+    headers = {"Origin": origin, "Access-Control-Request-Method": "GET"}
+    allowed = client.options("/api/dashboard", headers=headers)
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == origin
+    assert allowed.headers["access-control-allow-credentials"] == "true"
+    denied = client.options("/api/dashboard", headers={**headers, "Origin": "https://other.example.com"})
+    assert denied.status_code == 400
+    assert "access-control-allow-origin" not in denied.headers
+    assert any("MYHR_CORS_ORIGINS" in error for error in
+               validate_environment({"MYHR_CORS_ORIGINS": "https://preview.example.com,*"}))

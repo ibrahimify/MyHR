@@ -28,18 +28,23 @@ in Render's private environment settings, never to the repository or chat:
 - `MYHR_AUTH_MODE`: `supabase`.
 - `MYHR_SUPABASE_URL`: the existing project's HTTPS origin.
 - `MYHR_DATABASE_URL`: the authorized hosted PostgreSQL session connection URL,
-  with URL-encoded credentials and `sslmode=require` (or stronger verification).
+  with URL-encoded credentials and `sslmode=verify-full`.
   The backend uses a privileged database connection for identity mapping and
   job discovery; protect this secret and restrict who can view service settings.
+- `PGSSLROOTCERT`: the path to the project's Supabase CA certificate. Obtain the
+  certificate from Supabase Database Settings and provide it as a Render secret
+  file, for example `/etc/secrets/supabase-ca.crt`. Do not upload a private key.
 - `MYHR_CORS_ORIGINS`: the exact HTTPS Vercel origin, without a path. Multiple
   explicitly trusted origins can be comma-separated; do not use a wildcard.
 
 The preview entry point refuses to start with local authentication, an absent
-database, a non-TLS connection, or invalid origins. It does not verify database
-availability, database identity, TLS certificate authenticity when `require` is
-used, schema version, or service capacity. Do not enable a platform-operator
+database, a non-TLS connection, or invalid origins. It permits `require` for
+compatibility, but that mode does not authenticate the server; verify-full with
+the correct CA is the release target. It does not verify database availability,
+schema version, or service capacity. Do not enable a platform-operator
 allowlist until an appropriate operator and deployment are deliberately set up.
-No migrations run automatically on startup.
+No migrations run automatically on startup; before launch, confirm the intended
+database is already at the required Alembic revision using an authorized operator.
 
 ## Vercel frontend
 
@@ -54,7 +59,8 @@ publishable (or legacy anon) key. Never put a secret/service-role key in a
 `NEXT_PUBLIC_` variable. Configure the exact Vercel origin in Render CORS and in
 the Supabase Auth redirect allowlist. Redeploy after changing build-time values.
 The build check is a safeguard, not proof that the key belongs to the intended
-project or that the deployed service and Auth configuration are correct.
+project or that the deployed service and Auth configuration are correct. Verify
+the public key and URL come from the same intended Supabase project.
 
 ## Verification gates
 
