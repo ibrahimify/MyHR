@@ -91,6 +91,10 @@ jobs:
         working-directory: frontend
         run: npm audit --omit=dev
 
+      - name: Test preview configuration guard
+        working-directory: frontend
+        run: node --test scripts/verify-preview.test.mjs
+
       - name: Lint frontend
         working-directory: frontend
         run: npm run lint
