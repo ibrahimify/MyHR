@@ -2,6 +2,27 @@
 
 ## Latest dashboard and release checkpoint
 
+Render preview API is at https://myhr-backend.onrender.com; Vercel built
+feature/preview-deployment 6c65507 and authenticated dashboard access succeeded.
+Public checks returned 200 for `/health` and 401 for an unauthenticated dashboard
+request. Render configuration specifies `sslmode=verify-full` and the project CA;
+authenticated dashboard access passed after deployment. A local read-only
+connection independently verified the same CA. CORS preflight allowed the
+configured frontend and rejected an unrelated origin. A live one-row invalid
+synthetic import completed with the expected row error and idempotent retry;
+its job and audit entry were independently verified removed. A second synthetic
+foreign-tenant job was excluded from the public job list and denied on status,
+results and resume; its job, user and organization were independently verified
+removed. A 500-row invalid synthetic import was observed running before a Render
+restart and later completed with row errors; its job and audit entry were verified
+removed. The test did not establish whether the restart interrupted processing,
+so restart recovery remains inconclusive and sleep recovery remains unverified.
+
+PR69 merged at c567113c36a0ca2ef88b1881eb05fa4d8a42a252 after exact-head
+CI 46711181963 passed; merged CI 46711989525 passed. The independent reviewer
+was unavailable for its test-only diff. Render free compute is a preview,
+not production hosting.
+
 PR68 promotion trend and organization distribution merged at
 e1298065b45cda973ba7cca5c5df30be749a39e3; exact-head CI 46710176617 passed.
 Merged CI 46710976540 was running at this checkpoint. The final reviewer inspected
