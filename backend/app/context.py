@@ -79,8 +79,7 @@ def get_organization_context(
 ) -> OrganizationContext:
     """Resolve tenant and role from a verified identity and server-owned profile."""
     if claims is None:
-        if not organization_is_active(session, DEFAULT_ORGANIZATION_ID):
-            raise HTTPException(403, "This organization is suspended.")
+        # Platform administration is unavailable in local development mode.
         return OrganizationContext(organization_id=DEFAULT_ORGANIZATION_ID, role="admin")
 
     profile = session.scalar(

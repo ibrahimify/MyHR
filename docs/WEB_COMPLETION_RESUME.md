@@ -140,3 +140,9 @@ and synthetic organization cleanup passed; Postgres concurrent suspension/job
 publication passed. No persistent operator allowlist was set. Final reviewer
 inspected actual diff and a worker race was fixed. See WEB_PLATFORM_ADMIN.md for
 limits. Finish focused checks, full exact-head CI, PR and merge/merged CI.
+
+CI46551540359 found local-mode identity and React effect lint regressions. Hosted
+identity suspension remains enforced; the local development helper no longer
+requires a session. Pagination loading now starts in event handlers. Focused
+auth/platform tests (10), lint and both affected browser tests passed after the
+fixes. Exact-head full CI must be rerun before merging PR61.
