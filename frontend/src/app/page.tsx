@@ -473,6 +473,29 @@ function EmployeeDetail({
           </span>
         </div>
       </section>
+      {employee.race && (
+        <section className="contact-section" aria-label="Promotion race">
+          <h3>Promotion race</h3>
+          <div className="profile-facts">
+            <Fact label="Status">
+              {employee.race.eligible
+                ? "Eligible now"
+                : employee.race.months_remaining === null
+                  ? "Not on a promotion track"
+                  : `${employee.race.months_remaining} months remaining`}
+            </Fact>
+            <Fact label="Months elapsed">
+              {employee.race.months_elapsed ?? "-"}
+            </Fact>
+            <Fact label="Commendation credit">
+              {employee.race.commendation_reduction} months
+            </Fact>
+            <Fact label="Sanction delay">
+              {employee.race.sanction_addition} months
+            </Fact>
+          </div>
+        </section>
+      )}
     </article>
   );
 }

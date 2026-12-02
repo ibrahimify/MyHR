@@ -29,6 +29,15 @@ type EmployeeWire = {
   personal_email?: string | null;
   address?: string | null;
   degree?: Degree;
+  race?: EmployeeRace | null;
+};
+
+export type EmployeeRace = {
+  months_remaining: number | null;
+  months_elapsed: number | null;
+  commendation_reduction: number;
+  sanction_addition: number;
+  eligible: boolean;
 };
 
 export type Employee = EmployeeWire & {
@@ -37,6 +46,7 @@ export type Employee = EmployeeWire & {
   title_currency?: string;
   org_unit_name?: string;
   reports_to_name?: string;
+  race?: EmployeeRace | null;
 };
 
 export type EmployeePage = {

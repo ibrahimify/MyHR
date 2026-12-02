@@ -19,6 +19,7 @@ from app.schemas.employees import (
     EmployeeUpdate,
     EmployeeWorkDetail,
 )
+from src.database.connection import calculate_months_remaining
 from src.services.employee_service import (
     EmployeeActor,
     EmployeeConflictError,
@@ -40,7 +41,7 @@ def _actor(context: OrganizationContext) -> EmployeeActor:
     return EmployeeActor(context.organization_id, context.user_id, context.role)
 
 
-def _detail(employee, context: OrganizationContext) -> dict:
+def _detail(employee, context: OrganizationContext, race: dict | None = None) -> dict:
     schema = EmployeeAdminDetail if context.role == "admin" else EmployeeWorkDetail
     detail = schema.model_validate(employee).model_dump(mode="json")
     detail.update(
@@ -49,6 +50,8 @@ def _detail(employee, context: OrganizationContext) -> dict:
         org_unit_name=employee.org_unit.name if employee.org_unit else None,
         reports_to_name=employee.reports_to.full_name if employee.reports_to else None,
     )
+    if race is not None:
+        detail["race"] = race
     return detail
 
 
@@ -106,7 +109,9 @@ def employee_detail(
     context: OrganizationContext = Depends(get_organization_context),
 ):
     try:
-        return _detail(get_employee(session, context.organization_id, employee_id), context)
+        employee = get_employee(session, context.organization_id, employee_id)
+        race = calculate_months_remaining(employee, session)
+        return _detail(employee, context, race=race)
     except (
         EmployeeNotFoundError,
         EmployeePermissionError,

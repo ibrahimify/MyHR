@@ -81,6 +81,14 @@ class EmployeeSummary(BaseModel):
     org_unit_id: int | None
 
 
+class EmployeeRace(BaseModel):
+    months_remaining: int | None = None
+    months_elapsed: int | None = None
+    commendation_reduction: int = 0
+    sanction_addition: int = 0
+    eligible: bool = False
+
+
 class EmployeeWorkDetail(EmployeeSummary):
     organization_id: int
     work_email: str | None
@@ -94,6 +102,7 @@ class EmployeeWorkDetail(EmployeeSummary):
     title_currency: str | None = None
     org_unit_name: str | None = None
     reports_to_name: str | None = None
+    race: EmployeeRace | None = None
     created_at: datetime
     updated_at: datetime
 
