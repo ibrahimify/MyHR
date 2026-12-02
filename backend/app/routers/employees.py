@@ -20,6 +20,7 @@ from app.schemas.employees import (
     EmployeeWorkDetail,
 )
 from src.database.connection import calculate_months_remaining
+from src.services.tenant_scope import tenant_scope
 from src.services.employee_service import (
     EmployeeActor,
     EmployeeConflictError,
@@ -109,9 +110,10 @@ def employee_detail(
     context: OrganizationContext = Depends(get_organization_context),
 ):
     try:
-        employee = get_employee(session, context.organization_id, employee_id)
-        race = calculate_months_remaining(employee, session)
-        return _detail(employee, context, race=race)
+        with tenant_scope(session, context.organization_id):
+            employee = get_employee(session, context.organization_id, employee_id)
+            race = calculate_months_remaining(employee, session)
+            return _detail(employee, context, race=race)
     except (
         EmployeeNotFoundError,
         EmployeePermissionError,

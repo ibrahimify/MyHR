@@ -16,7 +16,7 @@ from app.context import (
 )
 from app.main import create_app
 from src.database.models import (
-    AuditLog, Base, Employee, Organization, OrgUnit, ReferenceCounter, SystemUser, Title
+    AuditLog, Base, Employee, Organization, OrgUnit, PromotionRule, ReferenceCounter, SystemUser, Title
 )
 from src.services.employee_service import list_employees
 
@@ -150,6 +150,18 @@ def test_service_list_enforces_tenant_scope(api):
     assert total == 0
     assert [employee.id for employee in second_tenant] == [20]
     assert other_total == 1
+
+
+def test_employee_race_ignores_foreign_tenant_rule(api):
+    client, session_factory = api
+    employee_id = client.post("/api/employees", json=employee_payload()).json()["id"]
+    # A malformed cross-tenant reference must not affect the local employee.
+    with session_factory() as session:
+        session.add(PromotionRule(organization_id=2, from_title_id=1, to_title_id=2, base_months=36, is_active=True))
+        session.commit()
+    response = client.get(f"/api/employees/{employee_id}")
+    assert response.status_code == 200
+    assert response.json()["race"]["months_remaining"] is None
 
 
 def test_options_include_only_current_tenant_records(api):
