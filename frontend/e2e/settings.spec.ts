@@ -18,12 +18,22 @@ test("exposes salary ranges and reports as settings tabs", async ({ page }) => {
   const tabs = page.getByRole("tablist", { name: "Settings sections" });
   await expect(tabs.getByRole("tab", { name: "General" })).toBeVisible();
   await expect(tabs.getByRole("tab", { name: "Salary ranges" })).toBeVisible();
+  await expect(tabs.getByRole("tab", { name: "Promotion rules" })).toBeVisible();
   await expect(tabs.getByRole("tab", { name: "Reports" })).toBeVisible();
   await expect(tabs.getByRole("tab", { name: "Users" })).toBeVisible();
 
   await tabs.getByRole("tab", { name: "Salary ranges" }).click();
   await expect(page.getByRole("heading", { name: "Title directory" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Local Demo Associate/ })).toBeVisible();
+
+  await tabs.getByRole("tab", { name: "Promotion rules" }).click();
+  await expect(page.getByRole("heading", { name: "Promotion rules", level: 2 })).toBeVisible();
+  await page.getByRole("button", { name: "Edit rule" }).first().click();
+  const ruleDialog = page.getByRole("dialog", { name: "Edit promotion rule" });
+  await expect(ruleDialog.getByLabel("Base duration in months")).toBeFocused();
+  await ruleDialog.getByLabel("Base duration in months").fill("24");
+  await ruleDialog.getByRole("button", { name: "Save rule" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Promotion rule updated" })).toBeVisible();
 
   await tabs.getByRole("tab", { name: "Reports" }).click();
   await expect(page.getByRole("heading", { name: "Yearly reports", level: 1 })).toBeVisible();

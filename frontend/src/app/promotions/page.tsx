@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, TrendingUp, X } from "lucide-react";
+import { Rule, RuleDialog } from "@/components/promotion-rules-panel";
 import { AppShell } from "@/components/app-shell";
 import { RequireAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/api";
@@ -9,7 +10,6 @@ import { useModalFocus } from "@/lib/use-modal-focus";
 
 type Kind = "promotion" | "increment";
 type Quote = { employee_id: number; employee_ref: string; name: string; current_title: string; next_title?: string; salary_before: number; salary_after: number; currency: string; eligible: boolean; revision: string; kind: Kind; race?: { months_remaining: number; months_elapsed: number; commendation_reduction: number; sanction_addition: number }; evidence?: { recommendation_label: string; latest_score: string; performance_band: string; warnings: string[]; strengths: string[] } };
-type Rule = { id: number; from_title: string; to_title: string; base_months: number; salary_increase_pct: number; is_active: boolean };
 type History = { id: number; kind: Kind; name: string; occurred_at: string; detail: string; notes: string };
 type Workspace = { promotions: Quote[]; increments: Quote[]; rules: Rule[]; history: History[] };
 
@@ -73,12 +73,6 @@ function ApprovalDialog({ quote, onClose, onSaved }: { quote: Quote; onClose: ()
   return <div className="dialog-backdrop"><section className="form-dialog recognition-dialog" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="approval-heading"><header className="form-dialog-header"><h2 id="approval-heading">Review {quote.kind}</h2><button className="icon-button" onClick={onClose} disabled={saving} aria-label="Close"><X size={18} /></button></header><form onSubmit={(event) => void submit(event)}><div className="form-dialog-body recognition-form"><h3>{quote.name}</h3><p>{quote.current_title}{quote.next_title ? ` to ${quote.next_title}` : " · Annual increment"}</p><p>{money(quote.salary_before, quote.currency)} → <strong>{money(quote.salary_after, quote.currency)}</strong></p>{quote.evidence && <><h3>{quote.evidence.recommendation_label}</h3><p>Latest performance: {quote.evidence.latest_score} · {quote.evidence.performance_band}</p>{quote.evidence.warnings.map((warning) => <p className="review-warning" key={warning}>{warning}</p>)}{quote.evidence.strengths.map((strength) => <p key={strength}>{strength}</p>)}</>}<p>Eligibility comes from the existing progression policy. Supporting evidence requires your review.</p><label>Approval notes<textarea name="notes" maxLength={2000} disabled={saving} /></label><label><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} disabled={saving} /> I reviewed the evidence and salary change.</label>{!quote.eligible && <p role="alert">This employee is not eligible.</p>}{error && <p role="alert">{error} Close this dialog and refresh the review if information changed.</p>}</div><footer className="form-actions"><button type="button" ref={cancel} className="button button-secondary" disabled={saving} onClick={onClose}>Cancel</button><button className="button button-primary" disabled={saving || !quote.eligible || !acknowledged} type="submit">{saving ? "Approving..." : "Approve"}</button></footer></form></section></div>;
 }
 
-function RuleDialog({ rule, onClose, onSaved }: { rule: Rule; onClose: () => void; onSaved: () => void }) {
-  const [saving, setSaving] = useState(false); const [error, setError] = useState(""); const dialog = useRef<HTMLElement>(null); const first = useRef<HTMLInputElement>(null);
-  useModalFocus(dialog, first, onClose, saving);
-  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (saving) return; const data = new FormData(event.currentTarget); setSaving(true); setError(""); try { await apiRequest(`/api/progression/rules/${rule.id}`, { method: "PATCH", body: JSON.stringify({ base_months: Number(data.get("months")), salary_increase_pct: Number(data.get("salary")) }) }); onSaved(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Rule update failed."); } finally { setSaving(false); } }
-  return <div className="dialog-backdrop"><section className="form-dialog recognition-dialog" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="rule-heading"><header className="form-dialog-header"><h2 id="rule-heading">Edit promotion rule</h2></header><form onSubmit={(event) => void submit(event)}><div className="form-dialog-body recognition-form"><p>{rule.from_title} to {rule.to_title}</p><label>Base duration in months<input ref={first} name="months" type="number" min={1} max={120} defaultValue={rule.base_months} required disabled={saving} /></label><label>Promotion salary increase (%)<input name="salary" type="number" min={0} max={100} step="0.1" defaultValue={rule.salary_increase_pct} required disabled={saving} /></label><p>The increase belongs to the target title and applies to every transition into it, matching desktop policy.</p>{error && <p role="alert">{error}</p>}</div><footer className="form-actions"><button className="button button-secondary" type="button" disabled={saving} onClick={onClose}>Cancel</button><button className="button button-primary" type="submit" disabled={saving}>{saving ? "Saving..." : "Save rule"}</button></footer></form></section></div>;
-}
 
 function money(value: number, currency: string) { return `${currency} ${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
 

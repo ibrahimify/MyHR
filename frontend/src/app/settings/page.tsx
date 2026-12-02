@@ -2,16 +2,18 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { RequireAuth } from "@/components/auth-provider";
+import { PromotionRulesPanel } from "@/components/promotion-rules-panel";
 import { ReportsPanel } from "@/components/reports-panel";
 import { TitlesPanel } from "@/components/titles-panel";
 import { apiRequest } from "@/lib/api";
 
 type Settings = { name: string; subtitle: string; address: string; fiscal_start: string; timezone: string; revision: number };
 type User = { id: number; username: string; full_name: string; role: "admin" | "hr_officer"; is_active: boolean; linked: boolean; revision: string };
-type Tab = "general" | "salary" | "reports" | "users";
+type Tab = "general" | "salary" | "rules" | "reports" | "users";
 const TABS: { id: Tab; label: string }[] = [
   { id: "general", label: "General" },
   { id: "salary", label: "Salary ranges" },
+  { id: "rules", label: "Promotion rules" },
   { id: "reports", label: "Reports" },
   { id: "users", label: "Users" },
 ];
@@ -67,6 +69,7 @@ function Workspace() {
           <button className="button button-primary" disabled={busy}>Save organization settings</button></form>}
       </>}
       {tab === "salary" && <TitlesPanel />}
+      {tab === "rules" && settings && <PromotionRulesPanel />}
       {tab === "reports" && <ReportsPanel />}
       {tab === "users" && <>
         {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
