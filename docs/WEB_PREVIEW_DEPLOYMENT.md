@@ -102,8 +102,8 @@ token to the repository, a command history or a screenshot.
 The restart test observed an invalid-row job running before a service restart and
 completing afterward, but did not prove the job was interrupted. Restart recovery
 is inconclusive, and idle-sleep recovery and invitation email delivery have not
-been verified in the public deployment. The database password previously exposed
-in a screenshot must be rotated through the provider and updated in Render.
+been verified in the public deployment. The owner clarified that the password
+shown in the earlier screenshot was a fake value.
 
 References: [Render FastAPI deployment](https://render.com/docs/deploy-fastapi),
 [Render free-instance limits](https://render.com/docs/free),
