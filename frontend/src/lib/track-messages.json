@@ -1,0 +1,10 @@
+{
+  "Promotion track": {"hu":"Előléptetési útvonal","ar":"مسار الترقية"},
+  "Promotion target": {"hu":"Előléptetés célbeosztása","ar":"المسمى المستهدف للترقية"},
+  "No promotion target": {"hu":"Nincs célbeosztás","ar":"لا يوجد مسمى مستهدف للترقية"},
+  "Base track duration (months)": {"hu":"Útvonal alapidőtartama (hónap)","ar":"المدة الأساسية للمسار (بالأشهر)"},
+  "Target title salary increase (%)": {"hu":"Célbeosztás béremelése (%)","ar":"زيادة راتب المسمى المستهدف (%)"},
+  "Configuring a target enables this track. No target leaves this title without an outgoing promotion track.": {"hu":"A célbeosztás beállítása engedélyezi ezt az útvonalat. Célbeosztás nélkül innen nem indul előléptetési útvonal.","ar":"يؤدي تحديد مسمى مستهدف إلى تفعيل هذا المسار. دون هدف، لا يكون لهذا المسمى مسار ترقية صادر."},
+  "The target increase applies to every promotion into the target title. Saving these settings does not approve any promotion.": {"hu":"A célbeosztás emelése minden oda történő előléptetésre érvényes. A beállítások mentése nem hagy jóvá előléptetést.","ar":"تنطبق زيادة المسمى المستهدف على كل ترقية إليه. حفظ هذه الإعدادات لا يوافق على أي ترقية."},
+  "Multiple existing tracks are preserved. Resolve the configuration before changing a promotion target.": {"hu":"A meglévő több útvonal megmarad. A célbeosztás módosítása előtt rendezze a konfigurációt.","ar":"تُحفظ المسارات المتعددة الموجودة. عالج إعدادها قبل تغيير هدف الترقية."}
+}

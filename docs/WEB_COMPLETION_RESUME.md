@@ -4,6 +4,16 @@
 
 ### Resumed after owner request
 
+`0736bd5` is pushed; manual Web CI46928490216 passed 333 desktop,142 backend,
+54 browser and five auth tests, plus build/catalog. Vercel succeeded. The next
+continuation closes the actual desktop promotion-target configuration gap and
+localizes hierarchy/audit. See `WEB_TITLE_PROMOTION_TRACKS.md`: 25 title tests,
+new create/remove browser flow, existing workflows and hosted PostgreSQL
+concurrent target/foreign denial/audit/zero-cleanup checks passed. Independent
+actual-diff review found no blocker. Full backend157 tests, lint, production build and catalog verification passed
+locally before committing this continuation. Imports localization proceeds separately. Do not
+merge/tag/close49 until deployment and remaining acceptance gates pass.
+
 The owner resumed autonomous work. `a983a1a` was pushed and Vercel succeeded;
 no GitHub Web CI run was created for that push despite an enabled workflow and
 mergeable PR. The continuation adds `workflow_dispatch` so exact-branch checks

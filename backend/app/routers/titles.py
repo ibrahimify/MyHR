@@ -56,7 +56,7 @@ def title_create(
     context: OrganizationContext = Depends(get_organization_context),
 ):
     try:
-        return create_title(session, _actor(context), payload.model_dump(mode="python"))
+        return create_title(session, _actor(context), payload.model_dump(mode="python", exclude_unset=True))
     except (TitleNotFoundError, TitleConflictError, TitleValidationError) as exc:
         _raise_http_error(exc)
 

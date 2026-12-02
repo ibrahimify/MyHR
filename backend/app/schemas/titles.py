@@ -14,6 +14,20 @@ class StrictRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
+class PromotionTrack(StrictRequest):
+    target_title_id: int | None = Field(ge=1, strict=True)
+    base_months: int = Field(ge=1, le=240, strict=True)
+    target_salary_increase_pct: float = Field(ge=0, le=100)
+
+
+class PromotionTrackDetail(BaseModel):
+    id: int
+    target_title_id: int
+    base_months: int
+    is_active: bool
+    target_salary_increase_pct: float
+
+
 class TitleFields(StrictRequest):
     name: str = Field(min_length=1, max_length=50)
     label: str = Field(min_length=1, max_length=100)
@@ -27,10 +41,17 @@ class TitleFields(StrictRequest):
 
 
 class TitleCreate(TitleFields):
-    pass
+    promotion_track: PromotionTrack | None = None
+
+    @model_validator(mode="after")
+    def require_track_object(self):
+        if "promotion_track" in self.model_fields_set and self.promotion_track is None:
+            raise ValueError("promotion_track cannot be null; use a null target_title_id.")
+        return self
 
 
 class TitleUpdate(StrictRequest):
+    promotion_track: PromotionTrack | None = None
     name: str | None = Field(default=None, min_length=1, max_length=50)
     label: str | None = Field(default=None, min_length=1, max_length=100)
     degree_requirement: DegreeRequirement | None = None
@@ -52,6 +73,7 @@ class TitleUpdate(StrictRequest):
 
 
 class TitleDetail(BaseModel):
+    promotion_tracks: list[PromotionTrackDetail]
     id: int
     name: str
     label: str

@@ -2,6 +2,9 @@
 
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import dashboardMessages from "@/lib/dashboard-messages.json";
+import auditMessages from "@/lib/audit-messages.json";
+import hierarchyMessages from "@/lib/hierarchy-messages.json";
+import trackMessages from "@/lib/track-messages.json";
 import reportsMessages from "@/lib/reports-messages.json";
 import settingsMessages from "@/lib/settings-messages.json";
 import recognitionMessages from "@/lib/recognition-messages.json";
@@ -22,6 +25,9 @@ const messages: Messages = {
   ...accountMessages,
   ...settingsMessages,
   ...reportsMessages,
+  ...hierarchyMessages,
+  ...auditMessages,
+  ...trackMessages,
   ...recognitionMessages,
   ...directoryMessages,
   ...promotionsPageMessages,

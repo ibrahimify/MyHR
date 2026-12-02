@@ -58,3 +58,16 @@ Local verification: five auth checks, eleven combined affected browser workflows
 then all seven recognition/report checks passed after the distinct Award title
 label and report dictionary integration. The final timeline position regression
 also passed. Lint and catalog checks passed; production build passed.
+
+## Promotion targets, hierarchy and audit
+
+The independent reviewer inspected the actual continuation from `0736bd5`,
+including the backend transaction/graph rules, frontend track controls and three
+new dictionaries. No confirmed blocker: tenant boundaries, admin enforcement,
+organization locking and atomic audit are retained; desktop validators support
+the graph and salary-order rules. Unchanged tracks stay untouched, and form
+fields freeze during save. Hierarchy/audit localization preserves identifiers,
+payloads and snapshots. Static automated review only; the reviewer did not run
+tests or verify PostgreSQL contention. Root separately verified hosted synthetic
+contention and independent zero cleanup as recorded in
+`WEB_TITLE_PROMOTION_TRACKS.md`. No human linguistic certification is claimed.

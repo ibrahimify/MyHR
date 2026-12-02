@@ -53,7 +53,7 @@ class TitleActor:
 def list_titles(session: Session, organization_id: int) -> list[dict[str, Any]]:
     titles = session.query(Title).filter(
         Title.organization_id == organization_id
-    ).all()
+    ).populate_existing().all()
     title_ids = [title.id for title in titles]
     if not title_ids:
         return []
@@ -96,6 +96,7 @@ def list_titles(session: Session, organization_id: int) -> list[dict[str, Any]]:
     ):
         history_counts[title_id] = history_counts.get(title_id, 0) + count
 
+    tracks = _promotion_tracks(session, organization_id)
     items = [
         _serialize_title(
             title,
@@ -106,6 +107,8 @@ def list_titles(session: Session, organization_id: int) -> list[dict[str, Any]]:
         )
         for title in titles
     ]
+    for item in items:
+        item["promotion_tracks"] = tracks.get(item["id"], [])
     return sorted(items, key=lambda item: _title_sort_key(item["name"], item["id"]))
 
 
@@ -115,8 +118,8 @@ def create_title(
     values: Mapping[str, Any],
 ) -> dict[str, Any]:
     try:
-        _require_organization(session, actor.organization_id)
         _validate_actor(session, actor)
+        _lock_organization(session, actor.organization_id)
         data = _validated_values(values)
         _require_unique_identity(
             session,
@@ -127,7 +130,15 @@ def create_title(
         title = Title(organization_id=actor.organization_id, **data)
         session.add(title)
         session.flush()
-        _add_audit_entry(session, actor, "title.create", title, after=_snapshot(title))
+        target_before = _target_effect(session, actor.organization_id, values)
+        _apply_promotion_track(session, actor.organization_id, title, values)
+        _validate_promotion_graph(session, actor.organization_id)
+        after = _configuration_snapshot(session, title)
+        before = None
+        if target_before is not None:
+            before = {"shared_target_salary_effect": target_before}
+            after["shared_target_salary_effect"] = _target_effect(session, actor.organization_id, values)
+        _add_audit_entry(session, actor, "title.create", title, before=before, after=after)
         session.commit()
         return _get_title_dict(session, actor.organization_id, title.id)
     except IntegrityError as exc:
@@ -145,10 +156,12 @@ def update_title(
     values: Mapping[str, Any],
 ) -> dict[str, Any]:
     try:
-        title = _get_title(session, actor.organization_id, title_id)
         _validate_actor(session, actor)
-        before = _snapshot(title)
-        current = before | dict(values)
+        _lock_organization(session, actor.organization_id)
+        title = _get_title(session, actor.organization_id, title_id)
+        before = _configuration_snapshot(session, title)
+        target_before = _target_effect(session, actor.organization_id, values)
+        current = _snapshot(title) | dict(values)
         data = _validated_values(current)
         if title.name == "Other" and data["name"] != "Other":
             raise TitleConflictError("The fallback title cannot be renamed.")
@@ -162,13 +175,19 @@ def update_title(
         for field, value in data.items():
             setattr(title, field, value)
         session.flush()
+        _apply_promotion_track(session, actor.organization_id, title, values)
+        _validate_promotion_graph(session, actor.organization_id)
+        after = _configuration_snapshot(session, title)
+        if target_before is not None:
+            before["shared_target_salary_effect"] = target_before
+            after["shared_target_salary_effect"] = _target_effect(session, actor.organization_id, values)
         _add_audit_entry(
             session,
             actor,
             "title.update",
             title,
             before=before,
-            after=_snapshot(title),
+            after=after,
         )
         session.commit()
         return _get_title_dict(session, actor.organization_id, title.id)
@@ -182,8 +201,9 @@ def update_title(
 
 def delete_title(session: Session, actor: TitleActor, title_id: int) -> None:
     try:
-        title = _get_title(session, actor.organization_id, title_id)
         _validate_actor(session, actor)
+        _lock_organization(session, actor.organization_id)
+        title = _get_title(session, actor.organization_id, title_id)
         if title.name == "Other":
             raise TitleConflictError("The fallback title cannot be deleted.")
         used_by_employee = session.query(Employee.id).filter(
@@ -233,7 +253,7 @@ def _get_title(session: Session, organization_id: int, title_id: int) -> Title:
     title = session.query(Title).filter(
         Title.id == title_id,
         Title.organization_id == organization_id,
-    ).first()
+    ).populate_existing().first()
     if title is None:
         raise TitleNotFoundError("Title not found.")
     return title
@@ -315,11 +335,7 @@ def _require_unique_identity(
     *,
     current_title_id: int | None = None,
 ) -> None:
-    # Serialize web identity changes within a tenant before checking names and
-    # labels. PostgreSQL's case-sensitive name constraint alone is insufficient.
-    session.query(Organization.id).filter(
-        Organization.id == organization_id
-    ).with_for_update().one()
+    # Callers hold the tenant configuration lock before checking identity.
     conflict = session.query(Title).filter(
         Title.organization_id == organization_id,
         Title.id != current_title_id,
@@ -339,6 +355,8 @@ def _require_organization(session: Session, organization_id: int) -> None:
 
 
 def _validate_actor(session: Session, actor: TitleActor) -> SystemUser | None:
+    if actor.role != "admin":
+        raise TitleValidationError("Only administrators can manage job titles.")
     if actor.user_id is None:
         return None
     user = session.query(SystemUser).filter(
@@ -410,3 +428,139 @@ def _title_sort_key(name: str, title_id: int) -> tuple[Any, ...]:
     if name == "Other":
         return (2, name.casefold(), title_id)
     return (1, name.casefold(), title_id)
+
+def _lock_organization(session: Session, organization_id: int) -> None:
+    # The same tenant lock is acquired first by progression approvals/rule edits.
+    # Keep graph validation, target salary effects and audit in this transaction.
+    if session.query(Organization.id).filter(
+        Organization.id == organization_id
+    ).with_for_update().first() is None:
+        raise TitleValidationError("Organization context is not valid.")
+
+
+def _promotion_tracks(session: Session, organization_id: int) -> dict[int, list[dict[str, Any]]]:
+    tracks: dict[int, list[dict[str, Any]]] = {}
+    rows = session.query(PromotionRule, Title).join(
+        Title, Title.id == PromotionRule.to_title_id
+    ).filter(
+        PromotionRule.organization_id == organization_id,
+        Title.organization_id == organization_id,
+        PromotionRule.from_title_id.in_(session.query(Title.id).filter(Title.organization_id == organization_id)),
+    ).order_by(PromotionRule.id).populate_existing().all()
+    for rule, target in rows:
+        tracks.setdefault(rule.from_title_id, []).append({
+            "id": rule.id, "target_title_id": target.id,
+            "base_months": rule.base_months, "is_active": bool(rule.is_active),
+            "target_salary_increase_pct": target.promotion_salary_increase_pct,
+        })
+    return tracks
+
+
+def _configuration_snapshot(session: Session, title: Title) -> dict[str, Any]:
+    return _snapshot(title) | {
+        "promotion_tracks": _promotion_tracks(session, title.organization_id).get(title.id, []),
+    }
+
+
+def _track_input(values: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    if "promotion_track" not in values:
+        return None
+    track = values["promotion_track"]
+    if not isinstance(track, Mapping):
+        raise TitleValidationError("Promotion track must be an object.")
+    if set(track) != {"target_title_id", "base_months", "target_salary_increase_pct"}:
+        raise TitleValidationError("Promotion track requires target, duration and target salary increase.")
+    target_id = track.get("target_title_id")
+    if target_id is not None and (type(target_id) is not int or target_id <= 0):
+        raise TitleValidationError("Select a valid promotion target.")
+    months = track.get("base_months")
+    if type(months) is not int or not 1 <= months <= 240:
+        raise TitleValidationError("Promotion duration must be 1-240 months.")
+    _number(track.get("target_salary_increase_pct"), "Target promotion salary increase", minimum=0, maximum=100)
+    return track
+
+
+def _target_effect(session: Session, organization_id: int, values: Mapping[str, Any]) -> dict[str, Any] | None:
+    track = _track_input(values)
+    if track is None or track.get("target_title_id") is None:
+        return None
+    target = _get_title(session, organization_id, track["target_title_id"])
+    sources = session.query(PromotionRule.from_title_id).filter(
+        PromotionRule.organization_id == organization_id,
+        PromotionRule.to_title_id == target.id,
+        PromotionRule.from_title_id.in_(session.query(Title.id).filter(Title.organization_id == organization_id)),
+    ).order_by(PromotionRule.from_title_id).all()
+    return {
+        "target_title_id": target.id,
+        "promotion_salary_increase_pct": target.promotion_salary_increase_pct,
+        "affected_source_title_ids": [source for (source,) in sources],
+    }
+
+
+def _apply_promotion_track(session: Session, organization_id: int, title: Title, values: Mapping[str, Any]) -> None:
+    track = _track_input(values)
+    if track is None:
+        return
+    rules = session.query(PromotionRule).filter(
+        PromotionRule.organization_id == organization_id,
+        PromotionRule.from_title_id == title.id,
+    ).order_by(PromotionRule.id).populate_existing().all()
+    if len(rules) > 1:
+        raise TitleConflictError("Resolve the ambiguous promotion rules before editing this track.")
+    target_id = track["target_title_id"]
+    if target_id is None:
+        for rule in rules:
+            session.delete(rule)
+        session.flush()
+        return
+    target = _get_title(session, organization_id, target_id)
+    if title.name == "Other" or target.name == "Other":
+        raise TitleValidationError("The fallback title cannot be a promotion source or target.")
+    if title.id == target.id:
+        raise TitleValidationError("A title cannot promote to itself.")
+    if rules:
+        rule = rules[0]
+        rule.to_title_id = target.id
+        rule.base_months = track["base_months"]
+        rule.is_active = True
+    else:
+        session.add(PromotionRule(
+            organization_id=organization_id, from_title_id=title.id,
+            to_title_id=target.id, base_months=track["base_months"], is_active=True,
+        ))
+    target.promotion_salary_increase_pct = float(track["target_salary_increase_pct"])
+    session.flush()
+
+
+def _validate_promotion_graph(session: Session, organization_id: int) -> None:
+    titles = {title.id: title for title in session.query(Title).filter(
+        Title.organization_id == organization_id
+    ).populate_existing().all()}
+    rules = session.query(PromotionRule).filter(
+        PromotionRule.organization_id == organization_id,
+        PromotionRule.is_active.is_(True),
+    ).order_by(PromotionRule.id).populate_existing().all()
+    mapping: dict[int, int] = {}
+    targets: set[int] = set()
+    for rule in rules:
+        source, target = titles.get(rule.from_title_id), titles.get(rule.to_title_id)
+        if source is None or target is None:
+            raise TitleConflictError("The promotion configuration contains an unavailable title.")
+        if source.id in mapping:
+            raise TitleConflictError("Resolve the ambiguous promotion rules before editing title configuration.")
+        if source.name == "Other" or target.name == "Other" or source.id == target.id:
+            raise TitleValidationError("The promotion configuration has an invalid source or target.")
+        if target.id in targets:
+            raise TitleValidationError("A promotion target cannot be shared by multiple source titles.")
+        mapping[source.id] = target.id
+        targets.add(target.id)
+        if source.currency.upper() == target.currency.upper() and source.base_salary_max >= target.base_salary_max:
+            raise TitleValidationError("The source salary maximum must be below the target salary maximum for the same currency.")
+    for start in mapping:
+        visited: set[int] = set()
+        current = start
+        while current in mapping:
+            if current in visited:
+                raise TitleValidationError("Promotion tracks cannot contain a cycle.")
+            visited.add(current)
+            current = mapping[current]

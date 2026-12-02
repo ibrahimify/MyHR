@@ -1,5 +1,41 @@
 import { expect, test } from "@playwright/test";
 
+test("configures and removes a promotion track without approving personnel changes", async ({ page }) => {
+  const created = await page.request.post("http://127.0.0.1:8100/api/titles", { data: {
+    name: "TRACK-TARGET", label: "Synthetic Track Target", degree_requirement: "any",
+    base_salary_min: 10000, base_salary_max: 12000, currency: "EUR",
+    annual_increment_type: "percentage", annual_increment_value: 3, promotion_salary_increase_pct: 15,
+  } });
+  expect(created.status()).toBe(201);
+  const target = await created.json();
+  await page.goto("/titles");
+  await page.getByRole("button", { name: "Add title", exact: true }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Code", { exact: true }).fill("TRACK-SOURCE");
+  await form.getByLabel("Display name").fill("Synthetic Track Source");
+  await form.getByLabel("Minimum salary").fill("6000");
+  await form.getByLabel("Maximum salary").fill("8000");
+  await form.getByRole("combobox", { name: "Promotion target", exact: true }).selectOption(String(target.id));
+  await form.getByLabel("Base track duration (months)").fill("48");
+  await form.getByLabel("Target title salary increase (%)").fill("22");
+  const savedResponse = page.waitForResponse(response => response.url().endsWith("/api/titles") && response.request().method() === "POST");
+  await form.getByRole("button", { name: "Add title", exact: true }).click();
+  const response = await savedResponse;
+  expect(response.status()).toBe(201);
+  const source = await response.json();
+  expect(source.promotion_tracks).toEqual([expect.objectContaining({ target_title_id: target.id, base_months: 48, target_salary_increase_pct: 22, is_active: true })]);
+  await expect(form).toHaveCount(0);
+  await page.getByRole("button", { name: /TRACK-SOURCE/ }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(form.getByRole("combobox", { name: "Promotion target", exact: true })).toHaveValue(String(target.id));
+  await form.getByRole("combobox", { name: "Promotion target", exact: true }).selectOption("");
+  const updatedResponse = page.waitForResponse(response => response.url().endsWith(`/api/titles/${source.id}`) && response.request().method() === "PATCH");
+  await form.getByRole("button", { name: "Save changes" }).click();
+  expect((await (await updatedResponse).json()).promotion_tracks).toEqual([]);
+  expect((await page.request.delete(`http://127.0.0.1:8100/api/titles/${source.id}`)).status()).toBe(204);
+  expect((await page.request.delete(`http://127.0.0.1:8100/api/titles/${target.id}`)).status()).toBe(204);
+});
+
 test("manages a job title through the shared workspace", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/titles");

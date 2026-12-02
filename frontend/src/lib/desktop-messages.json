@@ -79,6 +79,10 @@
     "hu": "Alapbér",
     "ar": "الراتب الأساسي"
   },
+  "Base track duration (months)": {
+    "hu": "Alap pályaidő (hónap)",
+    "ar": "مدة المسار الأساسية (بالأشهر)"
+  },
   "Cancel": {
     "hu": "Mégse",
     "ar": "إلغاء"
@@ -327,6 +331,14 @@
     "hu": "Következő",
     "ar": "التالي"
   },
+  "No promotion target": {
+    "hu": "Nincs eloleptetesi cel",
+    "ar": "لا يوجد هدف ترقية"
+  },
+  "None": {
+    "hu": "Nincs",
+    "ar": "لا يوجد"
+  },
   "On leave": {
     "hu": "Szabadságon",
     "ar": "في إجازة"
@@ -406,6 +418,10 @@
   "Promotion rules": {
     "hu": "Előléptetési szabályok",
     "ar": "قواعد الترقية"
+  },
+  "Promotion target": {
+    "hu": "Eloleptetesi cel",
+    "ar": "هدف الترقية"
   },
   "Promotion trend": {
     "hu": "Előléptetési trend",
