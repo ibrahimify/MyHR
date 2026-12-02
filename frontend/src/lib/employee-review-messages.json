@@ -1,0 +1,338 @@
+{
+  "Unavailable title": {"hu":"Nem elérhető beosztás","ar":"مسمى وظيفي غير متاح"},
+  "time based": {"hu":"Időalapú","ar":"على أساس المدة"},
+  "accelerated": {"hu":"Gyorsított","ar":"معجّل"},
+  "admin override": {"hu":"Rendszergazdai felülbírálat","ar":"تجاوز إداري"},
+  "{count} months in role": {"hu":"{count} hónap a beosztásban","ar":"الأشهر في الوظيفة: {count}"},
+  "Category {category}": {"hu":"{category}. kategória","ar":"الفئة {category}"},
+  "{count} months credit": {"hu":"{count} hónap jóváírás","ar":"الأشهر المحتسبة: {count}"},
+  "{count} months delay": {"hu":"{count} hónap késleltetés","ar":"أشهر التأخير: {count}"},
+  "verbal warning": {"hu":"Szóbeli figyelmeztetés","ar":"إنذار شفهي"},
+  "written warning": {"hu":"Írásbeli figyelmeztetés","ar":"إنذار كتابي"},
+  "suspension": {"hu":"Felfüggesztés","ar":"إيقاف"},
+  "final warning": {"hu":"Végső figyelmeztetés","ar":"إنذار نهائي"},
+    "Performance reviews":  {
+                                "ar":  "تقييمات الأداء",
+                                "hu":  "Teljesítményértékelések"
+                            },
+    "Add review":  {
+                       "ar":  "إضافة تقييم",
+                       "hu":  "Értékelés hozzáadása"
+                   },
+    "Reviewed evidence for human HR decisions. Saving a score does not approve a promotion.":  {
+                                                                                                   "ar":  "أدلة تمت مراجعتها لدعم قرارات الموارد البشرية التي يتخذها البشر. حفظ الدرجة لا يعتمد ترقية.",
+                                                                                                   "hu":  "Ellenőrzött bizonyíték az emberi HR-döntésekhez. A pontszám mentése nem hagy jóvá előléptetést."
+                                                                                               },
+    "Loading performance reviews…":  {
+                                         "ar":  "جارٍ تحميل تقييمات الأداء…",
+                                         "hu":  "Teljesítményértékelések betöltése…"
+                                     },
+    "Reviews could not be loaded.":  {
+                                         "ar":  "تعذر تحميل التقييمات.",
+                                         "hu":  "Az értékelések nem tölthetők be."
+                                     },
+    "Retry reviews":  {
+                          "ar":  "إعادة محاولة تحميل التقييمات",
+                          "hu":  "Értékelések újratöltése"
+                      },
+    "No performance reviews recorded yet.":  {
+                                                 "ar":  "لم تُسجّل تقييمات أداء بعد.",
+                                                 "hu":  "Még nincs rögzített teljesítményértékelés."
+                                             },
+    "Latest score":  {
+                         "ar":  "أحدث درجة",
+                         "hu":  "Legutóbbi pontszám"
+                     },
+    "Latest score:":  {
+                          "ar":  "أحدث درجة:",
+                          "hu":  "Legutóbbi pontszám:"
+                      },
+    "Review history, most recent first":  {
+                                              "ar":  "سجل التقييمات، الأحدث أولاً",
+                                              "hu":  "Értékelési előzmények, a legújabb elöl"
+                                          },
+    "Date":  {
+                 "ar":  "التاريخ",
+                 "hu":  "Dátum"
+             },
+    "Period / type":  {
+                          "ar":  "الفترة / النوع",
+                          "hu":  "Időszak / típus"
+                      },
+    "Score":  {
+                  "ar":  "الدرجة",
+                  "hu":  "Pontszám"
+              },
+    "Actions":  {
+                    "ar":  "الإجراءات",
+                    "hu":  "Műveletek"
+                },
+    "Not recorded":  {
+                         "ar":  "غير مسجّل",
+                         "hu":  "Nincs rögzítve"
+                     },
+    "Edit review":  {
+                        "ar":  "تعديل التقييم",
+                        "hu":  "Értékelés szerkesztése"
+                    },
+    "Review evidence":  {
+                            "ar":  "أدلة التقييم",
+                            "hu":  "Értékelési bizonyíték"
+                        },
+    "No notes recorded.":  {
+                               "ar":  "لا توجد ملاحظات مسجّلة.",
+                               "hu":  "Nincs rögzített megjegyzés."
+                           },
+    "Performance history pages":  {
+                                      "ar":  "صفحات سجل الأداء",
+                                      "hu":  "Teljesítményelőzmények lapjai"
+                                  },
+    "Previous reviews":  {
+                             "ar":  "التقييمات السابقة",
+                             "hu":  "Előző értékelések"
+                         },
+    "Next reviews":  {
+                         "ar":  "التقييمات التالية",
+                         "hu":  "Következő értékelések"
+                     },
+    "Page {page} of {total}":  {
+                                   "ar":  "الصفحة {page} من {total}",
+                                   "hu":  "{page}. oldal, összesen {total}"
+                               },
+    "Performance review saved.":  {
+                                      "ar":  "تم حفظ تقييم الأداء.",
+                                      "hu":  "Teljesítményértékelés mentve."
+                                  },
+    "Rubric profile":  {
+                           "ar":  "ملف معايير التقييم",
+                           "hu":  "Szempontrendszer-profil"
+                       },
+    "Four rubric dimensions as a percentage of maximum score; exact values are in Review evidence":  {
+                                                                                                         "ar":  "أربعة معايير تقييم كنسبة من الدرجة القصوى؛ القيم الدقيقة في أدلة التقييم",
+                                                                                                         "hu":  "A négy értékelési szempont a maximális pontszám százalékában; a pontos értékek az Értékelési bizonyíték alatt találhatók"
+                                                                                                     },
+    "Goals":  {
+                  "ar":  "الأهداف",
+                  "hu":  "Célok"
+              },
+    "Competency":  {
+                       "ar":  "الكفاءة",
+                       "hu":  "Kompetencia"
+                   },
+    "Conduct":  {
+                    "ar":  "السلوك",
+                    "hu":  "Magatartás"
+                },
+    "Teamwork":  {
+                     "ar":  "العمل الجماعي",
+                     "hu":  "Csapatmunka"
+                 },
+    "Skill":  {
+                  "ar":  "المهارة",
+                  "hu":  "Készség"
+              },
+    "Team":  {
+                 "ar":  "الفريق",
+                 "hu":  "Csapat"
+             },
+    "Rubric dimensions were not recorded for this review.":  {
+                                                                 "ar":  "لم تُسجّل معايير لهذا التقييم.",
+                                                                 "hu":  "Ehhez az értékeléshez nem rögzítettek értékelési szempontokat."
+                                                             },
+    "Performance trend":  {
+                              "ar":  "اتجاه الأداء",
+                              "hu":  "Teljesítmény alakulása"
+                          },
+    "Chronological review order on this page. Scores are normalized to 100%.":  {
+                                                                                    "ar":  "ترتيب التقييمات زمنيًا في هذه الصفحة. الدرجات موحّدة إلى 100%.",
+                                                                                    "hu":  "Az értékelések ezen az oldalon időrendben szerepelnek. A pontszámok 100%-ra normalizáltak."
+                                                                                },
+    "Latest reviewed performance: {percentage} percent, {band}":  {
+                                                                      "ar":  "أحدث أداء تمت مراجعته: {percentage} بالمئة، {band}",
+                                                                      "hu":  "Legutóbbi értékelt teljesítmény: {percentage} százalék, {band}"
+                                                                  },
+    "Performance trend across {count} reviews, from {start} to {end}; exact dates and scores are in the history table":  {
+                                                                                                                             "ar":  "اتجاه الأداء عبر {count} تقييمات، من {start} إلى {end}؛ التواريخ والدرجات الدقيقة في جدول السجل",
+                                                                                                                             "hu":  "Teljesítmény alakulása {count} értékelés alapján, {start} és {end} között; a pontos dátumok és pontszámok az előzménytáblában találhatók"
+                                                                                                                         },
+    "Edit {period} {type} review":  {
+                                        "ar":  "تعديل تقييم {type} للفترة {period}",
+                                        "hu":  "{period} időszak {type} értékelésének szerkesztése"
+                                    },
+    "historical":  {
+                       "ar":  "سابقة",
+                       "hu":  "korábbi"
+                   },
+    "Edit performance review":  {
+                                    "ar":  "تعديل تقييم الأداء",
+                                    "hu":  "Teljesítményértékelés szerkesztése"
+                                },
+    "Add performance review":  {
+                                   "ar":  "إضافة تقييم أداء",
+                                   "hu":  "Teljesítményértékelés hozzáadása"
+                               },
+    "Review could not be saved.":  {
+                                       "ar":  "تعذر حفظ التقييم.",
+                                       "hu":  "Az értékelés nem menthető."
+                                   },
+    "Review details":  {
+                           "ar":  "تفاصيل التقييم",
+                           "hu":  "Értékelés részletei"
+                       },
+    "Evaluation date":  {
+                            "ar":  "تاريخ التقييم",
+                            "hu":  "Értékelés dátuma"
+                        },
+    "Review period":  {
+                          "ar":  "فترة التقييم",
+                          "hu":  "Értékelési időszak"
+                      },
+    "Review type":  {
+                        "ar":  "نوع التقييم",
+                        "hu":  "Értékelés típusa"
+                    },
+    "{type} (legacy; choose a current type)":  {
+                                                   "ar":  "{type} (نوع قديم؛ اختر نوعًا حاليًا)",
+                                                   "hu":  "{type} (korábbi típus; válasszon aktuális típust)"
+                                               },
+    "Maximum score":  {
+                          "ar":  "الدرجة القصوى",
+                          "hu":  "Maximális pontszám"
+                      },
+    "Use weighted rubric":  {
+                                "ar":  "استخدام معايير مرجّحة",
+                                "hu":  "Súlyozott szempontrendszer használata"
+                            },
+    "Overall score":  {
+                          "ar":  "الدرجة الإجمالية",
+                          "hu":  "Összpontszám"
+                      },
+    "Review notes":  {
+                         "ar":  "ملاحظات التقييم",
+                         "hu":  "Értékelési megjegyzések"
+                     },
+    "Saving…":  {
+                    "ar":  "جارٍ الحفظ…",
+                    "hu":  "Mentés…"
+                },
+    "Save review":  {
+                        "ar":  "حفظ التقييم",
+                        "hu":  "Értékelés mentése"
+                    },
+    "Cancel review":  {
+                          "ar":  "إلغاء التقييم",
+                          "hu":  "Értékelés megszakítása"
+                      },
+    "annual":  {
+                   "ar":  "سنوي",
+                   "hu":  "éves"
+               },
+    "mid year":  {
+                     "ar":  "منتصف العام",
+                     "hu":  "féléves"
+                 },
+    "probation":  {
+                      "ar":  "فترة الاختبار",
+                      "hu":  "próbaidős"
+                  },
+    "promotion":  {
+                      "ar":  "ترقية",
+                      "hu":  "előléptetés"
+                  },
+    "corrective":  {
+                       "ar":  "تصحيحي",
+                       "hu":  "korrekciós"
+                   },
+    "Not Rated":  {
+                      "ar":  "غير مقيّم",
+                      "hu":  "Nincs értékelve"
+                  },
+    "Outstanding":  {
+                        "ar":  "متميز",
+                        "hu":  "Kiemelkedő"
+                    },
+    "Exceeds Expectations":  {
+                                 "ar":  "يفوق التوقعات",
+                                 "hu":  "Elvárások felett"
+                             },
+    "Meets Expectations":  {
+                               "ar":  "يلبي التوقعات",
+                               "hu":  "Megfelel az elvárásoknak"
+                           },
+    "Needs Improvement":  {
+                              "ar":  "يحتاج إلى تحسين",
+                              "hu":  "Fejlesztendő"
+                          },
+    "Unsatisfactory":  {
+                           "ar":  "غير مرضٍ",
+                           "hu":  "Nem kielégítő"
+                       },
+    "Promotion history":  {
+                              "ar":  "سجل الترقيات",
+                              "hu":  "Előléptetési előzmények"
+                          },
+    "Commendations":  {
+                          "ar":  "الإشادات",
+                          "hu":  "Dicséretek"
+                      },
+    "Sanctions":  {
+                      "ar":  "العقوبات",
+                      "hu":  "Szankciók"
+                  },
+    "Loading history…":  {
+                             "ar":  "جارٍ تحميل السجل…",
+                             "hu":  "Előzmények betöltése…"
+                         },
+    "History could not be loaded.":  {
+                                         "ar":  "تعذر تحميل السجل.",
+                                         "hu":  "Az előzmények nem tölthetők be."
+                                     },
+    "Retry history":  {
+                          "ar":  "إعادة محاولة تحميل السجل",
+                          "hu":  "Előzmények újratöltése"
+                      },
+    "Previous history":  {
+                             "ar":  "السجل السابق",
+                             "hu":  "Előző előzmények"
+                         },
+    "Next history":  {
+                         "ar":  "السجل التالي",
+                         "hu":  "Következő előzmények"
+                     },
+    "promotions history":  {
+                               "ar":  "سجل الترقيات",
+                               "hu":  "előléptetés előzmények"
+                           },
+    "commendations history":  {
+                                  "ar":  "سجل الإشادات",
+                                  "hu":  "dicséretek előzményei"
+                              },
+    "sanctions history":  {
+                              "ar":  "سجل العقوبات",
+                              "hu":  "szankciók előzményei"
+                          },
+    "promotions history pages":  {
+                                     "ar":  "صفحات سجل الترقيات",
+                                     "hu":  "előléptetés előzmények lapjai"
+                                 },
+    "commendations history pages":  {
+                                        "ar":  "صفحات سجل الإشادات",
+                                        "hu":  "dicséretek előzményeinek lapjai"
+                                    },
+    "sanctions history pages":  {
+                                    "ar":  "صفحات سجل العقوبات",
+                                    "hu":  "szankciók előzményeinek lapjai"
+                                },
+    "No promotions recorded.":  {
+                                    "ar":  "لا توجد ترقيات مسجّلة.",
+                                    "hu":  "Nincs rögzített előléptetés."
+                                },
+    "No commendations recorded.":  {
+                                       "ar":  "لا توجد إشادات مسجّلة.",
+                                       "hu":  "Nincs rögzített dicséret."
+                                   },
+    "No sanctions recorded.":  {
+                                   "ar":  "لا توجد عقوبات مسجّلة.",
+                                   "hu":  "Nincs rögzített szankció."
+                               }
+}

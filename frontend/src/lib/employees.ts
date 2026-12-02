@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api";
+import { apiRequest, ApiError } from "@/lib/api";
 
 export { ApiError } from "@/lib/api";
 
@@ -29,6 +29,15 @@ type EmployeeWire = {
   personal_email?: string | null;
   address?: string | null;
   degree?: Degree;
+  race?: EmployeeRace | null;
+};
+
+export type EmployeeRace = {
+  months_remaining: number | null;
+  months_elapsed: number | null;
+  commendation_reduction: number;
+  sanction_addition: number;
+  eligible: boolean;
 };
 
 export type Employee = EmployeeWire & {
@@ -37,6 +46,7 @@ export type Employee = EmployeeWire & {
   title_currency?: string;
   org_unit_name?: string;
   reports_to_name?: string;
+  race?: EmployeeRace | null;
 };
 
 export type EmployeePage = {
@@ -55,15 +65,22 @@ export type EmployeeInput = {
   join_date: string;
   base_salary: number;
   status: EmployeeStatus;
-  title_id: number;
+  title_id?: number;
   work_email?: string | null;
   work_phone?: string | null;
   org_unit_id?: number | null;
   reports_to_id?: number | null;
+  linkedin_url?: string | null;
+  date_of_birth?: string | null;
+  phone?: string | null;
+  personal_email?: string | null;
+  address?: string | null;
 };
 
 export type EmployeeOption = { id: number; label: string };
 export type EmployeeOptions = {
+  can_edit_admin_fields: boolean;
+  starting_title_ids?: Record<Degree, number | null>;
   titles: EmployeeOption[];
   org_units: EmployeeOption[];
   managers: EmployeeOption[];
@@ -79,6 +96,7 @@ function normalize(employee: EmployeeWire): Employee {
 export async function listEmployees(options: {
   search?: string;
   status?: string;
+  orgUnitId?: number;
   page: number;
   pageSize: number;
   signal?: AbortSignal;
@@ -89,6 +107,7 @@ export async function listEmployees(options: {
   });
   if (options.search) params.set("search", options.search);
   if (options.status) params.set("status", options.status);
+  if (options.orgUnitId !== undefined) params.set("org_unit_id", String(options.orgUnitId));
   const result = await apiRequest<
     Omit<EmployeePage, "pages" | "items"> & { items: EmployeeWire[] }
   >(`/api/employees?${params}`, { signal: options.signal });
@@ -111,7 +130,11 @@ export async function getEmployee(
 export async function getEmployeeOptions(
   signal?: AbortSignal,
 ): Promise<EmployeeOptions> {
-  return apiRequest<EmployeeOptions>("/api/employees/options", { signal });
+  const options = await apiRequest<EmployeeOptions>("/api/employees/options", { signal });
+  if (typeof options.can_edit_admin_fields !== "boolean") {
+    throw new ApiError("Employee permissions could not be verified. Close and reopen the form to retry.", 0);
+  }
+  return options;
 }
 
 export async function createEmployee(input: EmployeeInput): Promise<Employee> {
@@ -133,4 +156,11 @@ export async function updateEmployee(
       body: JSON.stringify(input),
     }),
   );
+}
+
+
+export async function deleteEmployee(id: number, employeeReference: string): Promise<void> {
+  await apiRequest<void>(`/api/employees/${id}`, {
+    method: "DELETE", body: JSON.stringify({ employee_reference: employeeReference }),
+  });
 }

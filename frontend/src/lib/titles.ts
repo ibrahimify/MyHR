@@ -2,6 +2,7 @@ import { apiRequest } from "@/lib/api";
 
 export type DegreeRequirement = "any" | "BSc" | "MSc" | "PhD";
 export type IncrementType = "percentage" | "fixed";
+export type PromotionTrack = { id: number; target_title_id: number; base_months: number; is_active: boolean; target_salary_increase_pct: number };
 
 export type JobTitle = {
   id: number;
@@ -14,6 +15,7 @@ export type JobTitle = {
   annual_increment_type: IncrementType;
   annual_increment_value: number;
   promotion_salary_increase_pct: number;
+  promotion_tracks?: PromotionTrack[];
   employee_count: number;
   incoming_rule_count: number;
   outgoing_rule_count: number;
@@ -34,7 +36,7 @@ export type JobTitleInput = Pick<
   | "annual_increment_type"
   | "annual_increment_value"
   | "promotion_salary_increase_pct"
->;
+> & { promotion_track?: { target_title_id: number | null; base_months: number; target_salary_increase_pct: number } };
 
 export async function listTitles(signal?: AbortSignal): Promise<JobTitle[]> {
   const response = await apiRequest<{ items: JobTitle[] }>("/api/titles", { signal });

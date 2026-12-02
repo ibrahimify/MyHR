@@ -1,0 +1,610 @@
+{
+  "Action": {
+    "hu": "Művelet",
+    "ar": "الإجراء"
+  },
+  "Actions": {
+    "hu": "Műveletek",
+    "ar": "الإجراءات"
+  },
+  "Active": {
+    "hu": "Aktív",
+    "ar": "نشط"
+  },
+  "Active employees": {
+    "hu": "Aktiv dolgozok",
+    "ar": "الموظفون النشطون"
+  },
+  "Active sanctions": {
+    "hu": "Aktív szankciók",
+    "ar": "الجزاءات النشطة"
+  },
+  "Add employee": {
+    "hu": "Alkalmazott hozzáadása",
+    "ar": "إضافة موظف"
+  },
+  "Add unit": {
+    "hu": "Egység hozzáadása",
+    "ar": "إضافة وحدة"
+  },
+  "Address": {
+    "hu": "Cím",
+    "ar": "العنوان"
+  },
+  "All categories": {
+    "hu": "Minden kategória",
+    "ar": "كل الفئات"
+  },
+  "All dates": {
+    "hu": "Minden datum",
+    "ar": "كل التواريخ"
+  },
+  "All review items": {
+    "hu": "Minden elem",
+    "ar": "جميع العناصر"
+  },
+  "All statuses": {
+    "hu": "Minden statusz",
+    "ar": "كل الحالات"
+  },
+  "Annual increment": {
+    "hu": "Éves emelés",
+    "ar": "الزيادة السنوية"
+  },
+  "Anomaly review": {
+    "hu": "Anomália-ellenőrzés",
+    "ar": "مراجعة الحالات الشاذة"
+  },
+  "Apply": {
+    "hu": "Alkalmaz",
+    "ar": "تطبيق"
+  },
+  "Audit log": {
+    "hu": "Auditnapló",
+    "ar": "سجل المراجعة"
+  },
+  "Audit summary": {
+    "hu": "Audit osszefoglalo",
+    "ar": "ملخص التدقيق"
+  },
+  "Authorized personnel only": {
+    "hu": "Csak jogosult felhasználóknak",
+    "ar": "للموظفين المصرح لهم فقط"
+  },
+  "Award title": {
+    "hu": "Díj címe",
+    "ar": "عنوان الجائزة"
+  },
+  "Base salary": {
+    "hu": "Alapbér",
+    "ar": "الراتب الأساسي"
+  },
+  "Base track duration (months)": {
+    "hu": "Alap pályaidő (hónap)",
+    "ar": "مدة المسار الأساسية (بالأشهر)"
+  },
+  "Cancel": {
+    "hu": "Mégse",
+    "ar": "إلغاء"
+  },
+  "Category": {
+    "hu": "Kategória",
+    "ar": "الفئة"
+  },
+  "Change password": {
+    "hu": "Jelszó módosítása",
+    "ar": "تغيير كلمة المرور"
+  },
+  "Clear": {
+    "hu": "Törlés",
+    "ar": "مسح"
+  },
+  "Close": {
+    "hu": "Bezárás",
+    "ar": "إغلاق"
+  },
+  "Commendation credit": {
+    "hu": "Dicséret jóváírás",
+    "ar": "رصيد التكريم"
+  },
+  "Commendations": {
+    "hu": "Dicséretek",
+    "ar": "التقديرات"
+  },
+  "Compliance": {
+    "hu": "Megfeleles",
+    "ar": "الامتثال"
+  },
+  "Confirm new password": {
+    "hu": "Új jelszó megerősítése",
+    "ar": "تأكيد كلمة المرور الجديدة"
+  },
+  "Currency": {
+    "hu": "Pénznem",
+    "ar": "العملة"
+  },
+  "Current password": {
+    "hu": "Jelenlegi jelszó",
+    "ar": "كلمة المرور الحالية"
+  },
+  "Dashboard": {
+    "hu": "Irányítópult",
+    "ar": "لوحة التحكم"
+  },
+  "Data": {
+    "hu": "Adatok",
+    "ar": "البيانات"
+  },
+  "Date": {
+    "hu": "Dátum",
+    "ar": "التاريخ"
+  },
+  "Date of birth": {
+    "hu": "Születési dátum",
+    "ar": "تاريخ الميلاد"
+  },
+  "Degree": {
+    "hu": "Végzettség",
+    "ar": "الشهادة"
+  },
+  "Delete": {
+    "hu": "Törlés",
+    "ar": "حذف"
+  },
+  "Delete employee": {
+    "hu": "Alkalmazott törlése",
+    "ar": "حذف الموظف"
+  },
+  "Department": {
+    "hu": "Osztály",
+    "ar": "القسم"
+  },
+  "Department breakdown": {
+    "hu": "Szervezeti bontas",
+    "ar": "تفصيل الأقسام"
+  },
+  "Details": {
+    "hu": "Részletek",
+    "ar": "التفاصيل"
+  },
+  "Division": {
+    "hu": "Divízió",
+    "ar": "قطاع"
+  },
+  "Edit": {
+    "hu": "Szerkesztés",
+    "ar": "تعديل"
+  },
+  "Eligible for promotion": {
+    "hu": "Jogosult előléptetésre",
+    "ar": "مؤهل للترقية"
+  },
+  "Eligible now": {
+    "hu": "jelenleg jogosult",
+    "ar": "مؤهل الآن"
+  },
+  "Email": {
+    "hu": "E-mail",
+    "ar": "البريد الإلكتروني"
+  },
+  "Employee": {
+    "hu": "Alkalmazott",
+    "ar": "الموظف"
+  },
+  "Employees": {
+    "hu": "Alkalmazottak",
+    "ar": "الموظفون"
+  },
+  "End date": {
+    "hu": "Záró dátum",
+    "ar": "تاريخ الانتهاء"
+  },
+  "Enter your password": {
+    "hu": "Adja meg a jelszót",
+    "ar": "أدخل كلمة المرور"
+  },
+  "Errors found": {
+    "hu": "Megtalált hibák",
+    "ar": "الأخطاء المكتشفة"
+  },
+  "Event": {
+    "hu": "Esemény",
+    "ar": "الحدث"
+  },
+  "Evidence limitations": {
+    "hu": "Bizonyítéki korlátok",
+    "ar": "قيود الأدلة"
+  },
+  "Export CSV": {
+    "hu": "CSV export",
+    "ar": "تصدير CSV"
+  },
+  "Export PDF": {
+    "hu": "PDF export",
+    "ar": "تصدير PDF"
+  },
+  "False alerts": {
+    "hu": "Téves jelzések",
+    "ar": "الإنذارات الخاطئة"
+  },
+  "First name": {
+    "hu": "Keresztnév",
+    "ar": "الاسم الأول"
+  },
+  "Fixed amount": {
+    "hu": "Fix összeg",
+    "ar": "مبلغ ثابت"
+  },
+  "Full name": {
+    "hu": "Teljes név",
+    "ar": "الاسم الكامل"
+  },
+  "Growth": {
+    "hu": "Fejlodes",
+    "ar": "النمو"
+  },
+  "HR Officer": {
+    "hu": "HR munkatárs",
+    "ar": "موظف الموارد البشرية"
+  },
+  "HR officer": {
+    "hu": "HR munkatárs",
+    "ar": "موظف الموارد البشرية"
+  },
+  "Headcount": {
+    "hu": "Létszám",
+    "ar": "عدد الموظفين"
+  },
+  "Hide password": {
+    "hu": "Jelszó elrejtése",
+    "ar": "إخفاء كلمة المرور"
+  },
+  "Import data": {
+    "hu": "Adatimport",
+    "ar": "استيراد البيانات"
+  },
+  "Inactive": {
+    "hu": "Inaktív",
+    "ar": "غير نشط"
+  },
+  "Join date": {
+    "hu": "Belépési dátum",
+    "ar": "تاريخ الالتحاق"
+  },
+  "Joined": {
+    "hu": "Belépés",
+    "ar": "الانضمام"
+  },
+  "Language": {
+    "hu": "Nyelv",
+    "ar": "اللغة"
+  },
+  "Last 30 days": {
+    "hu": "Elmult 30 nap",
+    "ar": "آخر 30 يوما"
+  },
+  "Last 7 days": {
+    "hu": "Elmult 7 nap",
+    "ar": "آخر 7 أيام"
+  },
+  "Last name": {
+    "hu": "Vezetéknév",
+    "ar": "اسم العائلة"
+  },
+  "Level": {
+    "hu": "Szint",
+    "ar": "المستوى"
+  },
+  "Level breakdown": {
+    "hu": "Szint szerinti bontas",
+    "ar": "تفصيل المستويات"
+  },
+  "Maximum salary": {
+    "hu": "Maximum bér",
+    "ar": "الحد الأقصى للراتب"
+  },
+  "Method": {
+    "hu": "Módszer",
+    "ar": "الطريقة"
+  },
+  "Minimum salary": {
+    "hu": "Minimum bér",
+    "ar": "الحد الأدنى للراتب"
+  },
+  "Monthly activity": {
+    "hu": "Havi tevekenyseg",
+    "ar": "النشاط الشهري"
+  },
+  "Months elapsed": {
+    "hu": "Eltelt hónapok",
+    "ar": "الأشهر المنقضية"
+  },
+  "MyHR": {
+    "hu": "MyHR",
+    "ar": "نظام MyHR"
+  },
+  "Name": {
+    "hu": "Név",
+    "ar": "الاسم"
+  },
+  "New password": {
+    "hu": "Új jelszó",
+    "ar": "كلمة المرور الجديدة"
+  },
+  "Next": {
+    "hu": "Következő",
+    "ar": "التالي"
+  },
+  "No promotion target": {
+    "hu": "Nincs eloleptetesi cel",
+    "ar": "لا يوجد هدف ترقية"
+  },
+  "None": {
+    "hu": "Nincs",
+    "ar": "لا يوجد"
+  },
+  "On leave": {
+    "hu": "Szabadságon",
+    "ar": "في إجازة"
+  },
+  "Org hierarchy": {
+    "hu": "Szervezeti hierarchia",
+    "ar": "الهيكل التنظيمي"
+  },
+  "Organization": {
+    "hu": "Szervezet",
+    "ar": "المؤسسة"
+  },
+  "Organization hierarchy": {
+    "hu": "Szervezeti hierarchia",
+    "ar": "الهيكل التنظيمي"
+  },
+  "Organization information": {
+    "hu": "Szervezeti információk",
+    "ar": "معلومات المؤسسة"
+  },
+  "Organization settings": {
+    "hu": "Szervezeti beallitasok",
+    "ar": "إعدادات المنظمة"
+  },
+  "Overview": {
+    "hu": "Attekintes",
+    "ar": "نظرة عامة"
+  },
+  "Password": {
+    "hu": "Jelszó",
+    "ar": "كلمة المرور"
+  },
+  "People": {
+    "hu": "Szemelyek",
+    "ar": "الأفراد"
+  },
+  "Personal details": {
+    "hu": "Személyes adatok",
+    "ar": "التفاصيل الشخصية"
+  },
+  "Personal email": {
+    "hu": "Személyes e-mail",
+    "ar": "البريد الشخصي"
+  },
+  "Phone": {
+    "hu": "Telefon",
+    "ar": "الهاتف"
+  },
+  "Policy / version": {
+    "hu": "Szabályzat / verzió",
+    "ar": "السياسة / الإصدار"
+  },
+  "Population": {
+    "hu": "Populáció",
+    "ar": "المجتمع"
+  },
+  "Position": {
+    "hu": "Pozíció",
+    "ar": "المنصب"
+  },
+  "Precision": {
+    "hu": "Pontosság",
+    "ar": "الدقة"
+  },
+  "Previous": {
+    "hu": "Előző",
+    "ar": "السابق"
+  },
+  "Promotion history": {
+    "hu": "Előléptetési előzmények",
+    "ar": "سجل الترقيات"
+  },
+  "Promotion race": {
+    "hu": "Előléptetési pálya",
+    "ar": "مسار الترقية"
+  },
+  "Promotion rules": {
+    "hu": "Előléptetési szabályok",
+    "ar": "قواعد الترقية"
+  },
+  "Promotion target": {
+    "hu": "Eloleptetesi cel",
+    "ar": "هدف الترقية"
+  },
+  "Promotion trend": {
+    "hu": "Előléptetési trend",
+    "ar": "اتجاه الترقيات"
+  },
+  "Promotions": {
+    "hu": "Előléptetések",
+    "ar": "الترقيات"
+  },
+  "Rare legitimate alerts": {
+    "hu": "Ritka jogos esetek jelzése",
+    "ar": "إنذارات الحالات النادرة المشروعة"
+  },
+  "Reason": {
+    "hu": "Ok",
+    "ar": "السبب"
+  },
+  "Recall": {
+    "hu": "Felidézés",
+    "ar": "الاسترجاع"
+  },
+  "Report type": {
+    "hu": "Riport tipus",
+    "ar": "نوع التقرير"
+  },
+  "Resolve": {
+    "hu": "Lezárás",
+    "ar": "حل"
+  },
+  "Resolved": {
+    "hu": "Lezárva",
+    "ar": "محلول"
+  },
+  "Review queue": {
+    "hu": "Ellenőrzési lista",
+    "ar": "قائمة المراجعة"
+  },
+  "Reviews": {
+    "hu": "Ellenőrzések",
+    "ar": "المراجعات"
+  },
+  "Role": {
+    "hu": "Szerepkör",
+    "ar": "الدور"
+  },
+  "Row": {
+    "hu": "Sor",
+    "ar": "الصف"
+  },
+  "Run analysis": {
+    "hu": "Elemzés futtatása",
+    "ar": "تشغيل التحليل"
+  },
+  "Salary increments": {
+    "hu": "Beremelesek",
+    "ar": "زيادات الرواتب"
+  },
+  "Salary ranges": {
+    "hu": "Bértartományok",
+    "ar": "نطاقات الرواتب"
+  },
+  "Sanction delay": {
+    "hu": "Szankciós késleltetés",
+    "ar": "تأخير العقوبة"
+  },
+  "Sanction type": {
+    "hu": "Szankció típusa",
+    "ar": "نوع الجزاء"
+  },
+  "Sanctions": {
+    "hu": "Szankciók",
+    "ar": "الجزاءات"
+  },
+  "Score": {
+    "hu": "Pontszám",
+    "ar": "الدرجة"
+  },
+  "Search": {
+    "hu": "Keresés",
+    "ar": "بحث"
+  },
+  "Settings": {
+    "hu": "Beállítások",
+    "ar": "الإعدادات"
+  },
+  "Show": {
+    "hu": "Megjelenítés",
+    "ar": "عرض"
+  },
+  "Show password": {
+    "hu": "Jelszó megjelenítése",
+    "ar": "إظهار كلمة المرور"
+  },
+  "Sign in": {
+    "hu": "Bejelentkezés",
+    "ar": "تسجيل الدخول"
+  },
+  "Signal": {
+    "hu": "Jelzés",
+    "ar": "الإشارة"
+  },
+  "Source administrative history": {
+    "hu": "Forrás adminisztratív előzmények",
+    "ar": "السجل الإداري المصدري"
+  },
+  "Start date": {
+    "hu": "Kezdő dátum",
+    "ar": "تاريخ البدء"
+  },
+  "Status": {
+    "hu": "Állapot",
+    "ar": "الحالة"
+  },
+  "System": {
+    "hu": "Rendszer",
+    "ar": "النظام"
+  },
+  "Team": {
+    "hu": "Csapat",
+    "ar": "فريق"
+  },
+  "Team award": {
+    "hu": "Csapatdíj",
+    "ar": "تقدير جماعي"
+  },
+  "Terminated": {
+    "hu": "Megszüntetve",
+    "ar": "منتهي الخدمة"
+  },
+  "This year": {
+    "hu": "Ez az ev",
+    "ar": "هذه السنة"
+  },
+  "Title": {
+    "hu": "Cím",
+    "ar": "العنوان"
+  },
+  "Today": {
+    "hu": "Ma",
+    "ar": "اليوم"
+  },
+  "Type": {
+    "hu": "Típus",
+    "ar": "النوع"
+  },
+  "Unassigned": {
+    "hu": "Nincs hozzarendelve",
+    "ar": "غير معين"
+  },
+  "Unit": {
+    "hu": "Egység",
+    "ar": "وحدة"
+  },
+  "User": {
+    "hu": "Felhasználó",
+    "ar": "المستخدم"
+  },
+  "Work email": {
+    "hu": "Munkahelyi e-mail",
+    "ar": "بريد العمل"
+  },
+  "Work phone": {
+    "hu": "Munkahelyi telefon",
+    "ar": "هاتف العمل"
+  },
+  "Workforce timeline": {
+    "hu": "Munkaerő-idővonal",
+    "ar": "الجدول الزمني للقوى العاملة"
+  },
+  "Year": {
+    "hu": "Év",
+    "ar": "سنة"
+  },
+  "Yearly reports": {
+    "hu": "Eves riportok",
+    "ar": "التقارير السنوية"
+  },
+  "currency": {
+    "hu": "Pénznem",
+    "ar": "العملة"
+  }
+}

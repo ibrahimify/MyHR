@@ -7,17 +7,12 @@ from src.database.connection import (generate_commendation_ref, generate_sanctio
 from src.database.models import (Employee, Title, OrgUnit, Commendation, CommendationEmployee,
                                  Sanction, PerformanceScore)
 from src.services.employee_service import EmployeeServiceError
+from src.services.employee_assignment import select_starting_title
 from src.services.import_format import _event_date_for
 
 
 def starting_title(session, tenant, degree):
-    query = session.query(Title).filter_by(organization_id=tenant)
-    if degree == "Other":
-        title = query.filter_by(name="Other").first()
-    else:
-        title = query.filter_by(degree_requirement=degree).order_by(Title.id.desc()).first()
-        if title is None:
-            title = query.filter_by(name={"BSc":"L7", "MSc":"L6", "PhD":"L5"}[degree]).first()
+    title = select_starting_title(session.query(Title).filter_by(organization_id=tenant).all(), degree)
     if title is None:
         raise EmployeeServiceError("The degree's starting title is not configured in this organization.")
     return title

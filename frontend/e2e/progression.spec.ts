@@ -1,5 +1,38 @@
 import { expect, test } from "@playwright/test";
 
+test("pages complete history and searches beyond the first hundred events", async ({ page }) => {
+  const requested: string[] = [];
+  await page.route("**/api/progression/history?*", async route => {
+    const params = new URL(route.request().url()).searchParams;
+    const current = Number(params.get("page"));
+    const search = params.get("search") ?? "";
+    requested.push(`${current}:${search}`);
+    const index = search ? 125 : (current - 1) * 25;
+    await route.fulfill({ json: { page: current, page_size: 25, total: search ? 1 : 126, items: [{
+      id: index + 1, kind: "increment", occurred_at: "2026-01-01T00:00:00",
+      employee_id: 1, employee_ref: "SYN-001", name: `Synthetic person ${index}`,
+      salary_before: 2000, salary_after: 2100, from_title: null, to_title: null,
+      approved_by: "Synthetic administrator", notes: `Synthetic event ${index}`,
+    }] } });
+  });
+  await page.goto("/promotions");
+  await page.getByRole("tab", { name: "History", exact: true }).click();
+  const history = page.getByRole("region", { name: "Progression history", exact: true });
+  await expect(history).toContainText("126 progression events");
+  await expect(history).toContainText("Approved by: Synthetic administrator");
+  await history.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(history).toContainText("Page 2 of 6");
+  await expect(history).toContainText("Synthetic person 25");
+  await page.getByLabel("Search progression").fill("event 125");
+  await expect(history).toContainText("Synthetic event 125");
+  await expect(history).toContainText("Page 1 of 1");
+  await expect(history.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+  expect(requested).toContain("1:event 125");
+  await page.getByLabel("Language").selectOption("ar");
+  await expect(page.getByText("اعتمد بواسطة: Synthetic administrator", { exact: true })).toBeVisible();
+  await expect(page.getByText("SYN-001", { exact: true })).toBeVisible();
+});
+
 test("edits a policy, reviews a promotion and applies one annual increment", async ({ page }, testInfo) => {
   await page.goto("/promotions");
   await page.getByRole("tab", { name: "Rules", exact: true }).click();

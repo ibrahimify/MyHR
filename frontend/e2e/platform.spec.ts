@@ -1,6 +1,6 @@
 ﻿import { expect, test } from "@playwright/test";
 
-test("platform operator provisions and suspends an organization", async ({ page }) => {
+test("platform operator provisions and suspends an organization", async ({ page }, testInfo) => {
   const organizations = [{ id: 21, name: "Synthetic Organization", slug: "synthetic-org", is_active: true, revision: 1, linked_active_admins: 0 }];
   const invitation = { id: "00000000-0000-4000-8000-000000000001", token: "s".repeat(43), expires_at: "2026-12-03T00:00:00" };
   await page.route("**/api/platform/audit?page=*", route => route.fulfill({ json: { items: [], total: 0, page: 1, page_size: 20 } }));
@@ -18,9 +18,22 @@ test("platform operator provisions and suspends an organization", async ({ page 
   await page.getByRole("button", { name: "Suspend" }).click();
   await expect(page.getByText("Synthetic Organization suspended.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Reactivate" })).toBeVisible();
+  const link = await page.getByLabel("Invitation link").inputValue();
+  await page.locator(".language-select select").selectOption("hu");
+  await expect(page.getByRole("status")).toContainText("Synthetic Organization");
+  await page.locator(".language-select select").selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator('input[readonly]')).toHaveValue(link);
+  await expect(page.locator('input[readonly]')).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: "Synthetic Organization", exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.locator(".page-header button svg")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("platform-arabic-mobile.png"), fullPage: true });
 });
 
 test("platform directory and audit pagination show the loaded page", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.route("**/api/platform/organizations?page=*", route => {
     const number = Number(new URL(route.request().url()).searchParams.get("page"));
     const item = { id: number, name: `Organization ${number}`, slug: `org-${number}`, is_active: true, revision: 1, linked_active_admins: 1 };
@@ -32,6 +45,7 @@ test("platform directory and audit pagination show the loaded page", async ({ pa
   });
   await page.goto("/platform");
   await expect(page.getByRole("heading", { name: "Organization 1" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).not.toHaveCSS("font-size", "0px");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Organization 2" })).toBeVisible();
   await page.getByRole("button", { name: "Next activity" }).click();

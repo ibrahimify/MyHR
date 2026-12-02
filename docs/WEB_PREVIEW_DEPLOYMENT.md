@@ -1,7 +1,32 @@
 # Public preview deployment preparation
 
-This is a proposed Render API and Vercel frontend setup, not evidence of a live
-deployment. The free Render service sleeps when idle and may restart at any time.
+## Release-branch Preview configuration — December 2, 2026
+
+Vercel CLI authentication restored deployment-log access. PR71's failing preview
+on `ef99918988fca6a0f4a99e9f62be3c3efe725097` failed the existing configuration
+guard because its four required public variables were scoped only to Production.
+The verified Production API origin, Auth mode, Supabase origin and publishable
+key were copied to Preview for `feature/public-release-completion` only. Their
+values were not printed or committed; the temporary environment export was
+removed. Production settings, authentication protection and the build guard
+were unchanged.
+
+Redeployment `dpl_CGFaeHqr7cV54rK3LTHZvvhSjWEn` built that same commit and reached
+Ready. PR71's Vercel check changed to success; all its existing Web CI and security
+checks passed. The stable branch alias is
+https://myhr-git-feature-public-release-completion-team-ibrahim.vercel.app.
+
+This verifies the frontend build, not end-to-end release readiness. Requests to
+both the immutable preview and branch alias returned 302 to `vercel.com` under
+Vercel protection. The shared Render API rejected preflights from both preview
+origins with 400 and no allowed-origin header. That API still follows `web`,
+not the release branch's new employee endpoints. No protection or CORS boundary
+was relaxed, and no production alias or Render branch was changed. A complete
+preview needs an appropriately configured backend and authorized browser access;
+final deployment verification remains a release gate. PR71 remains draft.
+
+The public preview uses Render for the API and Vercel for the frontend, both
+tracking `web`. The free Render service sleeps when idle and may restart at any time.
 Queued jobs can pause until the service receives traffic and starts again. It is
 not a production background-worker guarantee; verify interruption and recovery
 before use. Render states that its free instances are not for production.
@@ -72,6 +97,38 @@ Verify invitation redirect and email only when appropriately configured and
 authorized. Inspect exact final commit CI and review, report cold starts,
 recovery behavior, account access, cleanup and any unverified production limits.
 Never call a public preview production-ready solely because health returns 200.
+
+## Synthetic demonstration data
+
+The hosted organization named `MyHR Demo Organization` contains 60 synthetic
+employees (`DEMO-WEB-01` through `DEMO-WEB-60`) and the `SYNTHETIC-DEMO` title.
+They were created through the authenticated API and durable import workflow;
+repeating the seeder detected the existing records without creating duplicates.
+No desktop employee data was imported. These records are intended to remain in
+the demonstration organization and are visibly marked as synthetic.
+On 2026-12-01, authenticated live requests for dashboard, report options,
+import policy and synthetic scenarios returned 200; the tenant administrator
+was denied access to the platform operator endpoint with 403. Desktop login and
+desktop/mobile dashboard screenshots were captured from the live deployment.
+A synthetic-only anomaly-review job completed on the public backend; its result
+was purged and the run-owned job was removed and verified absent. Its output is
+for human review and does not trigger personnel decisions.
+
+For another explicitly designated demo organization, an administrator can run
+`python scripts/seed_web_demo.py` with `MYHR_DEMO_API_URL`, `MYHR_DEMO_TOKEN`,
+and `MYHR_DEMO_ORGANIZATION` set privately in the process environment. The API
+URL must be an HTTPS origin. The organization name must match exactly and include
+`demo`. The script checks reserved identifiers and the demo title, previews the
+import, uses a fixed idempotency key and verifies the resulting directory entries.
+It recognizes the original three-record demo and refuses other partial or
+conflicting demo data for manual inspection. Never save a
+token to the repository, a command history or a screenshot.
+
+The restart test observed an invalid-row job running before a service restart and
+completing afterward, but did not prove the job was interrupted. Restart recovery
+is inconclusive, and idle-sleep recovery and invitation email delivery have not
+been verified in the public deployment. The owner clarified that the password
+shown in the earlier screenshot was a fake value.
 
 References: [Render FastAPI deployment](https://render.com/docs/deploy-fastapi),
 [Render free-instance limits](https://render.com/docs/free),

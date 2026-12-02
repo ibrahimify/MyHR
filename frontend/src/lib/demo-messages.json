@@ -1,0 +1,322 @@
+{
+    "Compliance / Anomaly review":  {
+                                        "ar":  "الامتثال / مراجعة الحالات الشاذة",
+                                        "hu":  "Megfelelőség / Anomáliák ellenőrzése"
+                                    },
+    "Anomaly review":  {
+                           "ar":  "مراجعة الحالات الشاذة",
+                           "hu":  "Anomáliák ellenőrzése"
+                       },
+    "Synthetic development demonstration · human review only":  {
+                                                                    "ar":  "عرض توضيحي اصطناعي للتطوير · للمراجعة البشرية فقط",
+                                                                    "hu":  "Szintetikus fejlesztési bemutató · kizárólag emberi ellenőrzésre"
+                                                                },
+    "This demonstration generates artificial histories. It does not read or change employee records. Scores are review signals and never make personnel decisions. These exploratory results are not locked-holdout evidence.":  {
+                                                                                                                                                                                                                                     "ar":  "يُنشئ هذا العرض سجلات اصطناعية. ولا يقرأ سجلات الموظفين أو يغيّرها. الدرجات إشارات للمراجعة ولا تتخذ قرارات شؤون الموظفين أبدًا. هذه النتائج الاستكشافية ليست أدلة من مجموعة الاختبار المحجوزة والمقفلة.",
+                                                                                                                                                                                                                                     "hu":  "Ez a bemutató mesterséges előzményeket állít elő. Nem olvas és nem módosít munkavállalói rekordokat. A pontszámok ellenőrzési jelzések, és soha nem hoznak személyügyi döntéseket. Ezek a feltáró eredmények nem a zárolt visszatartott adathalmazon kapott bizonyítékok."
+                                                                                                                                                                                                                                 },
+    "Run a demonstration":  {
+                                "ar":  "تشغيل عرض توضيحي",
+                                "hu":  "Bemutató futtatása"
+                            },
+    "Scenario":  {
+                     "ar":  "السيناريو",
+                     "hu":  "Forgatókönyv"
+                 },
+    "Run analysis":  {
+                         "ar":  "تشغيل التحليل",
+                         "hu":  "Elemzés futtatása"
+                     },
+    "Each fixed scenario uses 240 synthetic histories and a 10% additional review budget. Generated labels are shown only in synthetic evaluation.":  {
+                                                                                                                                                          "ar":  "يستخدم كل سيناريو ثابت 240 سجلًا اصطناعيًا وميزانية مراجعة إضافية بنسبة 10%. تُعرض التسميات المولّدة في التقييم الاصطناعي فقط.",
+                                                                                                                                                          "hu":  "Minden rögzített forgatókönyv 240 szintetikus előzményt és 10%-os kiegészítő ellenőrzési keretet használ. A generált címkék csak a szintetikus értékelésben jelennek meg."
+                                                                                                                                                      },
+    "Recent runs":  {
+                        "ar":  "عمليات التشغيل الأخيرة",
+                        "hu":  "Legutóbbi futtatások"
+                    },
+    "Select a run":  {
+                         "ar":  "اختيار عملية تشغيل",
+                         "hu":  "Futtatás kiválasztása"
+                     },
+    "scenario {index}":  {
+                             "ar":  "السيناريو {index}",
+                             "hu":  "{index}. forgatókönyv"
+                         },
+    "Start or retry if interrupted":  {
+                                          "ar":  "البدء أو إعادة المحاولة عند التوقف",
+                                          "hu":  "Indítás vagy újrapróbálás megszakadás esetén"
+                                      },
+    "Remove run and results":  {
+                                   "ar":  "إزالة عملية التشغيل والنتائج",
+                                   "hu":  "Futtatás és eredmények eltávolítása"
+                               },
+    "Eligible queued work can start when capacity is available; recovery requires an active submitting administrator and a working dispatcher.":  {
+                                                                                                                                                      "ar":  "يمكن أن تبدأ المهام المؤهلة في قائمة الانتظار عند توفر السعة؛ وتتطلب الاستعادة مسؤولًا نشطًا قدّم المهمة وموزّع مهام يعمل.",
+                                                                                                                                                      "hu":  "A jogosult, sorban álló feladatok szabad kapacitás esetén elindulhatnak; a helyreállításhoz aktív beküldő rendszergazda és működő feladatütemező szükséges."
+                                                                                                                                                  },
+    "Automatic recovery is disabled; use Start or retry when capacity is available or a worker lease expires.":  {
+                                                                                                                     "ar":  "الاستعادة التلقائية معطّلة؛ استخدم البدء أو إعادة المحاولة عند توفر السعة أو انتهاء مهلة حجز عامل المعالجة.",
+                                                                                                                     "hu":  "Az automatikus helyreállítás le van tiltva; szabad kapacitás vagy a feldolgozó bérletének lejárta esetén használja az Indítás vagy újrapróbálás lehetőséget."
+                                                                                                                 },
+    "Running work may take several minutes.":  {
+                                                   "ar":  "قد يستغرق العمل الجاري عدة دقائق.",
+                                                   "hu":  "A futó feladat több percet is igénybe vehet."
+                                               },
+    "Development run":  {
+                            "ar":  "عملية تشغيل للتطوير",
+                            "hu":  "Fejlesztési futtatás"
+                        },
+    "Export CSV":  {
+                       "ar":  "تصدير CSV",
+                       "hu":  "CSV exportálása"
+                   },
+    "Export PDF":  {
+                       "ar":  "تصدير PDF",
+                       "hu":  "PDF exportálása"
+                   },
+    "{scenario} · seeds {datasetSeed} / {splitSeed} / {modelSeed} · {estimators} estimators":  {
+                                                                                                   "ar":  "{scenario} · البذور {datasetSeed} / {splitSeed} / {modelSeed} · {estimators} مقدّرًا",
+                                                                                                   "hu":  "{scenario} · véletlenmagok: {datasetSeed} / {splitSeed} / {modelSeed} · {estimators} becslő"
+                                                                                               },
+    "Model fitting {fit} of {train} training histories · validation {validation} · evaluation {eligible} of {test} · residual {residual} · additional budget {budget}":  {
+                                                                                                                                                                             "ar":  "ملاءمة النموذج على {fit} من {train} سجل تدريب · التحقق {validation} · التقييم {eligible} من {test} · المتبقي {residual} · الميزانية الإضافية {budget}",
+                                                                                                                                                                             "hu":  "Modellillesztés: {fit} a(z) {train} tanítási előzményből · validáció: {validation} · értékelés: {eligible} a(z) {test} előzményből · maradék: {residual} · kiegészítő keret: {budget}"
+                                                                                                                                                                         },
+    "Review queue":  {
+                         "ar":  "قائمة المراجعة",
+                         "hu":  "Ellenőrzési sor"
+                     },
+    "Employee evidence":  {
+                              "ar":  "أدلة الموظف",
+                              "hu":  "Munkavállalói bizonyítékok"
+                          },
+    "Method comparison":  {
+                              "ar":  "مقارنة الطرق",
+                              "hu":  "Módszerek összehasonlítása"
+                          },
+    "Synthetic evaluation":  {
+                                 "ar":  "التقييم الاصطناعي",
+                                 "hu":  "Szintetikus értékelés"
+                             },
+    "Show":  {
+                 "ar":  "عرض",
+                 "hu":  "Megjelenítés"
+             },
+    "All review items":  {
+                             "ar":  "جميع عناصر المراجعة",
+                             "hu":  "Minden ellenőrzési tétel"
+                         },
+    "Rule findings":  {
+                          "ar":  "نتائج القواعد",
+                          "hu":  "Szabályalapú találatok"
+                      },
+    "Statistical findings":  {
+                                 "ar":  "النتائج الإحصائية",
+                                 "hu":  "Statisztikai találatok"
+                             },
+    "{count} findings. Select an item to inspect its synthetic source history.":  {
+                                                                                      "ar":  "{count} نتائج. اختر عنصرًا لفحص سجل مصدره الاصطناعي.",
+                                                                                      "hu":  "{count} találat. Válasszon tételt a szintetikus forráselőzmény megtekintéséhez."
+                                                                                  },
+    "Employee":  {
+                     "ar":  "الموظف",
+                     "hu":  "Munkavállaló"
+                 },
+    "Signal":  {
+                   "ar":  "الإشارة",
+                   "hu":  "Jelzés"
+               },
+    "Reason":  {
+                   "ar":  "السبب",
+                   "hu":  "Indok"
+               },
+    "Score":  {
+                  "ar":  "الدرجة",
+                  "hu":  "Pontszám"
+              },
+    "Synthetic employee evidence":  {
+                                        "ar":  "أدلة الموظف الاصطناعي",
+                                        "hu":  "Szintetikus munkavállalói bizonyítékok"
+                                    },
+    "Select an item from the review queue.":  {
+                                                  "ar":  "اختر عنصرًا من قائمة المراجعة.",
+                                                  "hu":  "Válasszon tételt az ellenőrzési sorból."
+                                              },
+    "hired {date}":  {
+                         "ar":  "تاريخ التعيين {date}",
+                         "hu":  "belépett: {date}"
+                     },
+    "Policy calculations":  {
+                                "ar":  "حسابات السياسة",
+                                "hu":  "Szabályzati számítások"
+                            },
+    "No completed promotion to calculate.":  {
+                                                 "ar":  "لا توجد ترقية مكتملة لإجراء الحساب.",
+                                                 "hu":  "Nincs kiszámítható befejezett előléptetés."
+                                             },
+    "{policy} / {version}: elapsed {elapsed} months, required {required}, commendation credit {credit}, sanction delay {delay}, adjusted {adjusted}, deficit {deficit}. Evidence: {references}":  {
+                                                                                                                                                                                                      "ar":  "{policy} / {version}: المنقضي {elapsed} أشهر، المطلوب {required}، رصيد الإشادات {credit}، تأخير العقوبات {delay}، المعدّل {adjusted}، العجز {deficit}. الأدلة: {references}",
+                                                                                                                                                                                                      "hu":  "{policy} / {version}: eltelt {elapsed} hónap, szükséges {required}, dicséretjóváírás {credit}, szankciós késleltetés {delay}, korrigált {adjusted}, hiány {deficit}. Bizonyíték: {references}"
+                                                                                                                                                                                                  },
+    "Source administrative history":  {
+                                          "ar":  "السجل الإداري المصدر",
+                                          "hu":  "Forrásként szolgáló adminisztratív előzmények"
+                                      },
+    "Effective":  {
+                      "ar":  "تاريخ السريان",
+                      "hu":  "Hatályos"
+                  },
+    "Recorded":  {
+                     "ar":  "تاريخ التسجيل",
+                     "hu":  "Rögzítve"
+                 },
+    "Event":  {
+                  "ar":  "الحدث",
+                  "hu":  "Esemény"
+              },
+    "Level":  {
+                  "ar":  "المستوى",
+                  "hu":  "Szint"
+              },
+    "Category":  {
+                     "ar":  "الفئة",
+                     "hu":  "Kategória"
+                 },
+    "Policy / version":  {
+                             "ar":  "السياسة / الإصدار",
+                             "hu":  "Szabályzat / verzió"
+                         },
+    "Recognized service":  {
+                               "ar":  "مدة الخدمة المعترف بها",
+                               "hu":  "Elismert szolgálati idő"
+                           },
+    "Correction of":  {
+                          "ar":  "تصحيح للحدث",
+                          "hu":  "Javított esemény"
+                      },
+    "{before} to {after}":  {
+                                "ar":  "من {before} إلى {after}",
+                                "hu":  "{before} → {after}"
+                            },
+    "None":  {
+                 "ar":  "لا يوجد",
+                 "hu":  "Nincs"
+             },
+    "{count} months":  {
+                           "ar":  "عدد الأشهر: {count}",
+                           "hu":  "{count} hónap"
+                       },
+    "Evidence limitations":  {
+                                 "ar":  "حدود الأدلة",
+                                 "hu":  "A bizonyítékok korlátai"
+                             },
+    "Equal-capacity exploratory comparison":  {
+                                                  "ar":  "مقارنة استكشافية بسعة متساوية",
+                                                  "hu":  "Feltáró összehasonlítás azonos kapacitással"
+                                              },
+    "Methods rank the same eligible residual histories with the same additional review capacity. Wrong-policy results limit causal attribution.":  {
+                                                                                                                                                       "ar":  "ترتّب الطرق السجلات المتبقية المؤهلة نفسها بسعة المراجعة الإضافية نفسها. تحدّ النتائج المبنية على سياسة خاطئة من إمكانية العزو السببي.",
+                                                                                                                                                       "hu":  "A módszerek ugyanazokat a jogosult maradék előzményeket rangsorolják azonos kiegészítő ellenőrzési kapacitással. A téves szabályzatot használó eredmények korlátozzák az oksági hozzárendelhetőséget."
+                                                                                                                                                   },
+    "Recall and precision at equal review capacity":  {
+                                                          "ar":  "الاسترجاع والدقة بسعة مراجعة متساوية",
+                                                          "hu":  "Szenzitivitás és precizitás azonos ellenőrzési kapacitással"
+                                                      },
+    "Recall":  {
+                   "ar":  "الاسترجاع",
+                   "hu":  "Szenzitivitás"
+               },
+    "Precision":  {
+                      "ar":  "الدقة",
+                      "hu":  "Precizitás"
+                  },
+    "{method} recall":  {
+                            "ar":  "استرجاع {method}",
+                            "hu":  "{method} szenzitivitása"
+                        },
+    "{method} precision":  {
+                               "ar":  "دقة {method}",
+                               "hu":  "{method} precizitása"
+                           },
+    "Method":  {
+                   "ar":  "الطريقة",
+                   "hu":  "Módszer"
+               },
+    "Population":  {
+                       "ar":  "المجتمع",
+                       "hu":  "Populáció"
+                   },
+    "Reviews":  {
+                    "ar":  "المراجعات",
+                    "hu":  "Ellenőrzések"
+                },
+    "Errors found":  {
+                         "ar":  "الأخطاء المكتشفة",
+                         "hu":  "Feltárt hibák"
+                     },
+    "False alerts":  {
+                         "ar":  "التنبيهات الكاذبة",
+                         "hu":  "Téves riasztások"
+                     },
+    "Average precision":  {
+                              "ar":  "متوسط الدقة",
+                              "hu":  "Átlagos precizitás"
+                          },
+    "Rare legitimate alerts":  {
+                                   "ar":  "تنبيهات الحالات المشروعة النادرة",
+                                   "hu":  "Ritka, szabályos esetek riasztásai"
+                               },
+    "Synthetic truth evaluation":  {
+                                       "ar":  "تقييم الحقيقة الاصطناعية",
+                                       "hu":  "Szintetikus alapigazság értékelése"
+                                   },
+    "Generated labels are used only for evaluation and are not model inputs. Injected errors: {positive}; found: {found}; false alerts: {falseAlerts}; missed: {missed}.":  {
+                                                                                                                                                                                "ar":  "تُستخدم التسميات المولّدة للتقييم فقط وليست مدخلات للنموذج. الأخطاء المحقونة: {positive}؛ المكتشفة: {found}؛ التنبيهات الكاذبة: {falseAlerts}؛ الفائتة: {missed}.",
+                                                                                                                                                                                "hu":  "A generált címkék kizárólag értékelésre szolgálnak, nem a modell bemenetei. Beillesztett hibák: {positive}; feltárt: {found}; téves riasztások: {falseAlerts}; kihagyott: {missed}."
+                                                                                                                                                                            },
+    "Synthetic employee":  {
+                               "ar":  "الموظف الاصطناعي",
+                               "hu":  "Szintetikus munkavállaló"
+                           },
+    "Generated category":  {
+                               "ar":  "الفئة المولّدة",
+                               "hu":  "Generált kategória"
+                           },
+    "Labels":  {
+                   "ar":  "التسميات",
+                   "hu":  "Címkék"
+               },
+    "Policy-aware flagged":  {
+                                 "ar":  "وُسم مع مراعاة السياسة",
+                                 "hu":  "Szabályzatérzékeny jelzés"
+                             },
+    "Yes":  {
+                "ar":  "نعم",
+                "hu":  "Igen"
+            },
+    "No":  {
+               "ar":  "لا",
+               "hu":  "Nem"
+           },
+    "Unable to load reviews.":  {
+                                    "ar":  "تعذر تحميل المراجعات.",
+                                    "hu":  "Az ellenőrzések nem tölthetők be."
+                                },
+    "Unable to load review.":  {
+                                   "ar":  "تعذر تحميل المراجعة.",
+                                   "hu":  "Az ellenőrzés nem tölthető be."
+                               },
+    "Unable to start review.":  {
+                                    "ar":  "تعذر بدء المراجعة.",
+                                    "hu":  "Az ellenőrzés nem indítható."
+                                },
+    "Unable to update review.":  {
+                                     "ar":  "تعذر تحديث المراجعة.",
+                                     "hu":  "Az ellenőrzés nem frissíthető."
+                                 },
+    "Unable to export review.":  {
+                                     "ar":  "تعذر تصدير المراجعة.",
+                                     "hu":  "Az ellenőrzés nem exportálható."
+                                 }
+}

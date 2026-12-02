@@ -1,0 +1,266 @@
+{
+    "People":  {
+                   "ar":  "الموظفون",
+                   "hu":  "Munkatársak"
+               },
+    "Org hierarchy":  {
+                          "ar":  "التسلسل التنظيمي",
+                          "hu":  "Szervezeti hierarchia"
+                      },
+    "Organization hierarchy":  {
+                                   "ar":  "التسلسل التنظيمي",
+                                   "hu":  "Szervezeti hierarchia"
+                               },
+    "Maintain reporting units, leadership, and structural relationships.":  {
+                                                                                "ar":  "إدارة الوحدات التنظيمية والقيادة والعلاقات الهيكلية.",
+                                                                                "hu":  "Szervezeti egységek, vezetők és szerkezeti kapcsolatok kezelése."
+                                                                            },
+    "Your organization is resolved from the signed-in account":  {
+                                                                     "ar":  "تُحدَّد مؤسستك من الحساب المسجّل دخوله",
+                                                                     "hu":  "A szervezetet a bejelentkezett fiók határozza meg"
+                                                                 },
+    "Secure workspace":  {
+                             "ar":  "مساحة عمل آمنة",
+                             "hu":  "Biztonságos munkaterület"
+                         },
+    "Local development":  {
+                              "ar":  "تطوير محلي",
+                              "hu":  "Helyi fejlesztés"
+                          },
+    "Add unit":  {
+                     "ar":  "إضافة وحدة",
+                     "hu":  "Egység hozzáadása"
+                 },
+    "Structure summary":  {
+                              "ar":  "ملخص الهيكل",
+                              "hu":  "Szerkezet összesítése"
+                          },
+    "Organization units":  {
+                               "ar":  "الوحدات التنظيمية",
+                               "hu":  "Szervezeti egységek"
+                           },
+    "Direct assignments":  {
+                               "ar":  "التعيينات المباشرة",
+                               "hu":  "Közvetlen hozzárendelések"
+                           },
+    "Assigned leaders":  {
+                             "ar":  "القادة المعيّنون",
+                             "hu":  "Kijelölt vezetők"
+                         },
+    "Organization structure":  {
+                                   "ar":  "الهيكل التنظيمي",
+                                   "hu":  "Szervezeti felépítés"
+                               },
+    "Structure":  {
+                      "ar":  "الهيكل",
+                      "hu":  "Felépítés"
+                  },
+    "Select a unit to inspect its place in the organization.":  {
+                                                                    "ar":  "اختر وحدة للاطلاع على موقعها في المؤسسة.",
+                                                                    "hu":  "Válasszon egységet a szervezetben betöltött helyének megtekintéséhez."
+                                                                },
+    "Refresh hierarchy":  {
+                              "ar":  "تحديث التسلسل التنظيمي",
+                              "hu":  "Hierarchia frissítése"
+                          },
+    "Dismiss error":  {
+                          "ar":  "إغلاق رسالة الخطأ",
+                          "hu":  "Hibaüzenet bezárása"
+                      },
+    "Structure unavailable":  {
+                                  "ar":  "الهيكل غير متاح",
+                                  "hu":  "A szervezeti felépítés nem érhető el"
+                              },
+    "Try again":  {
+                      "ar":  "حاول مجددًا",
+                      "hu":  "Újrapróbálás"
+                  },
+    "No structure yet":  {
+                             "ar":  "لا يوجد هيكل بعد",
+                             "hu":  "Még nincs szervezeti felépítés"
+                         },
+    "Add the organization root to begin the hierarchy.":  {
+                                                              "ar":  "أضف الوحدة الجذرية للمؤسسة لبدء التسلسل التنظيمي.",
+                                                              "hu":  "A hierarchia létrehozásához adja hozzá a szervezeti gyökéregységet."
+                                                          },
+    "Add root unit":  {
+                          "ar":  "إضافة وحدة جذرية",
+                          "hu":  "Gyökéregység hozzáadása"
+                      },
+    "Organization":  {
+                         "ar":  "المؤسسة",
+                         "hu":  "Szervezet"
+                     },
+    "Division":  {
+                     "ar":  "القطاع",
+                     "hu":  "Főosztály"
+                 },
+    "Department":  {
+                       "ar":  "القسم",
+                       "hu":  "Osztály"
+                   },
+    "Unit":  {
+                 "ar":  "الوحدة",
+                 "hu":  "Egység"
+             },
+    "Team":  {
+                 "ar":  "الفريق",
+                 "hu":  "Csapat"
+             },
+    "Position":  {
+                     "ar":  "المنصب",
+                     "hu":  "Pozíció"
+                 },
+    " - Leader unassigned":  {
+                                 "ar":  " - لم يُعيّن قائد",
+                                 "hu":  " - Nincs kijelölt vezető"
+                             },
+    "Select a unit":  {
+                          "ar":  "اختر وحدة",
+                          "hu":  "Válasszon egységet"
+                      },
+    "Choose a node to inspect its reporting details.":  {
+                                                            "ar":  "اختر عقدة للاطلاع على تفاصيل ارتباطاتها التنظيمية.",
+                                                            "hu":  "Válasszon csomópontot a szervezeti kapcsolatok megtekintéséhez."
+                                                        },
+    "Reports within {name}":  {
+                                  "ar":  "تتبع الوحدة: {name}",
+                                  "hu":  "Felettes egység: {name}"
+                              },
+    "Organization root":  {
+                              "ar":  "جذر المؤسسة",
+                              "hu":  "Szervezeti gyökéregység"
+                          },
+    "Unit head":  {
+                      "ar":  "رئيس الوحدة",
+                      "hu":  "Egységvezető"
+                  },
+    "Unassigned":  {
+                       "ar":  "غير معيّن",
+                       "hu":  "Nincs hozzárendelve"
+                   },
+    "Parent unit":  {
+                        "ar":  "الوحدة الأم",
+                        "hu":  "Felettes egység"
+                    },
+    "None":  {
+                 "ar":  "لا يوجد",
+                 "hu":  "Nincs"
+             },
+    "Direct employees":  {
+                             "ar":  "الموظفون المباشرون",
+                             "hu":  "Közvetlen munkavállalók"
+                         },
+    "Child units":  {
+                        "ar":  "الوحدات الفرعية",
+                        "hu":  "Alárendelt egységek"
+                    },
+    "Add child":  {
+                      "ar":  "إضافة وحدة فرعية",
+                      "hu":  "Alárendelt egység hozzáadása"
+                  },
+    "Edit":  {
+                 "ar":  "تعديل",
+                 "hu":  "Szerkesztés"
+             },
+    "Delete":  {
+                   "ar":  "حذف",
+                   "hu":  "Törlés"
+               },
+    "Move child units and employees before deleting this unit.":  {
+                                                                      "ar":  "انقل الوحدات الفرعية والموظفين قبل حذف هذه الوحدة.",
+                                                                      "hu":  "Az egység törlése előtt helyezze át az alárendelt egységeket és a munkavállalókat."
+                                                                  },
+    "Organization access is resolved from the signed-in account.":  {
+                                                                        "ar":  "يُحدَّد الوصول إلى المؤسسة من الحساب المسجّل دخوله.",
+                                                                        "hu":  "A szervezethez való hozzáférést a bejelentkezett fiók határozza meg."
+                                                                    },
+    "{name} was deleted.":  {
+                                "ar":  "تم حذف {name}.",
+                                "hu":  "{name} törölve."
+                            },
+    "{name} was added.":  {
+                              "ar":  "تمت إضافة {name}.",
+                              "hu":  "{name} hozzáadva."
+                          },
+    "{name} was updated.":  {
+                                "ar":  "تم تحديث {name}.",
+                                "hu":  "{name} frissítve."
+                            },
+    "Delete {name}?":  {
+                           "ar":  "هل تريد حذف {name}؟",
+                           "hu":  "Törli ezt az egységet: {name}?"
+                       },
+    "This removes the unit from the organization structure. It cannot contain child units or employees.":  {
+                                                                                                               "ar":  "يؤدي هذا إلى إزالة الوحدة من الهيكل التنظيمي. يجب ألا تحتوي على وحدات فرعية أو موظفين.",
+                                                                                                               "hu":  "Ez eltávolítja az egységet a szervezeti felépítésből. Nem tartalmazhat alárendelt egységeket vagy munkavállalókat."
+                                                                                                           },
+    "Cancel":  {
+                   "ar":  "إلغاء",
+                   "hu":  "Mégse"
+               },
+    "Deleting...":  {
+                        "ar":  "جارٍ الحذف...",
+                        "hu":  "Törlés..."
+                    },
+    "Delete unit":  {
+                        "ar":  "حذف الوحدة",
+                        "hu":  "Egység törlése"
+                    },
+    "Organization structure could not be loaded.":  {
+                                                        "ar":  "تعذر تحميل الهيكل التنظيمي.",
+                                                        "hu":  "A szervezeti felépítés nem tölthető be."
+                                                    },
+    "The organization unit could not be deleted.":  {
+                                                        "ar":  "تعذر حذف الوحدة التنظيمية.",
+                                                        "hu":  "A szervezeti egység nem törölhető."
+                                                    },
+    "Edit organization unit":  {
+                                   "ar":  "تعديل الوحدة التنظيمية",
+                                   "hu":  "Szervezeti egység szerkesztése"
+                               },
+    "Add organization unit":  {
+                                  "ar":  "إضافة وحدة تنظيمية",
+                                  "hu":  "Szervezeti egység hozzáadása"
+                              },
+    "Define one node in the reporting structure.":  {
+                                                        "ar":  "حدّد عقدة واحدة في الهيكل التنظيمي.",
+                                                        "hu":  "Határozzon meg egy csomópontot a szervezeti felépítésben."
+                                                    },
+    "Close":  {
+                  "ar":  "إغلاق",
+                  "hu":  "Bezárás"
+              },
+    "Name":  {
+                 "ar":  "الاسم",
+                 "hu":  "Név"
+             },
+    "Type":  {
+                 "ar":  "النوع",
+                 "hu":  "Típus"
+             },
+    "Root level":  {
+                       "ar":  "المستوى الجذري",
+                       "hu":  "Gyökérszint"
+                   },
+    "Select parent":  {
+                          "ar":  "اختيار الوحدة الأم",
+                          "hu":  "Felettes egység kiválasztása"
+                      },
+    "Saving...":  {
+                      "ar":  "جارٍ الحفظ...",
+                      "hu":  "Mentés..."
+                  },
+    "Save changes":  {
+                         "ar":  "حفظ التغييرات",
+                         "hu":  "Módosítások mentése"
+                     },
+    "Options could not be loaded.":  {
+                                         "ar":  "تعذر تحميل الخيارات.",
+                                         "hu":  "A választási lehetőségek nem tölthetők be."
+                                     },
+    "The organization unit could not be saved.":  {
+                                                      "ar":  "تعذر حفظ الوحدة التنظيمية.",
+                                                      "hu":  "A szervezeti egység nem menthető."
+                                                  }
+}

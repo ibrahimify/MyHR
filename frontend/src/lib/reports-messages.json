@@ -1,0 +1,234 @@
+{
+  "Settings / Reports": {
+    "ar": "الإعدادات / التقارير",
+    "hu": "Beállítások / Jelentések"
+  },
+  "Yearly reports": {
+    "ar": "التقارير السنوية",
+    "hu": "Éves jelentések"
+  },
+  "Review workforce activity and export an administrator report.": {
+    "ar": "راجع نشاط القوى العاملة وصدّر تقريرًا إداريًا.",
+    "hu": "Tekintse át a munkaerő-állomány tevékenységét, és exportáljon rendszergazdai jelentést."
+  },
+  "Year": {
+    "ar": "السنة",
+    "hu": "Év"
+  },
+  "Report type": {
+    "ar": "نوع التقرير",
+    "hu": "Jelentés típusa"
+  },
+  "Full workforce": {
+    "ar": "القوى العاملة الكاملة",
+    "hu": "Teljes munkaerő-állomány"
+  },
+  "Executive": {
+    "ar": "تنفيذي",
+    "hu": "Vezetői"
+  },
+  "Audit summary": {
+    "ar": "ملخص التدقيق",
+    "hu": "Naplóösszesítés"
+  },
+  "Organization unit": {
+    "ar": "الوحدة التنظيمية",
+    "hu": "Szervezeti egység"
+  },
+  "All units": {
+    "ar": "جميع الوحدات",
+    "hu": "Minden egység"
+  },
+  "Title": {
+    "ar": "المسمى الوظيفي",
+    "hu": "Beosztás"
+  },
+  "All titles": {
+    "ar": "جميع المسميات الوظيفية",
+    "hu": "Minden beosztás"
+  },
+  "Employee status": {
+    "ar": "حالة الموظف",
+    "hu": "Munkavállalói állapot"
+  },
+  "All statuses": {
+    "ar": "جميع الحالات",
+    "hu": "Minden állapot"
+  },
+  "Active": {
+    "ar": "نشط",
+    "hu": "Aktív"
+  },
+  "Inactive": {
+    "ar": "غير نشط",
+    "hu": "Inaktív"
+  },
+  "Preparing...": {
+    "ar": "جارٍ الإعداد...",
+    "hu": "Előkészítés..."
+  },
+  "Prepare report": {
+    "ar": "إعداد التقرير",
+    "hu": "Jelentés előkészítése"
+  },
+  "Headcount and salary reflect current employee records; activity reflects the selected year. Employee filters apply to workforce and personnel activity. Audit totals remain organization-wide.": {
+    "ar": "تعكس أعداد الموظفين والرواتب السجلات الحالية؛ ويعكس النشاط السنة المحددة. تنطبق فلاتر الموظفين على القوى العاملة ونشاط شؤون الموظفين. تظل إجماليات التدقيق على مستوى المؤسسة.",
+    "hu": "A létszám és a bérek az aktuális munkavállalói adatokat tükrözik; a tevékenység a kiválasztott évre vonatkozik. A munkavállalói szűrők az állományra és a személyügyi tevékenységre érvényesek. A naplóösszesítések a teljes szervezetre vonatkoznak."
+  },
+  "Department breakdown": {
+    "ar": "التوزيع حسب الأقسام",
+    "hu": "Részlegenkénti bontás"
+  },
+  "Department": {
+    "ar": "القسم",
+    "hu": "Részleg"
+  },
+  "Employees": {
+    "ar": "الموظفون",
+    "hu": "Munkavállalók"
+  },
+  "Average Salary": {
+    "ar": "متوسط الراتب",
+    "hu": "Átlagbér"
+  },
+  "Level breakdown": {
+    "ar": "التوزيع حسب المستويات",
+    "hu": "Beosztásonkénti bontás"
+  },
+  "Level": {
+    "ar": "المستوى",
+    "hu": "Beosztási szint"
+  },
+  "Name": {
+    "ar": "الاسم",
+    "hu": "Név"
+  },
+  "Salary range": {
+    "ar": "نطاق الراتب",
+    "hu": "Bérsáv"
+  },
+  "Monthly activity": {
+    "ar": "النشاط الشهري",
+    "hu": "Havi tevékenység"
+  },
+  "Month": {
+    "ar": "الشهر",
+    "hu": "Hónap"
+  },
+  "Promotions": {
+    "ar": "الترقيات",
+    "hu": "Előléptetések"
+  },
+  "Increments": {
+    "ar": "الزيادات",
+    "hu": "Béremelések"
+  },
+  "Commendations": {
+    "ar": "الإشادات",
+    "hu": "Dicséretek"
+  },
+  "Sanctions": {
+    "ar": "العقوبات",
+    "hu": "Szankciók"
+  },
+  "Category": {
+    "ar": "الفئة",
+    "hu": "Kategória"
+  },
+  "Events": {
+    "ar": "الأحداث",
+    "hu": "Események"
+  },
+  "Most recent action": {
+    "ar": "أحدث إجراء",
+    "hu": "Legutóbbi művelet"
+  },
+  "Headcount": {
+    "ar": "عدد الموظفين",
+    "hu": "Létszám"
+  },
+  "New Hires": {
+    "ar": "التعيينات الجديدة",
+    "hu": "Új belépők"
+  },
+  "Salary Increments": {
+    "ar": "زيادات الرواتب",
+    "hu": "Béremelések"
+  },
+  "Other Track": {
+    "ar": "مسار آخر",
+    "hu": "Egyéb előmeneteli út"
+  },
+  "Audit Events": {
+    "ar": "أحداث التدقيق",
+    "hu": "Naplóesemények"
+  },
+  "Base Payroll": {
+    "ar": "إجمالي الرواتب الأساسية",
+    "hu": "Alapbérköltség"
+  },
+  "Salary Increase Added": {
+    "ar": "الزيادة المضافة للرواتب",
+    "hu": "Hozzáadott béremelés"
+  },
+  "Active Sanctions": {
+    "ar": "العقوبات النشطة",
+    "hu": "Aktív szankciók"
+  },
+  "Active Employees": {
+    "ar": "الموظفون النشطون",
+    "hu": "Aktív munkavállalók"
+  },
+  "Joined during year": {
+    "ar": "انضم خلال السنة",
+    "hu": "Az év során belépett"
+  },
+  "Approved in year": {
+    "ar": "اعتُمد خلال السنة",
+    "hu": "Az év során jóváhagyva"
+  },
+  "Issued in year": {
+    "ar": "صدر خلال السنة",
+    "hu": "Az év során kiadva"
+  },
+  "Annual increment only": {
+    "ar": "زيادة سنوية فقط",
+    "hu": "Csak éves béremelés"
+  },
+  "Immutable activity records": {
+    "ar": "سجلات نشاط غير قابلة للتعديل",
+    "hu": "Nem módosítható tevékenységi rekordok"
+  },
+  "Active base salary total": {
+    "ar": "إجمالي الرواتب الأساسية للموظفين النشطين",
+    "hu": "Aktív munkavállalók teljes alapbére"
+  },
+  "Active employee average": {
+    "ar": "متوسط الموظفين النشطين",
+    "hu": "Aktív munkavállalók átlaga"
+  },
+  "Increase added this year": {
+    "ar": "الزيادة المضافة هذا العام",
+    "hu": "Az idei hozzáadott béremelés"
+  },
+  "Open disciplinary actions": {
+    "ar": "إجراءات تأديبية مفتوحة",
+    "hu": "Nyitott fegyelmi ügyek"
+  },
+  "Report options could not be loaded.": {
+    "ar": "تعذر تحميل خيارات التقرير.",
+    "hu": "A jelentésbeállítások nem tölthetők be."
+  },
+  "Report could not be loaded.": {
+    "ar": "تعذر تحميل التقرير.",
+    "hu": "A jelentés nem tölthető be."
+  },
+  "Download failed.": {
+    "ar": "فشل التنزيل.",
+    "hu": "A letöltés sikertelen."
+  },
+  "Average salary": {
+    "ar": "متوسط الراتب",
+    "hu": "Átlagbér"
+  }
+}

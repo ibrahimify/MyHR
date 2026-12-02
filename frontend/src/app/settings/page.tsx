@@ -2,12 +2,26 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { RequireAuth } from "@/components/auth-provider";
+import { PromotionRulesPanel } from "@/components/promotion-rules-panel";
+import { ReportsPanel } from "@/components/reports-panel";
+import { TitlesPanel } from "@/components/titles-panel";
+import { useLanguage } from "@/components/language-provider";
 import { apiRequest } from "@/lib/api";
 
 type Settings = { name: string; subtitle: string; address: string; fiscal_start: string; timezone: string; revision: number };
 type User = { id: number; username: string; full_name: string; role: "admin" | "hr_officer"; is_active: boolean; linked: boolean; revision: string };
+type Tab = "general" | "salary" | "rules" | "reports" | "users";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "general", label: "General" },
+  { id: "salary", label: "Salary ranges" },
+  { id: "rules", label: "Promotion rules" },
+  { id: "reports", label: "Reports" },
+  { id: "users", label: "Users" },
+];
 export default function SettingsPage() { return <RequireAuth><Workspace /></RequireAuth>; }
 function Workspace() {
+  const { t } = useLanguage();
+  const [tab, setTab] = useState<Tab>("general");
   const [settings, setSettings] = useState<Settings | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [names, setNames] = useState<Record<number, string>>({});
@@ -47,13 +61,24 @@ function Workspace() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Invitation could not be created."); }
     finally { setBusy(false); }
   }
-  return <AppShell activePath="/settings"><header className="page-header"><div><p className="breadcrumb">System / Settings</p><h1>Organization settings</h1><p>Manage your organization and its linked accounts.</p></div></header>
-    {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
-    {settings && <><form className="recognition-history recognition-form" onSubmit={save}><h2>Organization information</h2>
-      {([["name", "Organization name"], ["subtitle", "Subtitle"], ["address", "Address"], ["fiscal_start", "Fiscal year start (MM-DD)"], ["timezone", "Timezone"]] as const).map(([key, label]) => <label key={key}>{label}<input required={key !== "address"} value={settings[key]} onChange={event => setSettings({ ...settings, [key]: event.target.value })} /></label>)}
-      <button className="button button-primary" disabled={busy}>Save organization settings</button></form>
-      <section className="recognition-history"><h2>Users</h2><p>Sign-in accounts are managed through Supabase Auth. Invitees sign in with their verified email to join this organization.</p>
-      <div className="report-table"><div><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><td><input aria-label={`Full name for ${user.username}`} maxLength={255} value={names[user.id] ?? user.full_name} onChange={event => setNames(current => ({...current, [user.id]: event.target.value}))} /><br /><small>{user.username}</small><br /><button className="button button-secondary" disabled={busy || !(names[user.id] ?? "").trim() || names[user.id] === user.full_name} onClick={() => void update(user, { full_name: names[user.id].trim() })}>Save name</button></td><td><select aria-label={`Role for ${user.username}`} value={user.role} disabled={busy} onChange={event => void update(user, { role: event.target.value as User["role"] })}><option value="admin">Administrator</option><option value="hr_officer">HR officer</option></select></td><td>{user.is_active ? "Active" : "Inactive"}{!user.linked && " · Not linked"}</td><td><button className="button button-secondary" disabled={busy} onClick={() => void update(user, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Reactivate"}</button></td></tr>)}</tbody></table></div></div></section>
-      <form className="recognition-history recognition-form" onSubmit={invite}><h2>Invite a user</h2><p>Create a single-use link and share it with the intended user. It expires in 48 hours.</p><label>Email<input name="email" type="email" required maxLength={255} /></label><label>Full name<input name="full_name" required maxLength={255} /></label><label>Role<select name="role"><option value="hr_officer">HR officer</option><option value="admin">Administrator</option></select></label><button className="button button-primary" disabled={busy}>Create invitation</button>{invitation && <label>Invitation link<input readOnly value={invitation} onFocus={event => event.currentTarget.select()} /></label>}</form></>}
+  return <AppShell activePath="/settings"><header className="page-header"><div><p className="breadcrumb">{t("System / Settings")}</p><h1>{t("Organization settings")}</h1><p>{t("Manage your organization and its linked accounts.")}</p></div></header>
+    <div className="progression-tabs" role="tablist" aria-label={t("Settings sections")}>{TABS.map(({ id, label }) => <button key={id} role="tab" aria-selected={tab === id} aria-controls="settings-panel" id={`settings-tab-${id}`} onClick={() => setTab(id)}>{t(label)}</button>)}</div>
+    <section role="tabpanel" id="settings-panel" aria-labelledby={`settings-tab-${tab}`}>
+      {tab === "general" && <>
+        {error && <p role="alert">{t(error)}</p>}{message && <p role="status">{t(message)}</p>}
+        {settings && <form className="recognition-history recognition-form" onSubmit={save}><h2>{t("Organization information")}</h2>
+          {([["name", "Organization name"], ["subtitle", "Subtitle"], ["address", "Address"], ["fiscal_start", "Fiscal year start (MM-DD)"], ["timezone", "Timezone"]] as const).map(([key, label]) => <label key={key}>{t(label)}<input required={key !== "address"} value={settings[key]} onChange={event => setSettings({ ...settings, [key]: event.target.value })} /></label>)}
+          <button className="button button-primary" disabled={busy}>{t("Save organization settings")}</button></form>}
+      </>}
+      {tab === "salary" && <TitlesPanel />}
+      {tab === "rules" && settings && <PromotionRulesPanel />}
+      {tab === "reports" && <ReportsPanel />}
+      {tab === "users" && <>
+        {error && <p role="alert">{t(error)}</p>}{message && <p role="status">{t(message)}</p>}
+        {settings && <><section className="recognition-history"><h2>{t("Users")}</h2><p>{t("Sign-in accounts are managed through Supabase Auth. Invitees sign in with their verified email to join this organization.")}</p>
+          <div className="report-table"><div><table><thead><tr><th>{t("User")}</th><th>{t("Role")}</th><th>{t("Status")}</th><th>{t("Action")}</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><td><input aria-label={t("Full name for {username}", { username: user.username })} maxLength={255} value={names[user.id] ?? user.full_name} onChange={event => setNames(current => ({...current, [user.id]: event.target.value}))} /><br /><small>{user.username}</small><br /><button className="button button-secondary" disabled={busy || !(names[user.id] ?? "").trim() || names[user.id] === user.full_name} onClick={() => void update(user, { full_name: names[user.id].trim() })}>{t("Save name")}</button></td><td><select aria-label={t("Role for {username}", { username: user.username })} value={user.role} disabled={busy} onChange={event => void update(user, { role: event.target.value as User["role"] })}><option value="admin">{t("Administrator")}</option><option value="hr_officer">{t("HR officer")}</option></select></td><td>{t(user.is_active ? "Active" : "Inactive")}{!user.linked && <> · {t("Not linked")}</>}</td><td><button className="button button-secondary" disabled={busy} onClick={() => void update(user, { is_active: !user.is_active })}>{t(user.is_active ? "Deactivate" : "Reactivate")}</button></td></tr>)}</tbody></table></div></div></section>
+        <form className="recognition-history recognition-form" onSubmit={invite}><h2>{t("Invite a user")}</h2><p>{t("Create a single-use link and share it with the intended user. It expires in 48 hours.")}</p><label>{t("Email")}<input name="email" type="email" dir="ltr" required maxLength={255} /></label><label>{t("Full name")}<input name="full_name" required maxLength={255} /></label><label>{t("Role")}<select name="role"><option value="hr_officer">{t("HR officer")}</option><option value="admin">{t("Administrator")}</option></select></label><button className="button button-primary" disabled={busy}>{t("Create invitation")}</button>{invitation && <label>{t("Invitation link")}<input dir="ltr" readOnly value={invitation} onFocus={event => event.currentTarget.select()} /></label>}</form></>}
+      </>}
+    </section>
   </AppShell>;
 }

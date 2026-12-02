@@ -1,0 +1,298 @@
+{
+    "Data / Import":  {
+                          "ar":  "البيانات / الاستيراد",
+                          "hu":  "Adatok / Importálás"
+                      },
+    "Import employees":  {
+                             "ar":  "استيراد الموظفين",
+                             "hu":  "Munkavállalók importálása"
+                         },
+    "Validate onboarding data, then follow each row as it imports in the background.":  {
+                                                                                            "ar":  "تحقق من بيانات الانضمام، ثم تابع كل صف أثناء استيراده في الخلفية.",
+                                                                                            "hu":  "Ellenőrizze a beléptetési adatokat, majd kövesse az egyes sorok háttérben zajló importálását."
+                                                                                        },
+    "Inactive uploads expire after {uploadDays} days. Saved row results are purged after {resultDays} days; audit entries and counts remain.":  {
+                                                                                                                                                    "ar":  "تنتهي صلاحية الملفات المرفوعة غير النشطة بعد {uploadDays} أيام. تُحذف نتائج الصفوف المحفوظة بعد {resultDays} أيام؛ وتبقى إدخالات التدقيق والأعداد.",
+                                                                                                                                                    "hu":  "Az inaktív feltöltések {uploadDays} nap után lejárnak. A mentett soreredmények {resultDays} nap után törlődnek; a naplóbejegyzések és a számlálók megmaradnak."
+                                                                                                                                                },
+    "Automatic restart recovery is enabled.":  {
+                                                   "ar":  "الاستعادة التلقائية بعد إعادة التشغيل مفعّلة.",
+                                                   "hu":  "Az újraindítás utáni automatikus helyreállítás engedélyezett."
+                                               },
+    "Automatic recovery is disabled in this environment.":  {
+                                                                "ar":  "الاستعادة التلقائية معطّلة في هذه البيئة.",
+                                                                "hu":  "Az automatikus helyreállítás ebben a környezetben le van tiltva."
+                                                            },
+    "Loading import workspace...":  {
+                                        "ar":  "جارٍ تحميل مساحة الاستيراد...",
+                                        "hu":  "Importálási munkaterület betöltése..."
+                                    },
+    "1. Prepare employee data":  {
+                                     "ar":  "1. إعداد بيانات الموظفين",
+                                     "hu":  "1. Munkavállalói adatok előkészítése"
+                                 },
+    "Download CSV template":  {
+                                  "ar":  "تنزيل قالب CSV",
+                                  "hu":  "CSV-sablon letöltése"
+                              },
+    "Download XLSX template":  {
+                                   "ar":  "تنزيل قالب XLSX",
+                                   "hu":  "XLSX-sablon letöltése"
+                               },
+    "Template format":  {
+                            "ar":  "تنسيق القالب",
+                            "hu":  "Sablon formátuma"
+                        },
+    "Desktop onboarding":  {
+                               "ar":  "إعداد الموظفين في تطبيق سطح المكتب",
+                               "hu":  "Asztali beléptetés"
+                           },
+    "Existing relationship IDs":  {
+                                      "ar":  "معرّفات العلاقات الحالية",
+                                      "hu":  "Meglévő kapcsolatazonosítók"
+                                  },
+    "CSV or XLSX, up to 500 rows and 1 MB. Onboarding requires first_name, last_name, department, degree, position, join_date (YYYY-MM-DD) and base_salary. Degree selects the starting title; named division/department/unit/team paths are created. Alternatively, supply title_id and existing relationship IDs. Blank optional fields are omitted.":  {
+                                                                                                                                                                                                                                                                                                                                                              "ar":  "CSV أو XLSX بحد أقصى 500 صف و1 MB. يتطلب الإعداد first_name وlast_name وdepartment وdegree وposition وjoin_date (YYYY-MM-DD) وbase_salary. يحدد المؤهل المسمى الوظيفي الابتدائي؛ وتُنشأ المسارات المسماة division/department/unit/team. أو يمكنك تقديم title_id ومعرّفات العلاقات الحالية. تُحذف الحقول الاختيارية الفارغة.",
+                                                                                                                                                                                                                                                                                                                                                              "hu":  "CSV vagy XLSX, legfeljebb 500 sor és 1 MB. A beléptetéshez szükséges: first_name, last_name, department, degree, position, join_date (YYYY-MM-DD) és base_salary. A végzettség választja ki a kezdő beosztást; a megnevezett division/department/unit/team útvonalak létrejönnek. Másik lehetőségként adja meg a title_id értéket és a meglévő kapcsolatazonosítókat. Az üres, nem kötelező mezők kimaradnak."
+                                                                                                                                                                                                                                                                                                                                                          },
+    "Supply a unique employee_id or receive an atomic reference. Managers can appear anywhere in the file: use manager_employee_id or manager_work_email. Missing, inactive, ambiguous and cyclic manager references are rejected. Existing employees are never overwritten. Optional commendation, sanction and performance-history columns retain desktop onboarding behavior; all row writes commit together.":  {
+                                                                                                                                                                                                                                                                                                                                                                                                                        "ar":  "قدّم employee_id فريدًا أو احصل على مرجع يُخصَّص ذريًا. يمكن أن يظهر المديرون في أي موضع بالملف: استخدم manager_employee_id أو manager_work_email. تُرفض مراجع المديرين المفقودة أو غير النشطة أو الملتبسة أو الدائرية. لا تُستبدل بيانات الموظفين الحاليين أبدًا. تحتفظ أعمدة الإشادات والعقوبات وسجل الأداء الاختيارية بسلوك الإعداد في تطبيق سطح المكتب؛ وتُحفظ جميع عمليات كتابة الصف الواحد معًا.",
+                                                                                                                                                                                                                                                                                                                                                                                                                        "hu":  "Adjon meg egyedi employee_id értéket, vagy a rendszer atomikus hivatkozást oszt ki. A vezetők bárhol szerepelhetnek a fájlban: használja a manager_employee_id vagy manager_work_email mezőt. A hiányzó, inaktív, nem egyértelmű és körkörös vezetői hivatkozásokat a rendszer elutasítja. A meglévő munkavállalók soha nem íródnak felül. A nem kötelező dicséret-, szankció- és teljesítményelőzmény-oszlopok megtartják az asztali beléptetés működését; egy sor minden módosítása együtt kerül véglegesítésre."
+                                                                                                                                                                                                                                                                                                                                                                                                                    },
+    "Relationship IDs for this organization":  {
+                                                   "ar":  "معرّفات العلاقات لهذه المؤسسة",
+                                                   "hu":  "A szervezet kapcsolatazonosítói"
+                                               },
+    "Titles (title_id)":  {
+                              "ar":  "المسميات الوظيفية (title_id)",
+                              "hu":  "Beosztások (title_id)"
+                          },
+    "Organization units (org_unit_id)":  {
+                                             "ar":  "الوحدات التنظيمية (org_unit_id)",
+                                             "hu":  "Szervezeti egységek (org_unit_id)"
+                                         },
+    "Managers (reports_to_id)":  {
+                                     "ar":  "المديرون (reports_to_id)",
+                                     "hu":  "Vezetők (reports_to_id)"
+                                 },
+    "Employee CSV or XLSX":  {
+                                 "ar":  "ملف الموظفين CSV أو XLSX",
+                                 "hu":  "Munkavállalói CSV vagy XLSX"
+                             },
+    "Validate file":  {
+                          "ar":  "التحقق من الملف",
+                          "hu":  "Fájl ellenőrzése"
+                      },
+    "2. Review validation":  {
+                                 "ar":  "2. مراجعة نتائج التحقق",
+                                 "hu":  "2. Ellenőrzési eredmények áttekintése"
+                             },
+    "{valid} of {total} rows valid at preview. Relationships and duplicates are checked again during import.":  {
+                                                                                                                    "ar":  "عدد الصفوف الصالحة في المعاينة: {valid} من {total}. تُفحص العلاقات والتكرارات مجددًا أثناء الاستيراد.",
+                                                                                                                    "hu":  "Az előnézetben {total} sorból {valid} érvényes. A kapcsolatok és az ismétlődések importáláskor újra ellenőrzésre kerülnek."
+                                                                                                                },
+    "Import valid rows independently. Successful rows stay committed when another row fails.":  {
+                                                                                                    "ar":  "استيراد الصفوف الصالحة بشكل مستقل. تبقى الصفوف الناجحة محفوظة عندما يفشل صف آخر.",
+                                                                                                    "hu":  "Érvényes sorok egymástól független importálása. A sikeres sorok mentve maradnak akkor is, ha egy másik sor hibás."
+                                                                                                },
+    "Start background import":  {
+                                    "ar":  "بدء الاستيراد في الخلفية",
+                                    "hu":  "Háttérimportálás indítása"
+                                },
+    "Recent import jobs":  {
+                               "ar":  "مهام الاستيراد الأخيرة",
+                               "hu":  "Legutóbbi importálási feladatok"
+                           },
+    "{total} jobs / Page {page}. Select a job to inspect results and poll its progress.":  {
+                                                                                               "ar":  "{total} مهام / الصفحة {page}. اختر مهمة لفحص نتائجها ومتابعة تقدمها.",
+                                                                                               "hu":  "{total} feladat / {page}. oldal. Válasszon feladatot az eredmények és az előrehaladás követéséhez."
+                                                                                           },
+    "No import jobs yet.":  {
+                                "ar":  "لا توجد مهام استيراد بعد.",
+                                "hu":  "Még nincs importálási feladat."
+                            },
+    "Inspect import {id}":  {
+                                "ar":  "فحص الاستيراد {id}",
+                                "hu":  "Importálás megtekintése: {id}"
+                            },
+    "Import job pages":  {
+                             "ar":  "صفحات مهام الاستيراد",
+                             "hu":  "Importálási feladatok lapjai"
+                         },
+    "Previous jobs":  {
+                          "ar":  "المهام السابقة",
+                          "hu":  "Előző feladatok"
+                      },
+    "Next jobs":  {
+                      "ar":  "المهام التالية",
+                      "hu":  "Következő feladatok"
+                  },
+    "Import job status":  {
+                              "ar":  "حالة مهمة الاستيراد",
+                              "hu":  "Importálási feladat állapota"
+                          },
+    "Import progress":  {
+                            "ar":  "تقدم الاستيراد",
+                            "hu":  "Importálás előrehaladása"
+                        },
+    "Job {id}":  {
+                     "ar":  "المهمة {id}",
+                     "hu":  "Feladat: {id}"
+                 },
+    "{state} · {processed}/{total} processed · {succeeded} imported · {failed} invalid":  {
+                                                                                              "ar":  "{state} · تمت معالجة {processed}/{total} · تم استيراد {succeeded} · غير صالح {failed}",
+                                                                                              "hu":  "{state} · {processed}/{total} feldolgozva · {succeeded} importálva · {failed} érvénytelen"
+                                                                                          },
+    "Each result is saved with its employee and audit entry. Interrupted jobs resume from the last saved row. Completed invalid rows are not retried; correct them and submit a new file.":  {
+                                                                                                                                                                                                 "ar":  "تُحفظ كل نتيجة مع الموظف وإدخال التدقيق. تُستأنف المهام المتوقفة من آخر صف محفوظ. لا تُعاد محاولة الصفوف غير الصالحة التي اكتملت معالجتها؛ صححها وقدّم ملفًا جديدًا.",
+                                                                                                                                                                                                 "hu":  "Minden eredmény a munkavállalóval és a naplóbejegyzéssel együtt kerül mentésre. A megszakadt feladatok az utolsó mentett sortól folytatódnak. A már feldolgozott érvénytelen sorok nem kerülnek újrapróbálásra; javítsa őket, és küldjön be új fájlt."
+                                                                                                                                                                                             },
+    "Resume stalled import":  {
+                                  "ar":  "استئناف الاستيراد المتوقف",
+                                  "hu":  "Elakadt importálás folytatása"
+                              },
+    "Jobs recover automatically after a restart or temporary worker interruption.":  {
+                                                                                         "ar":  "تُستعاد المهام تلقائيًا بعد إعادة التشغيل أو توقف عامل المعالجة مؤقتًا.",
+                                                                                         "hu":  "A feladatok újraindítás vagy a feldolgozó átmeneti megszakadása után automatikusan helyreállnak."
+                                                                                     },
+    "Automatic recovery is disabled in this environment. Use manual resume for interrupted jobs.":  {
+                                                                                                        "ar":  "الاستعادة التلقائية معطّلة في هذه البيئة. استأنف المهام المتوقفة يدويًا.",
+                                                                                                        "hu":  "Az automatikus helyreállítás ebben a környezetben le van tiltva. A megszakadt feladatokat kézzel folytassa."
+                                                                                                    },
+    "Automatic recovery status is unavailable. Use manual resume for interrupted jobs.":  {
+                                                                                              "ar":  "حالة الاستعادة التلقائية غير متاحة. استأنف المهام المتوقفة يدويًا.",
+                                                                                              "hu":  "Az automatikus helyreállítás állapota nem érhető el. A megszakadt feladatokat kézzel folytassa."
+                                                                                          },
+    "Manual resume requires the submitting administrator; cancellation is available to an organization administrator and preserves all committed employees.":  {
+                                                                                                                                                                   "ar":  "يتطلب الاستئناف اليدوي المسؤول الذي قدّم المهمة؛ ويمكن لمسؤول المؤسسة إلغاء المهمة مع الاحتفاظ بجميع الموظفين المحفوظين.",
+                                                                                                                                                                   "hu":  "A kézi folytatáshoz a beküldő rendszergazda szükséges; a megszakítást a szervezet rendszergazdája végezheti el, és minden mentett munkavállaló megmarad."
+                                                                                                                                                               },
+    "Cancel remaining rows":  {
+                                  "ar":  "إلغاء الصفوف المتبقية",
+                                  "hu":  "Hátralévő sorok megszakítása"
+                              },
+    "Purge saved row details":  {
+                                    "ar":  "حذف تفاصيل الصفوف المحفوظة",
+                                    "hu":  "Mentett sorrészletek törlése"
+                                },
+    "Download row results":  {
+                                 "ar":  "تنزيل نتائج الصفوف",
+                                 "hu":  "Soreredmények letöltése"
+                             },
+    "Saved row details have been purged. Audit entries, counts and request identity are retained.":  {
+                                                                                                         "ar":  "حُذفت تفاصيل الصفوف المحفوظة. تُحتفظ بإدخالات التدقيق والأعداد وهوية الطلب.",
+                                                                                                         "hu":  "A mentett sorrészletek törlődtek. A naplóbejegyzések, számlálók és a kérés azonossága megmaradnak."
+                                                                                                     },
+    "Row":  {
+                "ar":  "الصف",
+                "hu":  "Sor"
+            },
+    "Employee / reference":  {
+                                 "ar":  "الموظف / المرجع",
+                                 "hu":  "Munkavállaló / hivatkozás"
+                             },
+    "Status":  {
+                   "ar":  "الحالة",
+                   "hu":  "Állapot"
+               },
+    "Details":  {
+                    "ar":  "التفاصيل",
+                    "hu":  "Részletek"
+                },
+    "Saved":  {
+                  "ar":  "محفوظ",
+                  "hu":  "Mentve"
+              },
+    "Ready":  {
+                  "ar":  "جاهز",
+                  "hu":  "Kész"
+              },
+    "queued":  {
+                   "ar":  "في قائمة الانتظار",
+                   "hu":  "sorban áll"
+               },
+    "running":  {
+                    "ar":  "قيد التشغيل",
+                    "hu":  "folyamatban"
+                },
+    "completed":  {
+                      "ar":  "مكتمل",
+                      "hu":  "befejezve"
+                  },
+    "completed with errors":  {
+                                  "ar":  "مكتمل مع أخطاء",
+                                  "hu":  "hibákkal befejezve"
+                              },
+    "cancelled":  {
+                      "ar":  "ملغى",
+                      "hu":  "megszakítva"
+                  },
+    "expired":  {
+                    "ar":  "منتهي الصلاحية",
+                    "hu":  "lejárt"
+                },
+    "purged":  {
+                   "ar":  "حُذفت التفاصيل",
+                   "hu":  "törölve"
+               },
+    "interrupted":  {
+                        "ar":  "متوقف",
+                        "hu":  "megszakadt"
+                    },
+    "valid":  {
+                  "ar":  "صالح",
+                  "hu":  "érvényes"
+              },
+    "invalid":  {
+                    "ar":  "غير صالح",
+                    "hu":  "érvénytelen"
+                },
+    "imported":  {
+                     "ar":  "مستورد",
+                     "hu":  "importálva"
+                 },
+    "Imports could not be loaded.":  {
+                                         "ar":  "تعذر تحميل مهام الاستيراد.",
+                                         "hu":  "Az importálások nem tölthetők be."
+                                     },
+    "Job status could not be loaded. Select the job to retry polling.":  {
+                                                                             "ar":  "تعذر تحميل حالة المهمة. اختر المهمة لإعادة محاولة متابعة حالتها.",
+                                                                             "hu":  "A feladat állapota nem tölthető be. A követés újrapróbálásához válassza ki a feladatot."
+                                                                         },
+    "Choose a CSV or XLSX file of at most 1 MB.":  {
+                                                       "ar":  "اختر ملف CSV أو XLSX بحجم لا يتجاوز 1 MB.",
+                                                       "hu":  "Válasszon legfeljebb 1 MB méretű CSV- vagy XLSX-fájlt."
+                                                   },
+    "Choose a CSV or XLSX file.":  {
+                                       "ar":  "اختر ملف CSV أو XLSX.",
+                                       "hu":  "Válasszon CSV- vagy XLSX-fájlt."
+                                   },
+    "The selected file could not be read.":  {
+                                                 "ar":  "تعذر قراءة الملف المحدد.",
+                                                 "hu":  "A kiválasztott fájl nem olvasható."
+                                             },
+    "Validation failed.":  {
+                               "ar":  "فشل التحقق.",
+                               "hu":  "Az ellenőrzés sikertelen."
+                           },
+    "Import could not be submitted. Retry uses the same request key.":  {
+                                                                            "ar":  "تعذر تقديم الاستيراد. تستخدم إعادة المحاولة مفتاح الطلب نفسه.",
+                                                                            "hu":  "Az importálás nem küldhető be. Az újrapróbálás ugyanazt a kéréskulcsot használja."
+                                                                        },
+    "Import could not be resumed.":  {
+                                         "ar":  "تعذر استئناف الاستيراد.",
+                                         "hu":  "Az importálás nem folytatható."
+                                     },
+    "Template could not be downloaded.":  {
+                                              "ar":  "تعذر تنزيل القالب.",
+                                              "hu":  "A sablon nem tölthető le."
+                                          },
+    "Job could not be updated.":  {
+                                      "ar":  "تعذر تحديث المهمة.",
+                                      "hu":  "A feladat nem frissíthető."
+                                  },
+    "Results could not be downloaded.":  {
+                                             "ar":  "تعذر تنزيل النتائج.",
+                                             "hu":  "Az eredmények nem tölthetők le."
+                                         }
+}

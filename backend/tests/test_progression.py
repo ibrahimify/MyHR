@@ -48,8 +48,10 @@ def test_stale_review_foreign_denial_and_rule_edit(api):
     c, f = api
     eid, rid = setup(c, f)
     quote = c.get(f'/api/progression/promotion/{eid}/preview').json()
-    changed = c.patch(f'/api/progression/rules/{rid}', json={'base_months': 40, 'salary_increase_pct': 12.5})
+    changed = c.patch(f'/api/progression/rules/{rid}', json={'base_months': 240, 'salary_increase_pct': 12.5})
     assert changed.status_code == 200, changed.text
+    assert changed.json()['base_months'] == 240
+    assert c.patch(f'/api/progression/rules/{rid}', json={'base_months': 241, 'salary_increase_pct': 12.5}).status_code == 422
     assert c.post(f'/api/progression/promotion/{eid}/approve', json={'revision': quote['revision']}).status_code == 409
     for kind in ['promotion', 'increment']:
         assert c.get(f'/api/progression/{kind}/20/preview').status_code == 404

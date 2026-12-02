@@ -1,0 +1,22 @@
+{
+  "The newest title requiring the degree takes precedence; otherwise BSc starts at L7, MSc at L6 and PhD at L5. Other always starts at Other.": {
+    "hu": "Az adott végzettséget megkövetelő legújabb beosztás az elsődleges; ennek hiányában a BSc az L7, az MSc az L6, a PhD az L5 szinten indul. Az Other mindig az Other beosztásban indul.",
+    "ar": "تكون الأولوية لأحدث مسمى وظيفي يتطلب المؤهل؛ وإلا يبدأ BSc عند L7 وMSc عند L6 وPhD عند L5. ويبدأ Other دائمًا عند Other."
+  },
+  "Starting title": {
+    "ar": "المسمى الوظيفي الابتدائي",
+    "hu": "Kezdő beosztás"
+  },
+  "The starting title is determined by the selected degree and your organization's title configuration.": {
+    "ar": "يُحدَّد المسمى الوظيفي الابتدائي وفق المؤهل المحدد وإعدادات المسميات الوظيفية في مؤسستك.",
+    "hu": "A kezdő beosztást a kiválasztott végzettség és a szervezet beosztásbeállításai határozzák meg."
+  },
+  "The degree's starting title is not configured in this organization. Ask an administrator to configure job titles.": {
+    "ar": "لم يُعدّ مسمى وظيفي ابتدائي لهذا المؤهل في هذه المؤسسة. اطلب من المسؤول إعداد المسميات الوظيفية.",
+    "hu": "Ehhez a végzettséghez nincs kezdő beosztás beállítva ebben a szervezetben. Kérje meg a rendszergazdát a beosztások beállítására."
+  },
+  "The selected title does not match the degree's current starting title. Reload choices and try again.": {
+    "ar": "المسمى الوظيفي المحدد لا يطابق المسمى الابتدائي الحالي للمؤهل. أعد تحميل الخيارات وحاول مجددًا.",
+    "hu": "A kiválasztott beosztás nem egyezik a végzettséghez jelenleg tartozó kezdő beosztással. Töltse újra a lehetőségeket, majd próbálja újra."
+  }
+}

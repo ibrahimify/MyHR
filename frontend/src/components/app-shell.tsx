@@ -4,7 +4,6 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Award,
-  BriefcaseBusiness,
   Building2,
   ClipboardList,
   CloudUpload,
@@ -12,7 +11,6 @@ import {
   LogOut,
   Menu,
   Network,
-  Search,
   Settings,
   TrendingUp,
   TriangleAlert,
@@ -21,12 +19,13 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageSelect, useLanguage } from "@/components/language-provider";
 import { apiRequest } from "@/lib/api";
 
 const navigationGroups = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" }, { label: "Reports", icon: ClipboardList, href: "/reports" }],
+    items: [{ label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" }],
   },
   {
     label: "People",
@@ -47,7 +46,6 @@ const navigationGroups = [
     items: [
       { label: "Sanctions", icon: TriangleAlert, href: "/sanctions" },
       { label: "Audit log", icon: ClipboardList, href: "/audit" },
-      { label: "Anomaly review", icon: Search, href: "/anomaly-review" },
     ],
   },
   {
@@ -57,7 +55,6 @@ const navigationGroups = [
   {
     label: "System",
     items: [
-      { label: "Job titles", icon: BriefcaseBusiness, href: "/titles" },
       { label: "Settings", icon: Settings, href: "/settings" },
       { label: "My account", icon: UsersRound, href: "/account" },
     ],
@@ -72,6 +69,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { user, signOut } = useAuth();
+  const { t } = useLanguage();
   const [branding, setBranding] = useState({ name: "MyHR", subtitle: "Employee Management" });
   const [navigationOpen, setNavigationOpen] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -137,7 +135,7 @@ export function AppShell({
             onClick={() => setNavigationOpen((open) => !open)}
             aria-controls="mobile-navigation"
             aria-expanded={navigationOpen}
-            aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
+            aria-label={t(navigationOpen ? "Close navigation" : "Open navigation")}
             type="button"
           >
             {navigationOpen ? <X size={20} /> : <Menu size={20} />}
@@ -148,10 +146,10 @@ export function AppShell({
           id="mobile-navigation"
           ref={sidebarBodyRef}
         >
-          <nav aria-label="Main navigation">
+          <nav aria-label={t("Main navigation")}>
             {navigationGroups.map((group) => (
               <div className="nav-group" key={group.label}>
-                <div className="nav-section-heading"><span>{group.label}</span><i /></div>
+                <div className="nav-section-heading"><span>{t(group.label)}</span><i /></div>
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   return "href" in item && item.href ? (
@@ -162,7 +160,7 @@ export function AppShell({
                       onClick={() => setNavigationOpen(false)}
                       aria-current={activePath === item.href ? "page" : undefined}
                     >
-                      <Icon size={18} /><span>{item.label}</span>
+                      <Icon size={18} /><span>{t(item.label)}</span>
                     </Link>
                   ) : (
                     <button
@@ -172,7 +170,7 @@ export function AppShell({
                       title={`${item.label} is not yet available on the web`}
                       type="button"
                     >
-                      <Icon size={18} /><span>{item.label}</span>
+                      <Icon size={18} /><span>{t(item.label)}</span>
                     </button>
                   );
                 })}
@@ -183,14 +181,15 @@ export function AppShell({
             <div className="identity-card">
               <span className="avatar">{initials(user?.email ?? "Local operator")}</span>
               <span>
-                <b>{user?.email?.split("@")[0] ?? "Local operator"}</b>
-                <small>{user ? "Authenticated user" : "Local development"}</small>
+                <b>{user?.email?.split("@")[0] ?? t("Local operator")}</b>
+                <small>{t(user ? "Authenticated user" : "Local development")}</small>
               </span>
             </div>
             <ThemeToggle />
+            <LanguageSelect />
             {user && (
               <button className="logout-button" onClick={() => void signOut()} type="button">
-                <LogOut size={17} />Sign out
+                <LogOut size={17} />{t("Sign out")}
               </button>
             )}
           </div>

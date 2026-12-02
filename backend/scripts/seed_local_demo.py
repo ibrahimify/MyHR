@@ -91,7 +91,7 @@ def _seed(session: Session, organization_id: int) -> SeedResult:
         {
             "name": "DEMO-L1",
             "label": "Local Demo Associate",
-            "degree_requirement": "any",
+            "degree_requirement": "BSc",
             "base_salary_min": 2000,
             "base_salary_max": 3500,
         },

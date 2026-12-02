@@ -1,13 +1,14 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { LoaderCircle, X } from "lucide-react";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import {
   ApiError,
   createEmployee,
   Degree,
   Employee,
-  EmployeeInput,
   EmployeeOptions,
   EmployeeStatus,
   getEmployeeOptions,
@@ -28,46 +29,22 @@ const statuses: Array<{ value: EmployeeStatus; label: string }> = [
 ];
 
 export function EmployeeForm({ employee, onClose, onSaved }: Props) {
+  const { t } = useLanguage();
   const panelRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [options, setOptions] = useState<EmployeeOptions | null>(null);
   const [optionsError, setOptionsError] = useState("");
+  const [degree, setDegree] = useState<Degree | "">(employee?.degree ?? (employee ? "" : "BSc"));
 
-  useEffect(() => {
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-        return;
-      }
-      if (event.key !== "Tab" || !panelRef.current) return;
-      const focusable = Array.from(
-        panelRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    panelRef.current?.querySelector<HTMLElement>("input, select, button")?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
-    };
-  }, [onClose]);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useModalFocus(panelRef, closeRef, onClose, saving);
+  const capabilityKnown = typeof options?.can_edit_admin_fields === "boolean";
+  const canEditAdminFields = options?.can_edit_admin_fields === true;
+  const canEditStandardFields = !employee || canEditAdminFields;
+  const startingTitleId = degree ? options?.starting_title_ids?.[degree] : null;
+  const startingTitle = options?.titles.find(title => title.id === startingTitleId);
+  const missingStartingTitle = !employee && capabilityKnown && !startingTitle;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -87,7 +64,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || !options || optionsError) return;
+    if (saving || !options || !capabilityKnown || optionsError || missingStartingTitle) return;
     setSaving(true);
     setError("");
     const data = new FormData(event.currentTarget);
@@ -95,24 +72,33 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
       const value = String(data.get(name) ?? "").trim();
       return value ? Number(value) : null;
     };
-    const input: EmployeeInput = {
+    const standardFields = () => ({
       first_name: String(data.get("first_name") ?? "").trim(),
       last_name: String(data.get("last_name") ?? "").trim(),
       degree: String(data.get("degree")) as Degree,
+      base_salary: Number(data.get("base_salary")),
+      title_id: Number(data.get("title_id")),
+    });
+    const workFields = {
       position: String(data.get("position") ?? "").trim(),
       join_date: String(data.get("join_date")),
-      base_salary: Number(data.get("base_salary")),
       status: String(data.get("status")) as EmployeeStatus,
-      title_id: Number(data.get("title_id")),
       work_email: String(data.get("work_email") ?? "").trim() || null,
       work_phone: String(data.get("work_phone") ?? "").trim() || null,
+      linkedin_url: String(data.get("linkedin_url") ?? "").trim() || null,
       org_unit_id: optionalNumber("org_unit_id"),
       reports_to_id: optionalNumber("reports_to_id"),
     };
+    const privateFields = canEditAdminFields ? {
+      date_of_birth: String(data.get("date_of_birth") ?? "") || null,
+      phone: String(data.get("phone") ?? "").trim() || null,
+      personal_email: String(data.get("personal_email") ?? "").trim() || null,
+      address: String(data.get("address") ?? "").trim() || null,
+    } : {};
     try {
       const saved = employee
-        ? await updateEmployee(employee.id, input)
-        : await createEmployee(input);
+        ? await updateEmployee(employee.id, { ...workFields, ...(canEditAdminFields ? standardFields() : {}), ...privateFields })
+        : await createEmployee({ ...workFields, ...standardFields(), ...privateFields });
       onSaved(saved, !employee);
     } catch (reason) {
       setError(
@@ -129,7 +115,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
     <div
       className="dialog-backdrop"
       role="presentation"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+      onMouseDown={(event) => event.target === event.currentTarget && !saving && onClose()}
     >
       <div
         className="dialog-panel"
@@ -141,17 +127,19 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
       >
         <header className="dialog-header">
           <div>
-            <p className="eyebrow">Employee record</p>
+            <p className="eyebrow">{t("Employee record")}</p>
             <h2 id="employee-form-title">
-              {employee ? "Edit employee" : "Add employee"}
+              {t(employee ? "Edit employee" : "Add employee")}
             </h2>
-            <p>Required fields are marked with an asterisk.</p>
+            <p>{t("Required fields are marked with an asterisk.")}</p>
           </div>
           <button
             className="icon-button"
             type="button"
+            ref={closeRef}
+            disabled={saving}
             onClick={onClose}
-            aria-label="Close form"
+            aria-label={t("Close form")}
           >
             <X size={18} />
           </button>
@@ -159,43 +147,48 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
         <form className="employee-form" onSubmit={submit}>
           {(error || optionsError) && (
             <div className="form-alert" role="alert">
-              {error || optionsError}
+              {t(error || optionsError)}
             </div>
           )}
-          <fieldset>
-            <legend>Identity</legend>
+          <fieldset disabled={saving || !capabilityKnown}>
+            <legend>{t("Identity")}</legend>
             <div className="form-grid">
               <Field
                 label="First name"
                 name="first_name"
+                disabled={!canEditStandardFields}
                 required
                 defaultValue={employee?.first_name}
               />
               <Field
                 label="Last name"
                 name="last_name"
+                disabled={!canEditStandardFields}
                 required
                 defaultValue={employee?.last_name}
               />
               <label className="field">
                 <span>
-                  Degree <b>*</b>
+                  {t("Degree")} <b>*</b>
                 </span>
                 <select
                   name="degree"
+                  disabled={!canEditStandardFields}
                   required
-                  defaultValue={employee?.degree ?? "BSc"}
+                  value={degree}
+                  onChange={event => setDegree(event.target.value as Degree)}
                 >
+                  {!canEditStandardFields && !employee?.degree && <option value="">{t("Administrator access required")}</option>}
                   {(["BSc", "MSc", "PhD", "Other"] as Degree[]).map((value) => (
-                    <option key={value}>{value}</option>
+                    <option key={value} value={value}>{t(value)}</option>
                   ))}
                 </select>
                 <small />
               </label>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Employment</legend>
+          <fieldset disabled={saving || !capabilityKnown}>
+            <legend>{t("Employment")}</legend>
             <div className="form-grid">
               <Field
                 label="Position"
@@ -213,6 +206,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
               <Field
                 label="Base salary"
                 name="base_salary"
+                disabled={!canEditStandardFields}
                 type="number"
                 min="0"
                 step="0.01"
@@ -221,7 +215,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
               />
               <label className="field">
                 <span>
-                  Status <b>*</b>
+                  {t("Status")} <b>*</b>
                 </span>
                 <select
                   name="status"
@@ -230,20 +224,26 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
                 >
                   {statuses.map((item) => (
                     <option key={item.value} value={item.value}>
-                      {item.label}
+                      {t(item.label)}
                     </option>
                   ))}
                 </select>
                 <small />
               </label>
-              <OptionField
+              {employee ? <OptionField
                 label="Title"
                 name="title_id"
+                disabled={!canEditStandardFields}
                 required
-                defaultValue={employee?.title_id}
+                defaultValue={employee.title_id}
                 options={options?.titles ?? []}
                 loading={!options && !optionsError}
-              />
+              /> : <label className="field"><span>{t("Starting title")} <b>*</b></span>
+                <input readOnly value={startingTitle?.label ?? ""} aria-label={t("Starting title")} />
+                {startingTitle && <input type="hidden" name="title_id" value={startingTitle.id} />}
+                <small>{t("The starting title is determined by the selected degree and your organization's title configuration.")}</small>
+                <small>{t("The newest title requiring the degree takes precedence; otherwise BSc starts at L7, MSc at L6 and PhD at L5. Other always starts at Other.")}</small>
+              </label>}
               <OptionField
                 label="Organization unit"
                 name="org_unit_id"
@@ -264,37 +264,56 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
               />
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Work contact</legend>
+          <fieldset disabled={saving || !capabilityKnown}>
+            <legend>{t("Work contact")}</legend>
             <div className="form-grid">
               <Field
                 label="Work email"
                 name="work_email"
                 type="email"
+                dir="ltr"
+                maxLength={255}
                 defaultValue={employee?.work_email ?? undefined}
               />
               <Field
                 label="Work phone"
                 name="work_phone"
+                type="tel"
+                dir="ltr"
+                maxLength={50}
                 defaultValue={employee?.work_phone ?? undefined}
               />
+              <Field label="LinkedIn URL" name="linkedin_url" type="url" dir="ltr" defaultValue={employee?.linkedin_url ?? ""} />
             </div>
           </fieldset>
+          {canEditAdminFields && <fieldset disabled={saving}>
+            <legend>{t("Private contact and personal details")}</legend>
+            <p>{t("These fields are available only to administrators.")}</p>
+            <div className="form-grid">
+              <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={employee?.date_of_birth?.slice(0, 10) ?? ""} />
+              <Field label="Personal phone" name="phone" type="tel" dir="ltr" maxLength={50} defaultValue={employee?.phone ?? ""} />
+              <Field label="Personal email" name="personal_email" type="email" dir="ltr" maxLength={255} defaultValue={employee?.personal_email ?? ""} />
+              <Field label="Address" name="address" defaultValue={employee?.address ?? ""} />
+            </div>
+          </fieldset>}
+          {employee && capabilityKnown && !canEditAdminFields && <p>{t("Personal and administrative fields require administrator access. You can update work details.")}</p>}
+          {missingStartingTitle && <p role="alert">{t("The degree's starting title is not configured in this organization. Ask an administrator to configure job titles.")}</p>}
           <div className="dialog-actions">
             <button
               className="button button-secondary"
               type="button"
+              disabled={saving}
               onClick={onClose}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               className="button button-primary"
-              disabled={saving || !options || Boolean(optionsError)}
+              disabled={saving || !options || !capabilityKnown || Boolean(optionsError) || missingStartingTitle}
               type="submit"
             >
               {saving && <LoaderCircle className="spin" size={17} />}
-              {saving ? "Saving" : employee ? "Save changes" : "Add employee"}
+              {t(saving ? "Saving" : employee ? "Save changes" : "Add employee")}
             </button>
           </div>
         </form>
@@ -311,13 +330,14 @@ function Field({
   label: string;
   hint?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <label className="field">
       <span>
-        {label} {props.required && <b>*</b>}
+        {t(label)} {props.required && <b>*</b>}
       </span>
       <input {...props} />
-      <small>{hint}</small>
+      <small>{t(hint)}</small>
     </label>
   );
 }
@@ -330,6 +350,7 @@ function OptionField({
   required = false,
   defaultValue,
   emptyLabel,
+  disabled = false,
 }: {
   label: string;
   name: string;
@@ -338,21 +359,23 @@ function OptionField({
   required?: boolean;
   defaultValue?: number;
   emptyLabel?: string;
+  disabled?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <label className="field">
       <span>
-        {label} {required && <b>*</b>}
+        {t(label)} {required && <b>*</b>}
       </span>
       <select
         key={`${name}:${loading ? "loading" : (defaultValue ?? "empty")}`}
         name={name}
         required={required}
         defaultValue={defaultValue ?? ""}
-        disabled={loading}
+        disabled={loading || disabled}
       >
         <option value="">
-          {loading ? "Loading choices" : (emptyLabel ?? "Select a value")}
+          {t(loading ? "Loading choices" : (emptyLabel ?? "Select a value"))}
         </option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>

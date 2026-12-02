@@ -30,9 +30,13 @@ class EmployeeCreate(StrictRequest):
     status: EmployeeStatus = "active"
     profile_picture: str | None = Field(default=None, max_length=500)
     linkedin_url: HttpUrl | None = None
-    title_id: int = Field(gt=0)
+    title_id: int | None = Field(default=None, gt=0)
     org_unit_id: int | None = Field(default=None, gt=0)
     reports_to_id: int | None = Field(default=None, gt=0)
+
+
+class EmployeeDeleteConfirmation(StrictRequest):
+    employee_reference: str = Field(min_length=1, max_length=20)
 
 
 class EmployeeUpdate(StrictRequest):
@@ -81,6 +85,14 @@ class EmployeeSummary(BaseModel):
     org_unit_id: int | None
 
 
+class EmployeeRace(BaseModel):
+    months_remaining: int | None = None
+    months_elapsed: int | None = None
+    commendation_reduction: int = 0
+    sanction_addition: int = 0
+    eligible: bool = False
+
+
 class EmployeeWorkDetail(EmployeeSummary):
     organization_id: int
     work_email: str | None
@@ -94,6 +106,7 @@ class EmployeeWorkDetail(EmployeeSummary):
     title_currency: str | None = None
     org_unit_name: str | None = None
     reports_to_name: str | None = None
+    race: EmployeeRace | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -119,6 +132,8 @@ class EmployeeOption(BaseModel):
 
 
 class EmployeeOptions(BaseModel):
+    starting_title_ids: dict[Degree, int | None]
+    can_edit_admin_fields: bool
     titles: list[EmployeeOption]
     org_units: list[EmployeeOption]
     managers: list[EmployeeOption]

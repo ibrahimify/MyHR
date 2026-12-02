@@ -17,6 +17,7 @@ test("presents the MyHR workspace hierarchy on desktop", async ({ page }, testIn
   await expect(navigation.getByText("System")).toBeVisible();
   await expect(navigation.getByText("Employees", { exact: true })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Dashboard" })).toBeVisible();
+  await expect(navigation.getByRole("link", { name: "Anomaly review" })).toHaveCount(0);
   await expect(page.locator(".environment-badge")).toHaveText("Local development");
   await expect(page.getByRole("heading", { name: "Employee directory" })).toBeVisible();
   await expect(page.getByLabel("Open navigation")).toBeHidden();
@@ -27,9 +28,10 @@ test("presents the MyHR workspace hierarchy on desktop", async ({ page }, testIn
   }
 });
 
-test("switches and persists the selected theme", async ({ page }, testInfo) => {
+test("starts light, switches theme and resets to light on reload", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
   await page.getByRole("button", { name: "Use dark theme" }).focus();
   await page.keyboard.press("Enter");
@@ -42,8 +44,10 @@ test("switches and persists the selected theme", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 900 });
   }
 
-  await page.reload();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Dashboard" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
   await page.getByRole("button", { name: "Use light theme" }).focus();
   await page.keyboard.press("Enter");
@@ -68,7 +72,9 @@ test("uses a contained navigation drawer on mobile", async ({ page }, testInfo) 
   await expect(page.locator("main")).toHaveAttribute("inert", "");
   await page.getByRole("button", { name: "Close navigation" }).focus();
   await page.keyboard.press("Shift+Tab");
-  await expect(page.getByRole("button", { name: "Use dark theme" })).toBeFocused();
+  await expect(page.getByRole("combobox", { name: "Language", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Close navigation" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(openNavigation).toBeFocused();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();

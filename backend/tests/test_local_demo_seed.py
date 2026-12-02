@@ -57,6 +57,7 @@ def test_seed_is_idempotent_and_marks_actor_login_inactive(tmp_path, monkeypatch
     engine = create_engine(database_url)
     with Session(engine) as session:
         assert session.query(Title).filter(Title.name.like("DEMO-%")).count() == 2
+        assert session.query(Title).filter_by(name="DEMO-L1").one().degree_requirement == "BSc"
         assert session.query(OrgUnit).filter(OrgUnit.name.like("Local Demo %")).count() == 2
         root = session.query(OrgUnit).filter_by(name="MyHR Demo Organization").one()
         division = session.query(OrgUnit).filter_by(name="Product and Operations").one()
@@ -75,4 +76,20 @@ def test_seed_is_idempotent_and_marks_actor_login_inactive(tmp_path, monkeypatch
         actor = session.query(SystemUser).filter_by(username="local-demo-actor").one()
         assert actor.is_active is True
         assert actor.password_hash == "!local-demo-login-disabled"
+    engine.dispose()
+
+
+def test_seed_preserves_existing_title_degree_configuration(tmp_path, monkeypatch):
+    database_url = f"sqlite:///{(tmp_path / 'configured-demo.db').as_posix()}"
+    monkeypatch.setenv("MYHR_DATABASE_URL", database_url)
+    config = Config(str(BACKEND_ROOT / "alembic.ini"))
+    command.upgrade(config, "head")
+    seed_local_demo(database_url)
+    engine = create_engine(database_url)
+    with Session(engine) as session:
+        session.query(Title).filter_by(name="DEMO-L1").one().degree_requirement = "MSc"
+        session.commit()
+    seed_local_demo(database_url)
+    with Session(engine) as session:
+        assert session.query(Title).filter_by(name="DEMO-L1").one().degree_requirement == "MSc"
     engine.dispose()

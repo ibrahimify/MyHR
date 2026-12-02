@@ -17,7 +17,13 @@ from src.services.title_service import (
 )
 
 
-router = APIRouter(prefix="/api/titles", tags=["job titles"])
+def title_admin(context: OrganizationContext = Depends(get_organization_context)):
+    if context.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can manage job titles.")
+    return context
+
+
+router = APIRouter(prefix="/api/titles", tags=["job titles"], dependencies=[Depends(title_admin)])
 
 
 def _actor(context: OrganizationContext) -> TitleActor:
@@ -50,7 +56,7 @@ def title_create(
     context: OrganizationContext = Depends(get_organization_context),
 ):
     try:
-        return create_title(session, _actor(context), payload.model_dump(mode="python"))
+        return create_title(session, _actor(context), payload.model_dump(mode="python", exclude_unset=True))
     except (TitleNotFoundError, TitleConflictError, TitleValidationError) as exc:
         _raise_http_error(exc)
 

@@ -1,0 +1,279 @@
+{
+  "Award title": {"hu":"Elismerés megnevezése","ar":"عنوان التكريم"},
+    "Growth":  {
+                   "ar":  "التطور",
+                   "hu":  "Fejlődés"
+               },
+    "Compliance":  {
+                       "ar":  "الامتثال",
+                       "hu":  "Megfelelőség"
+                   },
+    "Commendations":  {
+                          "ar":  "الإشادات",
+                          "hu":  "Dicséretek"
+                      },
+    "Sanctions":  {
+                      "ar":  "العقوبات",
+                      "hu":  "Szankciók"
+                  },
+    "Recognize individual and team contributions with a traceable award.":  {
+                                                                                "ar":  "تقدير مساهمات الأفراد والفرق بتكريم قابل للتتبع.",
+                                                                                "hu":  "Egyéni és csapathozzájárulások elismerése nyomon követhető díjjal."
+                                                                            },
+    "Record disciplinary actions and track their resolution.":  {
+                                                                    "ar":  "تسجيل الإجراءات التأديبية ومتابعة تسويتها.",
+                                                                    "hu":  "Fegyelmi intézkedések rögzítése és rendezésük követése."
+                                                                },
+    "Issue commendation":  {
+                               "ar":  "إصدار إشادة",
+                               "hu":  "Dicséret kiadása"
+                           },
+    "Issue sanction":  {
+                           "ar":  "إصدار عقوبة",
+                           "hu":  "Szankció kiadása"
+                       },
+    "Commendations summary":  {
+                                  "ar":  "ملخص الإشادات",
+                                  "hu":  "Dicséretek összesítése"
+                              },
+    "Sanctions summary":  {
+                              "ar":  "ملخص العقوبات",
+                              "hu":  "Szankciók összesítése"
+                          },
+    "Recorded commendations":  {
+                                   "ar":  "الإشادات المسجّلة",
+                                   "hu":  "Rögzített dicséretek"
+                               },
+    "Recorded sanctions":  {
+                               "ar":  "العقوبات المسجّلة",
+                               "hu":  "Rögzített szankciók"
+                           },
+    "3 per role":  {
+                       "ar":  "3 لكل دور",
+                       "hu":  "Beosztásonként 3"
+                   },
+    "Maximum per employee":  {
+                                 "ar":  "الحد الأقصى لكل موظف",
+                                 "hu":  "Munkavállalónkénti maximum"
+                             },
+    "Active sanctions":  {
+                             "ar":  "العقوبات النشطة",
+                             "hu":  "Aktív szankciók"
+                         },
+    "{reference} was resolved.":  {
+                                      "ar":  "تمت تسوية {reference}.",
+                                      "hu":  "{reference} rendezve."
+                                  },
+    "{reference} was issued.":  {
+                                    "ar":  "تم إصدار {reference}.",
+                                    "hu":  "{reference} kiadva."
+                                },
+    "{reference} was issued. Skipped at limit: {recipients}.":  {
+                                                                    "ar":  "تم إصدار {reference}. تم تخطي من بلغوا الحد: {recipients}.",
+                                                                    "hu":  "{reference} kiadva. A korlát miatt kihagyva: {recipients}."
+                                                                },
+    "Retry":  {
+                  "ar":  "إعادة المحاولة",
+                  "hu":  "Újrapróbálás"
+              },
+    "Search history":  {
+                           "ar":  "البحث في السجل",
+                           "hu":  "Keresés az előzményekben"
+                       },
+    "Reference, recipient or details":  {
+                                            "ar":  "المرجع أو المستلم أو التفاصيل",
+                                            "hu":  "Hivatkozás, címzett vagy részletek"
+                                        },
+    "Status":  {
+                   "ar":  "الحالة",
+                   "hu":  "Állapot"
+               },
+    "All statuses":  {
+                         "ar":  "جميع الحالات",
+                         "hu":  "Minden állapot"
+                     },
+    "Active":  {
+                   "ar":  "نشط",
+                   "hu":  "Aktív"
+               },
+    "Resolved":  {
+                     "ar":  "تمت التسوية",
+                     "hu":  "Rendezve"
+                 },
+    "Refresh history":  {
+                            "ar":  "تحديث السجل",
+                            "hu":  "Előzmények frissítése"
+                        },
+    "Refresh":  {
+                    "ar":  "تحديث",
+                    "hu":  "Frissítés"
+                },
+    "Loading history...":  {
+                               "ar":  "جارٍ تحميل السجل...",
+                               "hu":  "Előzmények betöltése..."
+                           },
+    "No matching records.":  {
+                                 "ar":  "لا توجد سجلات مطابقة.",
+                                 "hu":  "Nincs egyező rekord."
+                             },
+    "No commendations have been recorded.":  {
+                                                 "ar":  "لم تُسجّل إشادات.",
+                                                 "hu":  "Nincs rögzített dicséret."
+                                             },
+    "No sanctions have been recorded.":  {
+                                             "ar":  "لم تُسجّل عقوبات.",
+                                             "hu":  "Nincs rögzített szankció."
+                                         },
+    "Category {category} · {months} months faster":  {
+                                                         "ar":  "الفئة {category} · أسرع بمقدار {months} أشهر",
+                                                         "hu":  "{category}. kategória · {months} hónappal korábban"
+                                                     },
+    "{months} month delay · {status}":  {
+                                            "ar":  "تأخير {months} أشهر · {status}",
+                                            "hu":  "{months} hónap késleltetés · {status}"
+                                        },
+    "Not recorded":  {
+                         "ar":  "غير مسجّل",
+                         "hu":  "Nincs rögzítve"
+                     },
+    "Resolve":  {
+                    "ar":  "تسوية",
+                    "hu":  "Rendezés"
+                },
+    "Close":  {
+                  "ar":  "إغلاق",
+                  "hu":  "Bezárás"
+              },
+    "Title":  {
+                  "ar":  "العنوان",
+                  "hu":  "Megnevezés"
+              },
+    "Category":  {
+                     "ar":  "الفئة",
+                     "hu":  "Kategória"
+                 },
+    "Category 1 · 1 month faster":  {
+                                        "ar":  "الفئة 1 · أسرع بشهر واحد",
+                                        "hu":  "1. kategória · 1 hónappal korábban"
+                                    },
+    "Category 2 · 3 months faster":  {
+                                         "ar":  "الفئة 2 · أسرع بثلاثة أشهر",
+                                         "hu":  "2. kategória · 3 hónappal korábban"
+                                     },
+    "Category 3 · 6 months faster":  {
+                                         "ar":  "الفئة 3 · أسرع بستة أشهر",
+                                         "hu":  "3. kategória · 6 hónappal korábban"
+                                     },
+    "Team award":  {
+                       "ar":  "تكريم فريق",
+                       "hu":  "Csapatdíj"
+                   },
+    "Sanction type":  {
+                          "ar":  "نوع العقوبة",
+                          "hu":  "Szankció típusa"
+                      },
+    "verbal warning":  {
+                           "ar":  "إنذار شفهي",
+                           "hu":  "szóbeli figyelmeztetés"
+                       },
+    "written warning":  {
+                            "ar":  "إنذار كتابي",
+                            "hu":  "írásbeli figyelmeztetés"
+                        },
+    "suspension":  {
+                       "ar":  "إيقاف",
+                       "hu":  "felfüggesztés"
+                   },
+    "final warning":  {
+                          "ar":  "إنذار نهائي",
+                          "hu":  "utolsó figyelmeztetés"
+                      },
+    "Delay in months":  {
+                            "ar":  "التأخير بالأشهر",
+                            "hu":  "Késleltetés hónapokban"
+                        },
+    "Description":  {
+                        "ar":  "الوصف",
+                        "hu":  "Leírás"
+                    },
+    "Reason":  {
+                   "ar":  "السبب",
+                   "hu":  "Indok"
+               },
+    "Search employees":  {
+                             "ar":  "البحث عن الموظفين",
+                             "hu":  "Munkavállalók keresése"
+                         },
+    "Loading employees...":  {
+                                 "ar":  "جارٍ تحميل الموظفين...",
+                                 "hu":  "Munkavállalók betöltése..."
+                             },
+    "Close and reopen to retry.":  {
+                                       "ar":  "أغلق وأعد الفتح للمحاولة مجددًا.",
+                                       "hu":  "Az újrapróbáláshoz zárja be, majd nyissa meg újra."
+                                   },
+    "Select recipients":  {
+                              "ar":  "اختيار المستلمين",
+                              "hu":  "Címzettek kiválasztása"
+                          },
+    "Select employee":  {
+                            "ar":  "اختيار موظف",
+                            "hu":  "Munkavállaló kiválasztása"
+                        },
+    " · {count}/3 this role":  {
+                                   "ar":  " · {count}/3 في هذا الدور",
+                                   "hu":  " · {count}/3 ebben a beosztásban"
+                               },
+    "No eligible employees.":  {
+                                   "ar":  "لا يوجد موظفون مؤهلون.",
+                                   "hu":  "Nincs jogosult munkavállaló."
+                               },
+    "Employees at the three-per-role limit will be skipped. All other recipients receive the same award.":  {
+                                                                                                                "ar":  "سيتم تخطي الموظفين الذين بلغوا حد ثلاثة تكريمات لكل دور. يتلقى جميع المستلمين الآخرين التكريم نفسه.",
+                                                                                                                "hu":  "A beosztásonkénti három dicséret korlátját elérő munkavállalók kimaradnak. Minden más címzett ugyanazt a díjat kapja."
+                                                                                                            },
+    "Cancel":  {
+                   "ar":  "إلغاء",
+                   "hu":  "Mégse"
+               },
+    "Issuing...":  {
+                       "ar":  "جارٍ الإصدار...",
+                       "hu":  "Kiadás..."
+                   },
+    "Issue":  {
+                  "ar":  "إصدار",
+                  "hu":  "Kiadás"
+              },
+    "Resolve sanction?":  {
+                              "ar":  "هل تريد تسوية العقوبة؟",
+                              "hu":  "Rendezi a szankciót?"
+                          },
+    "Mark {reference} as resolved for {recipients}. Its delay will no longer apply.":  {
+                                                                                           "ar":  "وضع علامة تمت التسوية على {reference} للموظفين: {recipients}. لن يُطبّق تأخيرها بعد ذلك.",
+                                                                                           "hu":  "{reference} megjelölése rendezettként a következő munkavállalóknál: {recipients}. A késleltetés ezután nem érvényesül."
+                                                                                       },
+    "Resolving...":  {
+                         "ar":  "جارٍ التسوية...",
+                         "hu":  "Rendezés..."
+                     },
+    "Resolve sanction":  {
+                             "ar":  "تسوية العقوبة",
+                             "hu":  "Szankció rendezése"
+                         },
+    "History could not be loaded.":  {
+                                         "ar":  "تعذر تحميل السجل.",
+                                         "hu":  "Az előzmények nem tölthetők be."
+                                     },
+    "Resolution failed.":  {
+                               "ar":  "فشلت التسوية.",
+                               "hu":  "A rendezés sikertelen."
+                           },
+    "Employees could not be loaded.":  {
+                                           "ar":  "تعذر تحميل الموظفين.",
+                                           "hu":  "A munkavállalók nem tölthetők be."
+                                       },
+    "Issuance failed.":  {
+                             "ar":  "فشل الإصدار.",
+                             "hu":  "A kiadás sikertelen."
+                         }
+}

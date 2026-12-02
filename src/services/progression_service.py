@@ -12,6 +12,7 @@ from src.database.connection import (
 from src.database.models import Employee, Title, PromotionRule, PromotionHistory, SalaryIncrementHistory, Organization, Sanction
 from src.services.recognition_service import RecognitionActor, _actor
 from src.services.tenant_scope import tenant_scope
+from src.services.progression_history_service import progression_history
 
 
 class ProgressionError(Exception):
@@ -186,8 +187,8 @@ def update_rule(session, actor, rule_id, base_months, salary_increase_pct):
                 raise ProgressionNotFound("Promotion rule not found.")
             _title(session, actor.organization_id, rule.from_title_id)
             target = _title(session, actor.organization_id, rule.to_title_id, True)
-            if type(base_months) is not int or not 1 <= base_months <= 120 or not math.isfinite(salary_increase_pct) or not 0 <= salary_increase_pct <= 100:
-                raise ProgressionError("Duration must be 1-120 months and salary increase 0-100%.")
+            if type(base_months) is not int or not 1 <= base_months <= 240 or not math.isfinite(salary_increase_pct) or not 0 <= salary_increase_pct <= 100:
+                raise ProgressionError("Duration must be 1-240 months and salary increase 0-100%.")
             before = dict(base_months=rule.base_months, salary_increase_pct=target.promotion_salary_increase_pct)
             rule.base_months, target.promotion_salary_increase_pct = base_months, salary_increase_pct
             after = dict(base_months=base_months, salary_increase_pct=salary_increase_pct)
@@ -203,15 +204,6 @@ def update_rule(session, actor, rule_id, base_months, salary_increase_pct):
 
 
 def _history(session, organization_id):
-    rows = []
-    for model, date in ((PromotionHistory, PromotionHistory.promoted_at), (SalaryIncrementHistory, SalaryIncrementHistory.applied_at)):
-        for record in session.query(model).filter(model.organization_id == organization_id).order_by(date.desc()).limit(100):
-            if record.employee is None:
-                continue
-            is_promotion = model is PromotionHistory
-            rows.append(dict(id=record.id, kind="promotion" if is_promotion else "increment", name=record.employee.full_name,
-                occurred_at=(record.promoted_at if is_promotion else record.applied_at).isoformat(),
-                detail=f"{record.from_title.name} to {record.to_title.name}" if is_promotion and record.from_title and record.to_title else
-                    f"{record.salary_before} to {record.salary_after}" if not is_promotion else "Unavailable title",
-                notes=record.notes))
-    return sorted(rows, key=lambda row: row["occurred_at"], reverse=True)[:100]
+    # Keep the existing workspace contract for older clients; the current UI
+    # reads all pages through /api/progression/history instead of truncating.
+    return progression_history(session, organization_id, page_size=100)["items"]

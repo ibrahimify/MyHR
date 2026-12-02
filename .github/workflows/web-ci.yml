@@ -1,6 +1,7 @@
 name: Web CI
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - web
@@ -66,6 +67,9 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: python -m pytest -q
+
+      - name: Verify reused desktop translation catalog
+        run: python scripts/export_web_desktop_messages.py --check
 
   frontend:
     name: Frontend build

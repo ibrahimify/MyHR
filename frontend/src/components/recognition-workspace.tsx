@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { RequireAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/api";
 import { useModalFocus } from "@/lib/use-modal-focus";
+import { useLanguage } from "@/components/language-provider";
 
 type Kind = "commendations" | "sanctions";
 type EmployeeOption = { id: number; name: string; employee_id: string; commendation_count: number };
@@ -20,12 +21,13 @@ export function RecognitionWorkspace({ kind }: { kind: Kind }) {
 }
 
 function Workspace({ kind }: { kind: Kind }) {
+  const { t } = useLanguage();
   const commendations = kind === "commendations";
   const heading = commendations ? "Commendations" : "Sanctions";
   const [items, setItems] = useState<RecordItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{ message: string; parameters: Record<string, string | number> } | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [issuing, setIssuing] = useState(false);
@@ -57,38 +59,39 @@ function Workspace({ kind }: { kind: Kind }) {
     setSaving(true); setError("");
     try {
       await apiRequest(`/api/sanctions/${resolving.id}/resolve`, { method: "POST" });
-      setNotice(`${resolving.reference} was resolved.`); setResolving(null); await load();
+      setNotice({ message: "{reference} was resolved.", parameters: { reference: resolving.reference } }); setResolving(null); await load();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Resolution failed."); }
     finally { setSaving(false); }
   }
 
   return <AppShell activePath={`/${kind}`}>
-    <header className="page-header"><div><p className="breadcrumb">{commendations ? "Growth" : "Compliance"} / {heading}</p><h1>{heading}</h1><p>{commendations ? "Recognize individual and team contributions with a traceable award." : "Record disciplinary actions and track their resolution."}</p></div>
-      <button className="button button-primary" onClick={() => setIssuing(true)}><Plus size={17} />Issue {commendations ? "commendation" : "sanction"}</button></header>
-    <section className="hierarchy-summary" aria-label={`${heading} summary`}>
-      <div>{commendations ? <Award size={18} /> : <TriangleAlert size={18} />}<span><b>{items.length}</b><small>Recorded {kind}</small></span></div>
-      <div><span><b>{commendations ? "3 per role" : items.filter((item) => !item.is_resolved).length}</b><small>{commendations ? "Maximum per employee" : "Active sanctions"}</small></span></div>
+    <header className="page-header"><div><p className="breadcrumb">{t(commendations ? "Growth" : "Compliance")} / {t(heading)}</p><h1>{t(heading)}</h1><p>{t(commendations ? "Recognize individual and team contributions with a traceable award." : "Record disciplinary actions and track their resolution.")}</p></div>
+      <button className="button button-primary" onClick={() => setIssuing(true)}><Plus size={17} />{t(commendations ? "Issue commendation" : "Issue sanction")}</button></header>
+    <section className="hierarchy-summary" aria-label={t(commendations ? "Commendations summary" : "Sanctions summary")}>
+      <div>{commendations ? <Award size={18} /> : <TriangleAlert size={18} />}<span><b>{items.length}</b><small>{t(commendations ? "Recorded commendations" : "Recorded sanctions")}</small></span></div>
+      <div><span><b>{commendations ? t("3 per role") : items.filter((item) => !item.is_resolved).length}</b><small>{t(commendations ? "Maximum per employee" : "Active sanctions")}</small></span></div>
     </section>
-    {notice && <p className="notice" role="status">{notice}</p>}
-    {error && <div className="error-banner" role="alert">{error}<button className="button button-secondary" onClick={() => void load()}>Retry</button></div>}
+    {notice && <p className="notice" role="status">{t(notice.message, notice.parameters)}</p>}
+    {error && <div className="error-banner" role="alert">{t(error)}<button className="button button-secondary" onClick={() => void load()}>{t("Retry")}</button></div>}
     <section className="recognition-history">
-      <div className="recognition-toolbar"><label>Search history<input aria-label="Search history" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Reference, recipient or details" /></label>
-        {!commendations && <label>Status<select aria-label="Status" value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="resolved">Resolved</option></select></label>}
-        <button className="button button-secondary" aria-label="Refresh history" disabled={loading} onClick={() => void load()}><RefreshCw size={16} />Refresh</button></div>
-      {loading ? <p role="status">Loading history...</p> : filtered.length === 0 ? <p className="empty-state">{query || status !== "all" ? "No matching records." : `No ${kind} have been recorded.`}</p> : <div className="recognition-records">{filtered.map((item) => <article className="recognition-record" key={item.id}>
+      <div className="recognition-toolbar"><label>{t("Search history")}<input aria-label={t("Search history")} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Reference, recipient or details")} /></label>
+        {!commendations && <label>{t("Status")}<select aria-label={t("Status")} value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">{t("All statuses")}</option><option value="active">{t("Active")}</option><option value="resolved">{t("Resolved")}</option></select></label>}
+        <button className="button button-secondary" aria-label={t("Refresh history")} disabled={loading} onClick={() => void load()}><RefreshCw size={16} />{t("Refresh")}</button></div>
+      {loading ? <p role="status">{t("Loading history...")}</p> : filtered.length === 0 ? <p className="empty-state">{t(query || status !== "all" ? "No matching records." : commendations ? "No commendations have been recorded." : "No sanctions have been recorded.")}</p> : <div className="recognition-records">{filtered.map((item) => <article className="recognition-record" key={item.id}>
         <div className="recognition-record-heading"><span className="badge">{item.reference}</span><time dateTime={item.issued_at}>{item.issued_at.slice(0, 10)}</time></div>
-        <h2>{item.title ?? item.sanction_type?.replaceAll("_", " ")}</h2><p>{item.description ?? item.reason}</p>
+        <h2>{item.title ?? (item.sanction_type ? t(item.sanction_type.replaceAll("_", " ")) : "")}</h2><p>{item.description ?? item.reason}</p>
         <p className="recognition-recipients">{item.recipients.join(", ")}</p>
-        <footer><span>{commendations ? `Category ${item.category} · ${Math.abs(item.months_impact ?? 0)} months faster` : `${item.delay_months} month delay · ${item.is_resolved ? "Resolved" : "Active"}`}</span>
-          {!commendations && !item.is_resolved && <button className="button button-secondary" onClick={() => { setError(""); setResolving(item); }}>Resolve</button>}</footer>
+        <footer><span>{commendations ? t("Category {category} \u00b7 {months} months faster", { category: item.category ?? t("Not recorded"), months: Math.abs(item.months_impact ?? 0) }) : t("{months} month delay \u00b7 {status}", { months: item.delay_months ?? t("Not recorded"), status: t(item.is_resolved ? "Resolved" : "Active") })}</span>
+          {!commendations && !item.is_resolved && <button className="button button-secondary" onClick={() => { setError(""); setResolving(item); }}>{t("Resolve")}</button>}</footer>
       </article>)}</div>}
     </section>
-    {issuing && <IssueForm kind={kind} onClose={() => setIssuing(false)} onSaved={(reference, skipped) => { setIssuing(false); setNotice(`${reference} was issued.${skipped.length ? ` Skipped at limit: ${skipped.join(", ")}.` : ""}`); void load(); }} />}
+    {issuing && <IssueForm kind={kind} onClose={() => setIssuing(false)} onSaved={(reference, skipped) => { setIssuing(false); setNotice({ message: skipped.length ? "{reference} was issued. Skipped at limit: {recipients}." : "{reference} was issued.", parameters: { reference, recipients: skipped.join(", ") } }); void load(); }} />}
     {resolving && <ResolveDialog record={resolving} saving={saving} onClose={() => setResolving(null)} onConfirm={() => void resolve()} error={error} />}
   </AppShell>;
 }
 
 function IssueForm({ kind, onClose, onSaved }: { kind: Kind; onClose: () => void; onSaved: (reference: string, skipped: string[]) => void }) {
+  const { t } = useLanguage();
   const commendations = kind === "commendations";
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -122,26 +125,27 @@ function IssueForm({ kind, onClose, onSaved }: { kind: Kind; onClose: () => void
     finally { setSaving(false); }
   }
   return <div className="dialog-backdrop"><section className="form-dialog recognition-dialog" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="issue-heading">
-    <header className="form-dialog-header"><h2 id="issue-heading">Issue {commendations ? "commendation" : "sanction"}</h2><button className="icon-button" aria-label="Close" disabled={saving} onClick={onClose}><X size={18} /></button></header>
+    <header className="form-dialog-header"><h2 id="issue-heading">{t(commendations ? "Issue commendation" : "Issue sanction")}</h2><button className="icon-button" aria-label={t("Close")} disabled={saving} onClick={onClose}><X size={18} /></button></header>
     <form onSubmit={(event) => void submit(event)}><div className="form-dialog-body recognition-form">
-      {error && <p role="alert">{error}</p>}
-      {commendations && <><label>Title<input ref={first} name="title" required maxLength={255} disabled={saving} /></label><label>Category<select name="category" disabled={saving}><option value="1">Category 1 · 1 month faster</option><option value="2">Category 2 · 3 months faster</option><option value="3">Category 3 · 6 months faster</option></select></label><label><input type="checkbox" checked={team} disabled={saving} onChange={(event) => { setTeam(event.target.checked); setSelected([]); }} /> Team award</label></>}
-      {!commendations && <><label>Sanction type<select name="sanction_type" disabled={saving}>{["verbal_warning", "written_warning", "suspension", "final_warning"].map((type) => <option key={type} value={type}>{type.replaceAll("_", " ")}</option>)}</select></label><label>Delay in months<input ref={first} type="number" name="delay" min={1} max={12} defaultValue={1} required disabled={saving} /></label></>}
-      <label>{commendations ? "Description" : "Reason"}<textarea name="details" required maxLength={10000} disabled={saving} /></label>
-      <label>Search employees<input value={search} onChange={(event) => setSearch(event.target.value)} disabled={saving} /></label>
-      {!loaded && !optionsError && <p role="status">Loading employees...</p>}{optionsError && <p role="alert">{optionsError} Close and reopen to retry.</p>}
-      <fieldset className="recognition-picker" disabled={saving || !loaded || Boolean(optionsError)}><legend>{team ? "Select recipients" : "Select employee"}</legend>
-        {employees.filter((employee) => `${employee.name} ${employee.employee_id}`.toLowerCase().includes(search.toLowerCase())).map((employee) => <label key={employee.id}><input type={team ? "checkbox" : "radio"} name="recipient" checked={selected.includes(employee.id)} disabled={commendations && !team && employee.commendation_count >= 3} onChange={(event) => setSelected(team ? event.target.checked ? [...selected, employee.id] : selected.filter((id) => id !== employee.id) : [employee.id])} /><span>{employee.name} <small>{employee.employee_id}{commendations ? ` · ${employee.commendation_count}/3 this role` : ""}</small></span></label>)}
-        {loaded && !employees.length && <p>No eligible employees.</p>}
+      {error && <p role="alert">{t(error)}</p>}
+      {commendations && <><label>{t("Award title")}<input ref={first} name="title" required maxLength={255} disabled={saving} /></label><label>{t("Category")}<select name="category" disabled={saving}><option value="1">{t("Category 1 \u00b7 1 month faster")}</option><option value="2">{t("Category 2 \u00b7 3 months faster")}</option><option value="3">{t("Category 3 \u00b7 6 months faster")}</option></select></label><label><input type="checkbox" checked={team} disabled={saving} onChange={(event) => { setTeam(event.target.checked); setSelected([]); }} /> {t("Team award")}</label></>}
+      {!commendations && <><label>{t("Sanction type")}<select name="sanction_type" disabled={saving}>{["verbal_warning", "written_warning", "suspension", "final_warning"].map((type) => <option key={type} value={type}>{t(type.replaceAll("_", " "))}</option>)}</select></label><label>{t("Delay in months")}<input ref={first} type="number" name="delay" min={1} max={12} defaultValue={1} required disabled={saving} /></label></>}
+      <label>{t(commendations ? "Description" : "Reason")}<textarea name="details" required maxLength={10000} disabled={saving} /></label>
+      <label>{t("Search employees")}<input value={search} onChange={(event) => setSearch(event.target.value)} disabled={saving} /></label>
+      {!loaded && !optionsError && <p role="status">{t("Loading employees...")}</p>}{optionsError && <p role="alert">{t(optionsError)} {t("Close and reopen to retry.")}</p>}
+      <fieldset className="recognition-picker" disabled={saving || !loaded || Boolean(optionsError)}><legend>{t(team ? "Select recipients" : "Select employee")}</legend>
+        {employees.filter((employee) => `${employee.name} ${employee.employee_id}`.toLowerCase().includes(search.toLowerCase())).map((employee) => <label key={employee.id}><input type={team ? "checkbox" : "radio"} name="recipient" checked={selected.includes(employee.id)} disabled={commendations && !team && employee.commendation_count >= 3} onChange={(event) => setSelected(team ? event.target.checked ? [...selected, employee.id] : selected.filter((id) => id !== employee.id) : [employee.id])} /><span>{employee.name} <small>{employee.employee_id}{commendations ? t(" \u00b7 {count}/3 this role", { count: employee.commendation_count }) : ""}</small></span></label>)}
+        {loaded && !employees.length && <p>{t("No eligible employees.")}</p>}
       </fieldset>
-      {team && <p>Employees at the three-per-role limit will be skipped. All other recipients receive the same award.</p>}
-    </div><footer className="form-actions"><button className="button button-secondary" type="button" disabled={saving} onClick={onClose}>Cancel</button><button className="button button-primary" type="submit" disabled={saving || !loaded || Boolean(optionsError) || !selected.length}>{saving ? "Issuing..." : "Issue"}</button></footer></form>
+      {team && <p>{t("Employees at the three-per-role limit will be skipped. All other recipients receive the same award.")}</p>}
+    </div><footer className="form-actions"><button className="button button-secondary" type="button" disabled={saving} onClick={onClose}>{t("Cancel")}</button><button className="button button-primary" type="submit" disabled={saving || !loaded || Boolean(optionsError) || !selected.length}>{t(saving ? "Issuing..." : "Issue")}</button></footer></form>
   </section></div>;
 }
 
 function ResolveDialog({ record, saving, onClose, onConfirm, error }: { record: RecordItem; saving: boolean; onClose: () => void; onConfirm: () => void; error: string }) {
+  const { t } = useLanguage();
   const dialog = useRef<HTMLElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   useModalFocus(dialog, cancel, onClose, saving);
-  return <div className="dialog-backdrop"><section className="form-dialog recognition-dialog" ref={dialog} role="alertdialog" aria-modal="true" aria-labelledby="resolve-heading"><div className="form-dialog-body"><h2 id="resolve-heading">Resolve sanction?</h2><p>Mark {record.reference} as resolved for {record.recipients.join(", ")}. Its delay will no longer apply.</p>{error && <p role="alert">{error}</p>}</div><footer className="form-actions"><button ref={cancel} className="button button-secondary" onClick={onClose} disabled={saving}>Cancel</button><button className="button button-primary" onClick={onConfirm} disabled={saving}>{saving ? "Resolving..." : "Resolve sanction"}</button></footer></section></div>;
+  return <div className="dialog-backdrop"><section className="form-dialog recognition-dialog" ref={dialog} role="alertdialog" aria-modal="true" aria-labelledby="resolve-heading"><div className="form-dialog-body"><h2 id="resolve-heading">{t("Resolve sanction?")}</h2><p>{t("Mark {reference} as resolved for {recipients}. Its delay will no longer apply.", { reference: record.reference, recipients: record.recipients.join(", ") })}</p>{error && <p role="alert">{t(error)}</p>}</div><footer className="form-actions"><button ref={cancel} className="button button-secondary" onClick={onClose} disabled={saving}>{t("Cancel")}</button><button className="button button-primary" onClick={onConfirm} disabled={saving}>{t(saving ? "Resolving..." : "Resolve sanction")}</button></footer></section></div>;
 }

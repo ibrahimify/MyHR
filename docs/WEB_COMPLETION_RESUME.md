@@ -1,6 +1,193 @@
 # Current MyHR overnight checkpoint — 2026-12-01
 
+## Active release continuation — December 2, 2026
+
+### Resumed after owner request
+
+`d88b7dd` is pushed and Web CI46988112342 passed 333 desktop, 191 backend,
+61 browser and five auth checks, plus build/catalog; Vercel/security passed.
+The final implementation continuation adds degree-derived standard creation
+and public deployment revision markers. See `WEB_EMPLOYEE_CREATION.md` for
+the mapping contract, preserved edit/import behavior, validation and rollout
+limits. Independent actual-diff/cumulative interaction review found no known
+concrete blocker. Final affected browser checks, build and exact-head CI must
+be recorded before merging. Continue with integrated release/deployment checks;
+the earlier missing-deletion/history/assignment entries are historical.
+
+Final local validation: 86 focused backend tests, six health checks, seven final
+creation/deletion/edit browser workflows, lint, production build and catalog
+verification pass. The independent acceptance audit confirms the sequence:
+commit and exact-head CI/review, authorized engineering merge, merged CI and
+live frontend/backend verification. Issue49's admin boundary has route/service
+regressions; close it only after that current evidence passes. The web-v1.0 tag
+still requires the broader deployment/visual/account/recovery acceptance in
+`WEB_DESKTOP_PARITY.md`; do not invent human linguistic certification as a gate.
+
+`2a6a727` is pushed and Web CI46986272500 passed 333 desktop, 176 backend,
+57 browser and five auth checks, plus build/catalog. The current reviewed
+continuation adds explicit administrator employee deletion and complete
+progression history pagination/search with scoped approver fields. See
+`WEB_EMPLOYEE_DELETION_AND_HISTORY.md` for contract, test and real-JWT/hosted
+PostgreSQL evidence, independent zero cleanup and concurrency limitations.
+The remaining concrete implementation gap is degree-derived starting-title
+creation. Final role/deployment/acceptance gates still apply.
+
+Current reviewed continuation completes imports/platform/demo control
+localization, HR work-only edit payloads, administrator private-field forms,
+full-name/work-email search, tenant organization-unit filtering, 1-240 month
+rule editing and 0-100% salary percentage bounds. Existing higher percentages
+remain readable and require explicit correction before a title edit; no data
+was clamped. All 22 affected browser tests pass, including actual API search,
+unit filter, private-field save and pending-save guards. Independent static
+actual-diff review found no concrete blocker. Full backend validation passed
+170 tests before the directory/bounds additions; the final 80 employee/progression/title tests, lint and catalog checks also pass.
+The production build passed after the final source changes.
+
+Next concrete parity gaps: employee deletion, degree-derived starting-title
+creation, and combined progression-history pagination beyond 100 events.
+See `WEB_DESKTOP_PARITY.md`. Keep at most two agents active including root;
+continue after committing because the owner resumed work. Preserve the owner's
+backup stash. No release merge/tag or issue49 closure until acceptance and
+deployment evidence pass. The older in-progress entries below are historical.
+
+`f963e0d` is pushed and exact Web CI46930249661 passed 333 desktop, 157 backend,
+55 browser and five auth tests, plus build/catalog; Vercel succeeded. The next
+reviewed batch localizes imports/platform/demo and aligns the separate rule
+editor with desktop's 1–240-month range. Six import/platform workflows, three
+expanded platform/demo/track checks and seven progression API tests passed;
+lint/build/catalog passed. Arabic platform mobile inspection found the new
+header sign-out label hidden by existing icon-only styles; a LogOut icon and
+regression assertion fix it, with final focused verification underway.
+
+A further actual parity/functional gap is being fixed separately: the employee
+form sent protected admin fields on every HR update, causing correctly enforced
+server denial of allowed work-detail changes. Server-derived form capabilities
+and role-appropriate payloads are in progress, with existing private fields to
+be exposed only to authorized admin forms. Continue autonomously, at most two
+active agents. No release merge/tag or issue49 closure yet.
+
+`0736bd5` is pushed; manual Web CI46928490216 passed 333 desktop,142 backend,
+54 browser and five auth tests, plus build/catalog. Vercel succeeded. The next
+continuation closes the actual desktop promotion-target configuration gap and
+localizes hierarchy/audit. See `WEB_TITLE_PROMOTION_TRACKS.md`: 25 title tests,
+new create/remove browser flow, existing workflows and hosted PostgreSQL
+concurrent target/foreign denial/audit/zero-cleanup checks passed. Independent
+actual-diff review found no blocker. All 157 backend tests, lint, production build and catalog verification passed
+locally before committing this continuation. Imports localization proceeds separately. Do not
+merge/tag/close49 until deployment and remaining acceptance gates pass.
+
+The owner resumed autonomous work. `a983a1a` was pushed and Vercel succeeded;
+no GitHub Web CI run was created for that push despite an enabled workflow and
+mergeable PR. The continuation adds `workflow_dispatch` so exact-branch checks
+can be requested directly. Local dashboard, account/invitation, settings,
+recognition and report UI localization now uses explicit messages. Five auth
+checks passed, including invitation field/mode preservation; six existing
+dashboard checks and the expanded dashboard language check passed. Eleven
+combined dashboard/settings/recognition/report workflows passed. Final affected checks, build and independent review passed; exact-commit CI
+remains required. Report summaries/table prose and PDF/CSV exports remain in the backend's
+existing language. Keep the partial-language disclosure. The earlier pause below
+is historical, not an instruction to stop the resumed run.
+
+### User-requested pause after the localization commit
+
+Pause only after committing this continuation. No new implementation should run
+until the owner resumes. Worktree: `MyHR-public-release-completion`; branch:
+`feature/public-release-completion`; PR71 remains draft against `web`.
+Final two language checks passed after fixing the Arabic drawer action-bar
+alignment; static independent re-review found no blocker. Local build/lint,
+catalog verification, 29 employee API tests and the affected employee/title/
+progression browser workflows passed. The Arabic drawer and mobile history
+captures were inspected; this is not complete linguistic or RTL certification.
+
+Next on resume: verify the committed revision and push this commit, inspect its
+exact CI/Vercel checks, then continue remaining explicit page localization and
+the page-by-page desktop comparison (dashboard, hierarchy, recognition,
+settings/account/invitations, imports/audit/reports and platform/demo). Preserve
+the existing partial-language disclosure and raw unknown API errors. Render
+still follows `web`; preview protection/CORS and backend alignment remain open.
+Do not merge, tag `web-v1.0`, or close49 before the recorded release gates pass.
+Use at most two active agents. All helper agents are idle at this pause.
+
+Continued after `a1200a0` passed exact Web CI46829613497 and Vercel. Employee
+directory/create/edit, profile performance/history contents, promotion/increment
+review/rules and title management now have explicit Hungarian/Arabic messages.
+Structured employee history fields preserve tenant filtering and user data while
+allowing description localization; all 29 employee API tests passed. Four
+employee browser workflows, five combined progression/language checks and six
+combined title/language checks passed. Catalog reproducibility, lint and the
+production build passed locally. Independent review of this continuation found
+no blocker; final exact-commit CI is required. Remaining application pages and
+hosted/deployment acceptance are still open. Continue them autonomously with at
+most two agents; this checkpoint is not a request to stop or a completed release.
+
+A fresh reviewer with tools inspected the actual full diff through1cdad71 and
+found one P2 review-save/editor-switch race. The fix disables editor switching
+and pagination while saving; its actual delta was re-reviewed as resolved and
+the delayed-PUT regression passed. No confirmed tenant/auth/scoring/audit blocker
+was found. See `WEB_RELEASE_REVIEW_2026-12-02.md` for limits. Personal profile
+labels/date/currency/promotion summaries and RTL tab arrows are now localized;
+five affected browser checks and lint passed. The same reviewer inspected the
+actual localization delta with no new blocker. Exact final CI is pending; remaining pages and deployment gates still
+prevent merging/tagging. Earlier reviewer-tool limitations below are historical.
+
+Vercel CLI access is restored. The preview failure was missing Preview-scoped
+public configuration, not a source build failure. Four existing public
+Production values were copied to this release branch's Preview scope only;
+redeploy `dpl_CGFaeHqr7cV54rK3LTHZvvhSjWEn` reached Ready on `ef99918`, and all
+PR71 checks became green. Web CI46820120394 passed 333 desktop,142 backend,
+50 browser,four auth tests and build/catalog checks; GitGuardian passed.
+See `WEB_PREVIEW_DEPLOYMENT.md` for evidence. Anonymous preview requests still
+redirect to Vercel authentication, and Render rejects preview-origin CORS.
+Render still deploys `web`, so the new employee APIs are not deployed there.
+No CORS/protection/production-branch change was made. Full end-to-end preview,
+remaining page localization, complete independent diff review and final parity
+checks remain; keep PR71 draft and do not merge/tag/close49 yet.
+
+Draft PR71 is open against `web`. Revision `e48f39f` passed exact full Web CI
+`46818856320`: 333 desktop, 142 backend, 49 browser and three auth tests,
+frontend build and GitGuardian. Vercel preview deployment failed at
+`dpl_G55GWrmkhLoe2yuyn4uSehXMkfoR`; detailed logs are unavailable because native
+browser control is unavailable and no saved CLI authentication was found. A
+sanitized error block was requested asynchronously; no deployment failure cause
+is claimed. Complete final-diff review also remains unavailable: the helper
+could review supplied excerpts but had no execution/filesystem tools. Do not
+merge or tag the release. Core login/navigation localization is now being
+verified; see `WEB_LOCALIZATION.md` for its incomplete coverage and checks.
+
+Core localization is pushed as `aa1c0f0`; local lint/build, four auth tests and
+seven affected shell/language/performance checks passed. Arabic desktop capture
+was inspected: navigation is localized on the right, employee/tenant data is
+unchanged, page content is explicitly still English. A final source comparison
+found that corrections must retain the original performance evaluator; that
+parity fix passed all 29 employee API tests using a different correcting HR
+officer and separate audit identity. Final CI must cover the correction commit.
+
+Continue autonomously with at most two agents total and focused token use.
+Existing login changes were preserved. Performance history/add/edit now exists
+on `feature/public-release-completion`; see `WEB_EMPLOYEE_PERFORMANCE.md` for
+test evidence, hosted cleanup and review limits. Full backend 141 and browser 47
+passed; production build passed. The score-band and five-tab follow-up passed
+29 employee API tests, nine affected browser tests and lint; three auth/login
+tests passed too. Gauge/rubric/trend follow-up passed lint, production build and
+the affected browser workflow, with visual capture inspection. Exact CI, full diff review and remaining language/
+visual parity are still gates. The pictured password was fake according to the owner; no rotation is
+required because of that screenshot. No holdout or scientific decision changed.
+
 ## Latest dashboard and release checkpoint
+
+PR70 merged at `44bf24bee138e168f5ccba8dd68c789c8b7a1ef9`; exact-head CI
+`46732888015` and merge CI `46733626415` passed. Render and Vercel deploy from
+`web`, and the signed-in dashboard was observed after deployment. Sixty labelled
+synthetic demo employees and one demo title were created through the hosted API;
+the import and a repeat no-op were verified. The signed-in dashboard was observed
+showing 60 after the expansion.
+Issue 50 was closed after checking its implementation and evidence. Issue 49
+was reopened after a parity audit found title-management endpoints lacked the
+desktop administrator-only restriction; the release branch adds that gate.
+The Windows installer is an unsigned prerelease. Interruption recovery remains
+inconclusive and idle-sleep recovery is unverified. On December 2 the owner
+confirmed that the pictured password was fake; that screenshot is not an
+outstanding credential-rotation blocker. See `WEB_PREVIEW_DEPLOYMENT.md`.
 
 Render preview API is at https://myhr-backend.onrender.com; Vercel built
 feature/preview-deployment 6c65507 and authenticated dashboard access succeeded.

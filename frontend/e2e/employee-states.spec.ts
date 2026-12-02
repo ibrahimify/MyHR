@@ -10,6 +10,8 @@ test("waits for edit choices before saving and preserves relationships", async (
   await page.route("**/api/employees/options", async (route) => {
     await optionsGate;
     await route.fulfill({ json: {
+      can_edit_admin_fields: true,
+      starting_title_ids: { BSc: 1, MSc: null, PhD: null, Other: null },
       titles: [{ id: 1, label: "Local Demo Specialist" }],
       org_units: [{ id: 1, label: "Local Demo Engineering" }],
       managers: [],
@@ -29,13 +31,14 @@ test("waits for edit choices before saving and preserves relationships", async (
   await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Edit employee" });
-  await dialog.getByLabel("Position").fill("Updated Engineer");
+  await expect(dialog.getByLabel("Position")).toBeDisabled();
   const save = dialog.getByRole("button", { name: "Save changes" });
   await expect(save).toBeDisabled();
   await dialog.locator("form").dispatchEvent("submit");
   expect(patches).toHaveLength(0);
   releaseOptions();
   await expect(save).toBeEnabled();
+  await dialog.getByLabel("Position").fill("Updated Engineer");
   await save.click();
   await expect(page.getByRole("status")).toContainText("Ada Lovelace was updated");
   expect(patches).toHaveLength(1);

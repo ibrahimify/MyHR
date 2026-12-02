@@ -23,4 +23,10 @@ test("synthetic review shows evidence separately from generated truth", async ({
   await page.getByRole("button", { name: "Synthetic evaluation" }).click();
   await expect(page.getByText("generated label", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Export CSV" })).toBeVisible();
+  const heading = await page.getByRole("heading", { level: 1 }).innerText();
+  await page.locator(".language-select select").selectOption("hu");
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(heading);
+  await page.locator(".language-select select").selectOption("ar");
+  await expect(page.getByText("generated label", { exact: true })).toBeVisible();
+  await expect(page.getByText("SYN-1", { exact: true })).toBeVisible();
 });

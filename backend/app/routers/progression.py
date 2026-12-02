@@ -1,6 +1,6 @@
 """Explicit human approvals backed by tenant-scoped shared services."""
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,7 @@ from app.context import OrganizationContext, get_authorized_session, get_organiz
 from app.routers.recognition import _actor
 from src.services.progression_service import ProgressionError, preview, workspace, approve, update_rule
 from src.services.recognition_service import RecognitionError
+from src.services.progression_history_service import progression_history
 
 router = APIRouter(prefix="/api/progression", tags=["promotions and salary progression"])
 
@@ -20,7 +21,7 @@ class Approval(BaseModel):
 
 class RuleUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
-    base_months: int = Field(ge=1, le=120)
+    base_months: int = Field(ge=1, le=240)
     salary_increase_pct: float = Field(ge=0, le=100)
 
 
@@ -60,6 +61,14 @@ def approve_increment_batch(payload: BatchApproval,
         except (ProgressionError, RecognitionError) as exc:
             results.append(dict(employee_id=row.employee_id, success=False, error=str(exc), status=exc.status))
     return {"items": results}
+
+
+@router.get("/history")
+def get_history(page: int = Query(default=1, ge=1), page_size: int = Query(default=25, ge=1, le=100),
+                search: str | None = Query(default=None, max_length=100),
+                session: Session = Depends(get_authorized_session),
+                context: OrganizationContext = Depends(get_organization_context)):
+    return progression_history(session, context.organization_id, page, page_size, search)
 
 
 @router.get("/{kind}/{employee_id}/preview")

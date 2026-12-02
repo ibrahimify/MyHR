@@ -15,16 +15,24 @@ import {
   ShieldCheck,
   UserRound,
   UsersRound,
+  Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { EmployeeForm } from "@/components/employee-form";
+import { EmployeePerformance } from "@/components/employee-performance";
+import { EmployeeHistory } from "@/components/employee-history";
+import { useModalFocus } from "@/lib/use-modal-focus";
+import { useLanguage } from "@/components/language-provider";
 import { RequireAuth, useAuth } from "@/components/auth-provider";
 import {
   ApiError,
   Employee,
   EmployeePage,
+  EmployeeOption,
+  getEmployeeOptions,
   getEmployee,
   listEmployees,
+  deleteEmployee,
 } from "@/lib/employees";
 
 const PAGE_SIZE = 10;
@@ -46,10 +54,17 @@ export default function Home() {
 
 function EmployeeDirectory() {
   const { user } = useAuth();
+  const { t, language } = useLanguage();
   const [employees, setEmployees] = useState(emptyPage);
   const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [orgUnitId, setOrgUnitId] = useState("");
+  const [unitChoices, setUnitChoices] = useState<EmployeeOption[] | null>(null);
+  const [unitChoicesError, setUnitChoicesError] = useState("");
+  const [unitChoicesRevision, setUnitChoicesRevision] = useState(0);
+  const [canDelete, setCanDelete] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selected, setSelected] = useState<Employee | null>(null);
@@ -60,7 +75,7 @@ function EmployeeDirectory() {
   const [formEmployee, setFormEmployee] = useState<Employee | null | undefined>(
     undefined,
   );
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{ key: string; name: string } | null>(null);
   const listRequestSequence = useRef(0);
   const detailRequestSequence = useRef(0);
 
@@ -75,6 +90,7 @@ function EmployeeDirectory() {
       return listEmployees({
         search,
         status,
+        orgUnitId: orgUnitId ? Number(orgUnitId) : undefined,
         page,
         pageSize: PAGE_SIZE,
         signal,
@@ -102,9 +118,18 @@ function EmployeeDirectory() {
           }
         });
     },
-    [page, search, status],
+    [page, search, status, orgUnitId],
   );
 
+  useEffect(() => {
+    const controller = new AbortController();
+    getEmployeeOptions(controller.signal).then((options) => {
+      if (!controller.signal.aborted) { setUnitChoices(options.org_units); setCanDelete(options.can_edit_admin_fields === true); setUnitChoicesError(""); }
+    }).catch((reason) => {
+      if (!controller.signal.aborted) { setCanDelete(false); setUnitChoicesError(reason instanceof ApiError ? reason.message : "Organization unit choices could not be loaded."); }
+    });
+    return () => controller.abort();
+  }, [unitChoicesRevision]);
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
@@ -157,24 +182,24 @@ function EmployeeDirectory() {
   }, [selectedId]);
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(""), 4500);
+    const timer = window.setTimeout(() => setNotice(null), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
   return (
     <AppShell activePath="/">
         <header className="page-header">
           <div>
-            <p className="breadcrumb">People <ChevronRight size={13} /> Employees</p>
-            <h1 id="employees">Employees</h1>
-            <p>Manage employee records, assignments, and work details.</p>
+            <p className="breadcrumb">{t("People")} <ChevronRight size={13} /> {t("Employees")}</p>
+            <h1 id="employees">{t("Employees")}</h1>
+            <p>{t("Manage employee records, assignments, and work details.")}</p>
           </div>
           <div className="header-actions">
             <div
               className="environment-badge"
-              title="Your organization is resolved from the signed-in account"
+              title={t("Your organization is resolved from the signed-in account")}
             >
               <ShieldCheck size={16} />
-              {user ? "Secure workspace" : "Local development"}
+              {t(user ? "Secure workspace" : "Local development")}
             </div>
             <button
               className="button button-primary"
@@ -182,21 +207,21 @@ function EmployeeDirectory() {
               onClick={() => setFormEmployee(null)}
             >
               <Plus size={17} />
-              Add employee
+              {t("Add employee")}
             </button>
           </div>
         </header>
-        <section className="directory-panel" aria-label="Employee directory">
+        <section className="directory-panel" aria-label={t("Employee directory")}>
           <div className="panel-heading">
             <div>
               <span className="panel-icon"><UsersRound size={18} /></span>
               <div>
-                <h2>Employee directory</h2>
-                <p>Search the organization and inspect one record at a time.</p>
+                <h2>{t("Employee directory")}</h2>
+                <p>{t("Search the organization and inspect one record at a time.")}</p>
               </div>
             </div>
             <span className="record-count">
-              {loading ? "Loading" : `${employees.total} records`}
+              {loading ? t("Loading") : t("{count} records", { count: employees.total })}
             </span>
           </div>
           <div className="toolbar">
@@ -211,15 +236,15 @@ function EmployeeDirectory() {
             >
               <Search size={17} aria-hidden="true" />
               <input
-                aria-label="Search employees"
+                aria-label={t("Search employees")}
                 onChange={(event) => setSearchDraft(event.target.value)}
-                placeholder="Search name, ID or position"
+                placeholder={t("Search name, ID, position or work email")}
                 value={searchDraft}
               />
-              <button type="submit">Search</button>
+              <button type="submit">{t("Search")}</button>
             </form>
             <label className="filter-control">
-              <span>Status</span>
+              <span>{t("Status")}</span>
               <select
                 value={status}
                 onChange={(event) => {
@@ -227,34 +252,42 @@ function EmployeeDirectory() {
                   setPage(1);
                 }}
               >
-                <option value="">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="on_leave">On leave</option>
-                <option value="terminated">Terminated</option>
+                <option value="">{t("All statuses")}</option>
+                <option value="active">{t("Active")}</option>
+                <option value="inactive">{t("Inactive")}</option>
+                <option value="on_leave">{t("On leave")}</option>
+                <option value="terminated">{t("Terminated")}</option>
+              </select>
+            </label>
+            <label className="filter-control">
+              <span>{t("Organization unit")}</span>
+              <select aria-label={t("Filter by organization unit")} value={orgUnitId} disabled={!unitChoices || Boolean(unitChoicesError)} onChange={(event) => { setOrgUnitId(event.target.value); setPage(1); }}>
+                <option value="">{t("All organization units")}</option>
+                {(unitChoices ?? []).map((unit) => <option key={unit.id} value={unit.id}>{unit.label}</option>)}
               </select>
             </label>
           </div>
+          {unitChoicesError && <p role="alert">{t(unitChoicesError)} <button className="button button-secondary" onClick={() => setUnitChoicesRevision(value => value + 1)}>{t("Retry organization unit choices")}</button></p>}
           <div className="directory-layout">
             <section
               className="list-region"
               aria-busy={loading}
-              aria-label="Employees"
+              aria-label={t("Employees")}
             >
               <div className="section-heading">
                 <div>
-                  <h3>Directory</h3>
+                  <h3>{t("Directory")}</h3>
                   <p>
                     {loading
-                      ? "Loading records"
-                      : `${employees.total} employee${employees.total === 1 ? "" : "s"}`}
+                      ? t("Loading records")
+                      : t(employees.total === 1 ? "{count} employee" : "{count} employees", { count: employees.total })}
                   </p>
                 </div>
                 <button
                   className="icon-button"
                   onClick={() => loadEmployees()}
-                  aria-label="Refresh employees"
-                  title="Refresh employees"
+                  aria-label={t("Refresh employees")}
+                  title={t("Refresh employees")}
                 >
                   <RefreshCw size={17} />
                 </button>
@@ -272,27 +305,28 @@ function EmployeeDirectory() {
                 <StateMessage
                   kind="empty"
                   title={
-                    search || status
+                    search || status || orgUnitId
                       ? "No matching employees"
                       : "No employees yet"
                   }
                   message={
-                    search || status
-                      ? "Adjust the search or status filter."
+                    search || status || orgUnitId
+                      ? "Adjust the search, status or organization unit filter."
                       : "Add the first employee to this organization."
                   }
                   action={
-                    search || status
+                    search || status || orgUnitId
                       ? () => {
                           setSearchDraft("");
                           setSearch("");
                           setStatus("");
+                          setOrgUnitId("");
                           setPage(1);
                         }
                       : () => setFormEmployee(null)
                   }
                   actionLabel={
-                    search || status ? "Clear filters" : "Add employee"
+                    search || status || orgUnitId ? "Clear filters" : "Add employee"
                   }
                 />
               )}
@@ -315,7 +349,7 @@ function EmployeeDirectory() {
                         </span>
                         <small>
                           {employee.employee_id} ·{" "}
-                          {employee.position || "Position not set"}
+                          {employee.position || t("Position not set")}
                         </small>
                       </span>
                       <ChevronRight size={17} aria-hidden="true" />
@@ -326,24 +360,24 @@ function EmployeeDirectory() {
               {!loading && !error && employees.total > 0 && (
                 <footer className="pagination">
                   <span>
-                    Page {employees.page} of {employees.pages}
+                    {t("Page {page} of {pages}", { page: employees.page, pages: employees.pages })}
                   </span>
                   <div>
                     <button
                       className="icon-button"
                       disabled={page <= 1}
                       onClick={() => setPage((value) => value - 1)}
-                      aria-label="Previous page"
+                      aria-label={t("Previous page")}
                     >
-                      <ChevronLeft size={17} />
+                      {language === "ar" ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
                     </button>
                     <button
                       className="icon-button"
                       disabled={page >= employees.pages}
                       onClick={() => setPage((value) => value + 1)}
-                      aria-label="Next page"
+                      aria-label={t("Next page")}
                     >
-                      <ChevronRight size={17} />
+                      {language === "ar" ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
                     </button>
                   </div>
                 </footer>
@@ -358,21 +392,23 @@ function EmployeeDirectory() {
               {!detailLoading && detailError && (
                 <StateMessage
                   kind="error"
-                  title="Record unavailable"
+                  title={t("Record unavailable")}
                   message={detailError}
                 />
               )}
               {!detailLoading && !detailError && !selected && (
                 <StateMessage
                   kind="empty"
-                  title="Select an employee"
+                  title={t("Select an employee")}
                   message="Choose a record from the directory to inspect its work details."
                 />
               )}
               {!detailLoading && !detailError && selected && (
                 <EmployeeDetail
+                  key={selected.id}
                   employee={selected}
                   onEdit={() => setFormEmployee(selected)}
+                  onDelete={canDelete ? () => setDeleteTarget(selected) : undefined}
                 />
               )}
             </section>
@@ -380,9 +416,9 @@ function EmployeeDirectory() {
         </section>
         <footer className="page-footer">
           <ShieldCheck size={13} />
-          {user
+          {t(user
             ? "Organization access is resolved from your verified account."
-            : "Local development uses isolated demonstration data."}
+            : "Local development uses isolated demonstration data.")}
         </footer>
       {formEmployee !== undefined && (
         <EmployeeForm
@@ -391,9 +427,7 @@ function EmployeeDirectory() {
           onSaved={(employee, created) => {
             setFormEmployee(undefined);
             setNotice(
-              created
-                ? `${employee.full_name} was added.`
-                : `${employee.full_name} was updated.`,
+              { key: created ? "{name} was added." : "{name} was updated.", name: employee.full_name },
             );
             setSelectedId(employee.id);
             setSelected(employee);
@@ -401,10 +435,16 @@ function EmployeeDirectory() {
           }}
         />
       )}
+      {deleteTarget && <DeleteEmployeeDialog employee={deleteTarget} onClose={() => setDeleteTarget(null)} onDeleted={() => {
+        setDeleteTarget(null);
+        setNotice({ key: "{name} was deleted.", name: deleteTarget.full_name });
+        if (employees.items.length === 1 && page > 1) setPage(value => value - 1);
+        else void loadEmployees();
+      }} />}
       {notice && (
         <div className="toast" role="status">
           <CircleCheck size={18} />
-          {notice}
+          {t(notice.key, { name: notice.name })}
         </div>
       )}
     </AppShell>
@@ -414,10 +454,16 @@ function EmployeeDirectory() {
 function EmployeeDetail({
   employee,
   onEdit,
+  onDelete,
 }: {
   employee: Employee;
   onEdit: () => void;
+  onDelete?: () => void;
 }) {
+  const [profileTab, setProfileTab] = useState("personal");
+  const { t, language } = useLanguage();
+  const profileTabs = [["personal", "Personal details"], ["performance", "Performance"],
+    ["promotions", "Promotion history"], ["commendations", "Commendations"], ["sanctions", "Sanctions"]] as const;
   return (
     <article className="employee-detail">
       <header className="profile-header">
@@ -433,46 +479,100 @@ function EmployeeDetail({
           type="button"
         >
           <Pencil size={16} />
-          Edit
+          {t("Edit")}
         </button>
+        {onDelete && <button className="button button-danger" type="button" onClick={onDelete}><Trash2 size={16} />{t("Delete employee")}</button>}
       </header>
+      <div role="tablist" aria-label={t("Employee profile")} className="employee-profile-tabs">
+        {profileTabs.map(([value, label], index) => <button key={value} type="button" role="tab"
+          id={`profile-tab-${value}`} aria-controls="employee-profile-panel" aria-selected={profileTab === value}
+          tabIndex={profileTab === value ? 0 : -1} onClick={() => setProfileTab(value)}
+          onKeyDown={event => {
+            const forward = language === "ar" ? "ArrowLeft" : "ArrowRight";
+            const backward = language === "ar" ? "ArrowRight" : "ArrowLeft";
+            const next = event.key === forward ? (index + 1) % profileTabs.length : event.key === backward ? (index + profileTabs.length - 1) % profileTabs.length : event.key === "Home" ? 0 : event.key === "End" ? profileTabs.length - 1 : -1;
+            if (next < 0) return;
+            event.preventDefault(); setProfileTab(profileTabs[next][0]);
+            document.getElementById(`profile-tab-${profileTabs[next][0]}`)?.focus();
+          }}>{t(label)}</button>)}
+      </div>
+      <div id="employee-profile-panel" role="tabpanel" aria-labelledby={`profile-tab-${profileTab}`} tabIndex={0}>
+      {profileTab === "personal" && <>
       <div className="profile-facts">
         <Fact label="Status">
           <StatusBadge status={employee.status} />
         </Fact>
-        <Fact label="Joined">{formatDate(employee.join_date)}</Fact>
+        <Fact label="Joined">{formatDate(employee.join_date, language)}</Fact>
         <Fact label="Title">
-          {employee.title_name || `Title #${employee.title_id}`}
+          {employee.title_name || t("Title #{id}", { id: employee.title_id })}
         </Fact>
         <Fact label="Organization unit">
           {employee.org_unit_name ||
             (employee.org_unit_id
-              ? `Unit #${employee.org_unit_id}`
-              : "Not assigned")}
+              ? t("Unit #{id}", { id: employee.org_unit_id })
+              : t("Not assigned"))}
         </Fact>
         <Fact label="Manager">
           {employee.reports_to_name ||
             (employee.reports_to_id
-              ? `Employee #${employee.reports_to_id}`
-              : "Not assigned")}
+              ? t("Employee #{id}", { id: employee.reports_to_id })
+              : t("Not assigned"))}
         </Fact>
         <Fact label="Base salary">
-          {formatCurrency(employee.base_salary, employee.title_currency)}
+          {formatCurrency(employee.base_salary, employee.title_currency, language)}
         </Fact>
       </div>
-      <section className="contact-section">
-        <h3>Work contact</h3>
+      <section className="contact-section work-contact">
+        <h3>{t("Work contact")}</h3>
         <div>
           <span>
             <Mail size={16} />
-            {employee.work_email || "No work email"}
+            {employee.work_email || t("No work email")}
           </span>
           <span>
             <Phone size={16} />
-            {employee.work_phone || "No work phone"}
+            {employee.work_phone || t("No work phone")}
           </span>
         </div>
       </section>
+      {employee.degree !== undefined && <section className="contact-section" aria-label={t("Personal details")}>
+        <h3>{t("Personal details")}</h3>
+        <dl className="personal-details">
+          <div><dt>{t("Degree")}</dt><dd>{employee.degree}</dd></div>
+          <div><dt>{t("Date of birth")}</dt><dd>{employee.date_of_birth ? formatDate(employee.date_of_birth, language) : t("Not recorded")}</dd></div>
+          <div><dt>{t("Personal email")}</dt><dd>{employee.personal_email || t("Not recorded")}</dd></div>
+          <div><dt>{t("Phone")}</dt><dd>{employee.phone || t("Not recorded")}</dd></div>
+          <div><dt>{t("Address")}</dt><dd>{employee.address || t("Not recorded")}</dd></div>
+        </dl>
+      </section>}
+      </>}
+      {employee.race && (
+        <section className="contact-section race-section" aria-label={t("Promotion race")}>
+          <h3>{t("Promotion race")}</h3>
+          <div className="profile-facts">
+            <Fact label="Status">
+              {employee.race.eligible
+                ? t("Eligible now")
+                : employee.race.months_remaining === null
+                  ? t("Not on a promotion track")
+                  : t("{count} months remaining", { count: employee.race.months_remaining })}
+            </Fact>
+            <Fact label="Months elapsed">
+              {employee.race.months_elapsed ?? "-"}
+            </Fact>
+            <Fact label="Commendation credit">
+              {t("{count} months", { count: employee.race.commendation_reduction })}
+            </Fact>
+            <Fact label="Sanction delay">
+              {t("{count} months", { count: employee.race.sanction_addition })}
+            </Fact>
+          </div>
+        </section>
+      )}
+      {profileTab === "performance" && <EmployeePerformance key={employee.id} employeeId={employee.id} />}
+      {(profileTab === "promotions" || profileTab === "commendations" || profileTab === "sanctions") &&
+        <EmployeeHistory key={`${employee.id}-${profileTab}`} employeeId={employee.id} kind={profileTab} />}
+      </div>
     </article>
   );
 }
@@ -484,17 +584,20 @@ function Fact({
   label: string;
   children: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="fact">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <div>{children}</div>
     </div>
   );
 }
 function StatusBadge({ status }: { status: Employee["status"] }) {
+  const { t, language } = useLanguage();
+  const label = status.replaceAll("_", " ");
   return (
     <span className={`status status-${status}`}>
-      {status.replace("_", " ")}
+      {language === "en" ? label : t(label[0].toUpperCase() + label.slice(1))}
     </span>
   );
 }
@@ -511,27 +614,29 @@ function StateMessage({
   action?: () => void;
   actionLabel?: string;
 }) {
+  const { t } = useLanguage();
   const Icon = kind === "error" ? AlertCircle : UserRound;
   return (
     <div className={`state-message ${kind}`}>
       <Icon size={25} />
-      <h3>{title}</h3>
-      <p>{message}</p>
+      <h3>{t(title)}</h3>
+      <p>{t(message)}</p>
       {action && (
         <button
           className="button button-secondary"
           onClick={action}
           type="button"
         >
-          {actionLabel}
+          {t(actionLabel)}
         </button>
       )}
     </div>
   );
 }
 function ListSkeleton() {
+  const { t } = useLanguage();
   return (
-    <div className="skeleton-list" aria-label="Loading employees">
+    <div className="skeleton-list" aria-label={t("Loading employees")}>
       {[1, 2, 3, 4, 5].map((item) => (
         <div key={item}>
           <i />
@@ -545,8 +650,9 @@ function ListSkeleton() {
   );
 }
 function DetailSkeleton() {
+  const { t } = useLanguage();
   return (
-    <div className="detail-skeleton" aria-label="Loading employee details">
+    <div className="detail-skeleton" aria-label={t("Loading employee details")}>
       <i />
       <b />
       <span />
@@ -568,21 +674,40 @@ function initials(name: string) {
       .join("") || "--"
   );
 }
-function formatDate(value?: string) {
+function formatDate(value?: string, locale = "en") {
   if (!value) return "Not recorded";
   const date = new Date(value);
   return Number.isNaN(date.valueOf())
     ? value
-    : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
+    : new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
 }
-function formatCurrency(value?: number, currency?: string) {
+function formatCurrency(value?: number, currency?: string, locale = "en") {
   return value === undefined
     ? "Not recorded"
     : currency
-      ? new Intl.NumberFormat("en", {
+      ? new Intl.NumberFormat(locale, {
           style: "currency",
           currency,
           maximumFractionDigits: 0,
         }).format(value)
-      : new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(value);
+      : new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+}
+
+
+function DeleteEmployeeDialog({ employee, onClose, onDeleted }: { employee: Employee; onClose: () => void; onDeleted: () => void }) {
+  const { t } = useLanguage();
+  const dialog = useRef<HTMLElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const [reference, setReference] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useModalFocus(dialog, cancel, onClose, busy);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || reference.trim() !== employee.employee_id) return;
+    setBusy(true); setError("");
+    try { await deleteEmployee(employee.id, reference.trim()); onDeleted(); }
+    catch (reason) { setError(reason instanceof ApiError ? reason.message : "The employee could not be deleted."); setBusy(false); }
+  }
+  return <div className="dialog-backdrop confirm-backdrop" onMouseDown={event => event.target === event.currentTarget && !busy && onClose()}><section ref={dialog} className="confirm-dialog employee-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-employee-heading"><h2 id="delete-employee-heading">{t("Delete employee {name}?", { name: employee.full_name })}</h2><p>{t("This permanently deletes the employee and their performance reviews, sanctions, promotion history and salary increment history. Manager and unit-head links are cleared. Award records and other recipients remain; audit records are retained.")}</p><p>{t("Type employee reference {reference} to confirm.", { reference: employee.employee_id })}</p><form onSubmit={event => void submit(event)}><label className="field">{t("Employee reference confirmation")}<input dir="ltr" value={reference} maxLength={20} autoComplete="off" required disabled={busy} onChange={event => setReference(event.target.value)} /></label>{error && <p role="alert">{t(error)}</p>}<div className="form-actions"><button ref={cancel} className="button button-secondary" type="button" disabled={busy} onClick={onClose}>{t("Cancel")}</button><button className="button button-danger" type="submit" disabled={busy || reference.trim() !== employee.employee_id}>{t(busy ? "Deleting..." : "Delete employee")}</button></div></form></section></div>;
 }
