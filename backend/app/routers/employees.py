@@ -156,6 +156,7 @@ def employee_list(
     employee_status: Literal["active", "inactive", "on_leave", "terminated"] | None = Query(
         default=None, alias="status"
     ),
+    org_unit_id: int | None = Query(default=None, gt=0),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
     session: Session = Depends(get_authorized_session),
@@ -166,6 +167,7 @@ def employee_list(
         context.organization_id,
         search=search,
         status=employee_status,
+        org_unit_id=org_unit_id,
         page=page,
         page_size=page_size,
     )
@@ -182,7 +184,10 @@ def employee_options(
     session: Session = Depends(get_authorized_session),
     context: OrganizationContext = Depends(get_organization_context),
 ):
-    return get_employee_options(session, context.organization_id)
+    return {
+        **get_employee_options(session, context.organization_id),
+        "can_edit_admin_fields": context.role == "admin",
+    }
 
 
 @router.get("/{employee_id}", response_model=EmployeeAdminDetail | EmployeeWorkDetail)

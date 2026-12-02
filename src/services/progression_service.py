@@ -186,8 +186,8 @@ def update_rule(session, actor, rule_id, base_months, salary_increase_pct):
                 raise ProgressionNotFound("Promotion rule not found.")
             _title(session, actor.organization_id, rule.from_title_id)
             target = _title(session, actor.organization_id, rule.to_title_id, True)
-            if type(base_months) is not int or not 1 <= base_months <= 120 or not math.isfinite(salary_increase_pct) or not 0 <= salary_increase_pct <= 100:
-                raise ProgressionError("Duration must be 1-120 months and salary increase 0-100%.")
+            if type(base_months) is not int or not 1 <= base_months <= 240 or not math.isfinite(salary_increase_pct) or not 0 <= salary_increase_pct <= 100:
+                raise ProgressionError("Duration must be 1-240 months and salary increase 0-100%.")
             before = dict(base_months=rule.base_months, salary_increase_pct=target.promotion_salary_increase_pct)
             rule.base_months, target.promotion_salary_increase_pct = base_months, salary_increase_pct
             after = dict(base_months=base_months, salary_increase_pct=salary_increase_pct)

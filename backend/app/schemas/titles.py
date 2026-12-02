@@ -37,7 +37,7 @@ class TitleFields(StrictRequest):
     currency: str = Field(min_length=3, max_length=10)
     annual_increment_type: IncrementType
     annual_increment_value: float = Field(ge=0)
-    promotion_salary_increase_pct: float = Field(ge=0, le=1000)
+    promotion_salary_increase_pct: float = Field(ge=0, le=100)
 
 
 class TitleCreate(TitleFields):
@@ -60,7 +60,7 @@ class TitleUpdate(StrictRequest):
     currency: str | None = Field(default=None, min_length=3, max_length=10)
     annual_increment_type: IncrementType | None = None
     annual_increment_value: float | None = Field(default=None, ge=0)
-    promotion_salary_increase_pct: float | None = Field(default=None, ge=0, le=1000)
+    promotion_salary_increase_pct: float | None = Field(default=None, ge=0, le=100)
 
     @model_validator(mode="after")
     def require_change(self):

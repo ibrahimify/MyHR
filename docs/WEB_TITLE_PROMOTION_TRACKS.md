@@ -32,7 +32,7 @@ effect before/after, with tenant-filtered affected source IDs. Failed validation
 or audit persistence rolls back the title, rule and target increase together.
 No schema migration or permission-policy change is required.
 
-Validation: all157 backend tests and the25 focused title API tests passed.
+Validation: all 157 backend tests and the 25 focused title API tests passed.
 Lint, production build and catalog verification passed. Six existing hierarchy/title
 browser workflows passed; the new track create/remove workflow and both audit
 checks passed after correcting a test selector for the nested select label.

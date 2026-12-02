@@ -160,6 +160,34 @@ def test_duplicate_name_and_label_are_case_insensitive_within_tenant(api):
         assert session.query(AuditLog).filter_by(organization_id=1).count() == 0
 
 
+@pytest.mark.parametrize("field", ["annual_increment_value", "promotion_salary_increase_pct"])
+def test_percentage_bounds_and_legacy_values_require_explicit_correction(field, api):
+    client, session_factory = api
+    assert client.post("/api/titles", json=title_payload(**{field: 100.01})).status_code == 422
+    assert client.patch("/api/titles/1", json={field: 100}).status_code == 200
+    assert client.patch("/api/titles/1", json={field: 100.01}).status_code == 422
+    with session_factory() as session:
+        setattr(session.get(Title, 1), field, 150)
+        session.commit()
+        audits_before = session.query(AuditLog).count()
+    # Legacy data remains readable and is never silently clamped during a read or failed edit.
+    assert client.get("/api/titles").json()["items"][0][field] == 150
+    assert client.patch("/api/titles/1", json={"label": "Renamed"}).status_code == 422
+    with session_factory() as session:
+        assert getattr(session.get(Title, 1), field) == 150
+        assert session.query(AuditLog).count() == audits_before
+    assert client.patch("/api/titles/1", json={field: 100}).status_code == 200
+
+
+def test_fixed_increment_is_an_amount_not_a_percentage(api):
+    client, _ = api
+    response = client.patch("/api/titles/1", json={
+        "annual_increment_type": "fixed", "annual_increment_value": 1500,
+    })
+    assert response.status_code == 200
+    assert response.json()["annual_increment_value"] == 1500
+
+
 @pytest.mark.parametrize(
     ("changes", "expected_detail"),
     [

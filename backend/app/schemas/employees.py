@@ -128,6 +128,7 @@ class EmployeeOption(BaseModel):
 
 
 class EmployeeOptions(BaseModel):
+    can_edit_admin_fields: bool
     titles: list[EmployeeOption]
     org_units: list[EmployeeOption]
     managers: list[EmployeeOption]

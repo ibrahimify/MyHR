@@ -543,3 +543,90 @@ def test_foreign_actor_rolls_back_employee_counter_and_audit(api):
         assert session.query(Employee).filter_by(organization_id=1).count() == 0
         assert session.query(ReferenceCounter).filter_by(organization_id=1).count() == 0
         assert session.query(AuditLog).filter_by(organization_id=1).count() == 0
+
+
+@pytest.mark.parametrize("role,expected", [("admin", True), ("hr_officer", False), ("unknown", False)])
+def test_employee_options_capability_comes_from_authorized_context(api, role, expected):
+    client, _ = api
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, None, role)
+    response = client.get("/api/employees/options")
+    assert response.status_code == 200
+    assert response.json()["can_edit_admin_fields"] is expected
+    assert {row["id"] for row in response.json()["titles"]} == {1}
+
+
+@pytest.mark.parametrize("field,value", [
+    ("first_name", "Ada"), ("last_name", "Lovelace"), ("degree", "BSc"),
+    ("title_id", 1), ("base_salary", 2600), ("date_of_birth", "1990-01-01"),
+    ("phone", "12345"), ("personal_email", "private@example.test"), ("address", "Private address"),
+])
+def test_hr_patch_rejects_all_admin_fields_even_when_values_are_unchanged(api, field, value):
+    client, _ = api
+    employee = client.post("/api/employees", json=employee_payload()).json()
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, None, "hr_officer")
+    response = client.patch(f"/api/employees/{employee['id']}", json={field: value, "position": "Changed"})
+    assert response.status_code == 403
+    assert client.get(f"/api/employees/{employee['id']}").json()["position"] == "Software Engineer"
+
+
+def test_hr_can_create_standard_record_and_patch_only_work_fields(api):
+    client, _ = api
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, None, "hr_officer")
+    created = client.post("/api/employees", json=employee_payload())
+    assert created.status_code == 201
+    assert "personal_email" not in created.json()
+    response = client.patch(f"/api/employees/{created.json()['id']}", json={
+        "position": "Senior Engineer", "join_date": "2024-03-01", "status": "on_leave",
+        "work_email": "ada@work.example", "work_phone": "12345", "linkedin_url": "https://example.test/ada",
+        "org_unit_id": None, "reports_to_id": None,
+    })
+    assert response.status_code == 200
+    assert response.json()["position"] == "Senior Engineer"
+    assert response.json()["linkedin_url"] == "https://example.test/ada"
+    assert "date_of_birth" not in response.json()
+
+
+@pytest.mark.parametrize("role", ["admin", "hr_officer"])
+def test_directory_full_name_and_work_email_search_never_matches_private_email(api, role):
+    client, _ = api
+    created = client.post("/api/employees", json=employee_payload(
+        work_email="ada.directory@work.example", personal_email="secret-private@example.test",
+    )).json()
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, None, role)
+    for search in ["Ada Lovelace", "ADA LOVELACE", "ada.directory@WORK.example"]:
+        response = client.get("/api/employees", params={"search": search})
+        assert response.status_code == 200
+        assert [row["id"] for row in response.json()["items"]] == [created["id"]]
+    for search in ["secret-private", "Other Tenant"]:
+        assert client.get("/api/employees", params={"search": search}).json()["total"] == 0
+
+
+def test_directory_org_unit_filter_is_tenant_scoped_and_combines_with_search_status_and_paging(api):
+    client, factory = api
+    for first, last, status, unit in [("Ada", "Zulu", "active", 1),
+                                      ("Ada", "Alpha", "active", 1),
+                                      ("Ada", "Inactive", "inactive", 1),
+                                      ("Ada", "Unassigned", "active", None)]:
+        response = client.post("/api/employees", json=employee_payload(
+            first_name=first, last_name=last, status=status, org_unit_id=unit,
+        ))
+        assert response.status_code == 201
+    params = {"org_unit_id": 1, "search": "Ada", "status": "active", "page_size": 1}
+    first = client.get("/api/employees", params=params).json()
+    second = client.get("/api/employees", params=params | {"page": 2}).json()
+    assert first["total"] == second["total"] == 2
+    assert first["items"][0]["last_name"] == "Alpha"
+    assert second["items"][0]["last_name"] == "Zulu"
+    with factory() as session:
+        # Even a corrupted local row pointing at a foreign unit must not match.
+        local = session.query(Employee).filter_by(organization_id=1, last_name="Unassigned").one()
+        local.org_unit_id = 2
+        session.commit()
+    for foreign_or_missing in [2, 99999]:
+        response = client.get("/api/employees", params={"org_unit_id": foreign_or_missing})
+        assert response.status_code == 200
+        assert response.json()["items"] == []
+        assert response.json()["total"] == 0
+    assert client.get("/api/employees", params={"org_unit_id": 0}).status_code == 422
+    choices = client.get("/api/employees/options").json()["org_units"]
+    assert [row["id"] for row in choices] == [1]

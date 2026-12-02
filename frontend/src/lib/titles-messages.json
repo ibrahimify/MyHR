@@ -1,4 +1,12 @@
 {
+  "Existing percentages above 100% must be corrected before saving. Stored values have not been changed.": {
+    "hu": "A 100% feletti meglévő százalékokat mentés előtt javítani kell. A tárolt értékek nem változtak.",
+    "ar": "يجب تصحيح النسب الحالية التي تتجاوز 100% قبل الحفظ. لم تتغير القيم المخزنة."
+  },
+  "Percentage increments cannot exceed 100%.": {
+    "hu": "A százalékos emelés nem haladhatja meg a 100%-ot.",
+    "ar": "لا يمكن أن تتجاوز الزيادة النسبية 100%."
+  },
   "System": {
     "ar": "النظام",
     "hu": "Rendszer"

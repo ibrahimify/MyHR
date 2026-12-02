@@ -71,3 +71,37 @@ payloads and snapshots. Static automated review only; the reviewer did not run
 tests or verify PostgreSQL contention. Root separately verified hosted synthetic
 contention and independent zero cleanup as recorded in
 `WEB_TITLE_PROMOTION_TRACKS.md`. No human linguistic certification is claimed.
+
+## Imports, platform, demo and duration alignment
+
+The independent reviewer inspected the actual delta from `f963e0d`, including
+three new dictionaries. No concrete blocker was found: recovery copy follows
+policy, platform auth/payloads/names/tokens remain preserved, synthetic review
+advisories retain human-review and non-holdout scope, and all rule editors now
+support the desktop 1–240-month range. Static automated review only. Root's
+affected browser/API checks, lint, catalog verification and production build
+passed; the mocked demo test performed no experiment or holdout operation.
+
+## Continuing employee and policy corrections
+
+Independent actual-diff review of the imports/platform/demo and role-aware
+employee forms found no concrete blocker. Admin-only private fields use the
+existing server authorization boundary. HR updates now omit protected fields;
+creation retains the server's existing standard-field permission. Missing or
+invalid capabilities disable the form rather than guessing permissions. This
+frontend requires the updated employee-options API to be deployed with it.
+Browser checks exercise allowed-work payloads, private-field persistence and
+the pending-save dismissal/input guard. Backend tests verify the actual role
+boundary independently of browser capability mocks.
+
+The subsequent desktop audit confirmed employee deletion, degree-derived
+starting-title creation and complete combined history pagination remain gaps.
+Directory search/unit filtering and the desktop's 100% salary percentage bound
+are implemented in this continuation. Existing out-of-range values are readable
+and unchanged; edits require explicit correction. Fixed increments remain amounts.
+
+The independent reviewer inspected this final incremental actual diff and found
+no concrete blocker in tenant filtering, private-field boundaries, legacy-value
+handling or rollback. All 22 affected browser workflows passed, including the
+extended 180-month rule editor and search/filter workflow. Review was automated
+and static, without running tests or inspecting hosted data.

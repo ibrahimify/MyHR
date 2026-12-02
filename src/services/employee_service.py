@@ -50,6 +50,7 @@ def list_employees(
     *,
     search: str | None = None,
     status: str | None = None,
+    org_unit_id: int | None = None,
     page: int = 1,
     page_size: int = 25,
 ) -> tuple[list[Employee], int]:
@@ -60,10 +61,20 @@ def list_employees(
             Employee.employee_id.ilike(pattern),
             Employee.first_name.ilike(pattern),
             Employee.last_name.ilike(pattern),
+            (Employee.first_name + " " + Employee.last_name).ilike(pattern),
+            Employee.work_email.ilike(pattern),
             Employee.position.ilike(pattern),
         ))
     if status:
         query = query.filter(Employee.status == status)
+    if org_unit_id is not None:
+        # Resolve the relationship inside this tenant, including for corrupted
+        # legacy foreign references. Do not disclose whether another tenant owns it.
+        query = query.filter(Employee.org_unit_id.in_(
+            session.query(OrgUnit.id).filter(
+                OrgUnit.id == org_unit_id, OrgUnit.organization_id == organization_id,
+            )
+        ))
     total = query.count()
     rows = (
         query.order_by(Employee.last_name.asc(), Employee.first_name.asc(), Employee.id.asc())

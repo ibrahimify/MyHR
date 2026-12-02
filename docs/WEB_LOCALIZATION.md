@@ -1,5 +1,23 @@
 # Web localization checkpoint — December 2, 2026
 
+Imports, platform administration and the synthetic demo controls/advisories now
+have explicit Hungarian/Arabic messages too. Upload bytes, column identifiers,
+request keys, job actions, invitation links and raw generated evidence are not
+translated or rewritten. Import recovery guidance follows the reported policy,
+including disabled or unavailable automatic recovery. The demo retains its
+human-review-only and non-holdout scope; its browser check uses mocked data and
+does not execute an experiment or holdout.
+
+Six import/platform workflows passed, then three focused checks passed for
+platform language/unchanged invitation links/mobile layout, mocked demo truth
+separation/language switching and a 180-month track saved through both editors.
+Seven progression API tests passed with 240 accepted and 241 rejected, matching
+desktop's 1–240-month range throughout the existing rule editor. Independent
+actual-diff review found no concrete blocker. Lint, catalog and production build
+passed. Arabic platform mobile capture was inspected. Server-composed errors,
+report summaries/export language, generated evidence prose, public marketing
+copy and complete linguistic/RTL review remain outside this coverage.
+
 The resumed continuation extends explicit localization to dashboard/timeline/
 analytics, account/password and invitation screens, organization settings, shared
 commendation/sanction workflows and report controls/table headings. Language

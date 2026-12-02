@@ -26,6 +26,8 @@ import {
   ApiError,
   Employee,
   EmployeePage,
+  EmployeeOption,
+  getEmployeeOptions,
   getEmployee,
   listEmployees,
 } from "@/lib/employees";
@@ -54,6 +56,10 @@ function EmployeeDirectory() {
   const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [orgUnitId, setOrgUnitId] = useState("");
+  const [unitChoices, setUnitChoices] = useState<EmployeeOption[] | null>(null);
+  const [unitChoicesError, setUnitChoicesError] = useState("");
+  const [unitChoicesRevision, setUnitChoicesRevision] = useState(0);
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selected, setSelected] = useState<Employee | null>(null);
@@ -79,6 +85,7 @@ function EmployeeDirectory() {
       return listEmployees({
         search,
         status,
+        orgUnitId: orgUnitId ? Number(orgUnitId) : undefined,
         page,
         pageSize: PAGE_SIZE,
         signal,
@@ -106,9 +113,18 @@ function EmployeeDirectory() {
           }
         });
     },
-    [page, search, status],
+    [page, search, status, orgUnitId],
   );
 
+  useEffect(() => {
+    const controller = new AbortController();
+    getEmployeeOptions(controller.signal).then((options) => {
+      if (!controller.signal.aborted) { setUnitChoices(options.org_units); setUnitChoicesError(""); }
+    }).catch((reason) => {
+      if (!controller.signal.aborted) setUnitChoicesError(reason instanceof ApiError ? reason.message : "Organization unit choices could not be loaded.");
+    });
+    return () => controller.abort();
+  }, [unitChoicesRevision]);
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
@@ -217,7 +233,7 @@ function EmployeeDirectory() {
               <input
                 aria-label={t("Search employees")}
                 onChange={(event) => setSearchDraft(event.target.value)}
-                placeholder={t("Search name, ID or position")}
+                placeholder={t("Search name, ID, position or work email")}
                 value={searchDraft}
               />
               <button type="submit">{t("Search")}</button>
@@ -238,7 +254,15 @@ function EmployeeDirectory() {
                 <option value="terminated">{t("Terminated")}</option>
               </select>
             </label>
+            <label className="filter-control">
+              <span>{t("Organization unit")}</span>
+              <select aria-label={t("Filter by organization unit")} value={orgUnitId} disabled={!unitChoices || Boolean(unitChoicesError)} onChange={(event) => { setOrgUnitId(event.target.value); setPage(1); }}>
+                <option value="">{t("All organization units")}</option>
+                {(unitChoices ?? []).map((unit) => <option key={unit.id} value={unit.id}>{unit.label}</option>)}
+              </select>
+            </label>
           </div>
+          {unitChoicesError && <p role="alert">{t(unitChoicesError)} <button className="button button-secondary" onClick={() => setUnitChoicesRevision(value => value + 1)}>{t("Retry organization unit choices")}</button></p>}
           <div className="directory-layout">
             <section
               className="list-region"
@@ -276,27 +300,28 @@ function EmployeeDirectory() {
                 <StateMessage
                   kind="empty"
                   title={
-                    search || status
+                    search || status || orgUnitId
                       ? "No matching employees"
                       : "No employees yet"
                   }
                   message={
-                    search || status
-                      ? "Adjust the search or status filter."
+                    search || status || orgUnitId
+                      ? "Adjust the search, status or organization unit filter."
                       : "Add the first employee to this organization."
                   }
                   action={
-                    search || status
+                    search || status || orgUnitId
                       ? () => {
                           setSearchDraft("");
                           setSearch("");
                           setStatus("");
+                          setOrgUnitId("");
                           setPage(1);
                         }
                       : () => setFormEmployee(null)
                   }
                   actionLabel={
-                    search || status ? "Clear filters" : "Add employee"
+                    search || status || orgUnitId ? "Clear filters" : "Add employee"
                   }
                 />
               )}

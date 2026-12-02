@@ -20,7 +20,7 @@ class Approval(BaseModel):
 
 class RuleUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
-    base_months: int = Field(ge=1, le=120)
+    base_months: int = Field(ge=1, le=240)
     salary_increase_pct: float = Field(ge=0, le=100)
 
 

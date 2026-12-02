@@ -289,12 +289,12 @@ def _validated_values(values: Mapping[str, Any]) -> dict[str, Any]:
         values.get("promotion_salary_increase_pct"),
         "Promotion salary increase",
         minimum=0,
-        maximum=1000,
+        maximum=100,
     )
     if maximum <= 0 or minimum > maximum:
         raise TitleValidationError("Maximum salary must be positive and not below minimum salary.")
-    if increment_type == "percentage" and increment > 1000:
-        raise TitleValidationError("Percentage increments cannot exceed 1000%.")
+    if increment_type == "percentage" and increment > 100:
+        raise TitleValidationError("Percentage increments cannot exceed 100%.")
     return {
         "name": name,
         "label": label,

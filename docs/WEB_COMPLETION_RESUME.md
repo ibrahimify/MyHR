@@ -4,13 +4,47 @@
 
 ### Resumed after owner request
 
+Current reviewed continuation completes imports/platform/demo control
+localization, HR work-only edit payloads, administrator private-field forms,
+full-name/work-email search, tenant organization-unit filtering, 1-240 month
+rule editing and 0-100% salary percentage bounds. Existing higher percentages
+remain readable and require explicit correction before a title edit; no data
+was clamped. All 22 affected browser tests pass, including actual API search,
+unit filter, private-field save and pending-save guards. Independent static
+actual-diff review found no concrete blocker. Full backend validation passed
+170 tests before the directory/bounds additions; the final 80 employee/progression/title tests, lint and catalog checks also pass.
+The production build passed after the final source changes.
+
+Next concrete parity gaps: employee deletion, degree-derived starting-title
+creation, and combined progression-history pagination beyond 100 events.
+See `WEB_DESKTOP_PARITY.md`. Keep at most two agents active including root;
+continue after committing because the owner resumed work. Preserve the owner's
+backup stash. No release merge/tag or issue49 closure until acceptance and
+deployment evidence pass. The older in-progress entries below are historical.
+
+`f963e0d` is pushed and exact Web CI46930249661 passed 333 desktop, 157 backend,
+55 browser and five auth tests, plus build/catalog; Vercel succeeded. The next
+reviewed batch localizes imports/platform/demo and aligns the separate rule
+editor with desktop's 1–240-month range. Six import/platform workflows, three
+expanded platform/demo/track checks and seven progression API tests passed;
+lint/build/catalog passed. Arabic platform mobile inspection found the new
+header sign-out label hidden by existing icon-only styles; a LogOut icon and
+regression assertion fix it, with final focused verification underway.
+
+A further actual parity/functional gap is being fixed separately: the employee
+form sent protected admin fields on every HR update, causing correctly enforced
+server denial of allowed work-detail changes. Server-derived form capabilities
+and role-appropriate payloads are in progress, with existing private fields to
+be exposed only to authorized admin forms. Continue autonomously, at most two
+active agents. No release merge/tag or issue49 closure yet.
+
 `0736bd5` is pushed; manual Web CI46928490216 passed 333 desktop,142 backend,
 54 browser and five auth tests, plus build/catalog. Vercel succeeded. The next
 continuation closes the actual desktop promotion-target configuration gap and
 localizes hierarchy/audit. See `WEB_TITLE_PROMOTION_TRACKS.md`: 25 title tests,
 new create/remove browser flow, existing workflows and hosted PostgreSQL
 concurrent target/foreign denial/audit/zero-cleanup checks passed. Independent
-actual-diff review found no blocker. Full backend157 tests, lint, production build and catalog verification passed
+actual-diff review found no blocker. All 157 backend tests, lint, production build and catalog verification passed
 locally before committing this continuation. Imports localization proceeds separately. Do not
 merge/tag/close49 until deployment and remaining acceptance gates pass.
 

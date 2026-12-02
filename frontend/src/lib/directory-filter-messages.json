@@ -1,0 +1,26 @@
+{
+    "Search name, ID, position or work email":  {
+                                                    "ar":  "البحث بالاسم أو المعرّف أو المنصب أو بريد العمل الإلكتروني",
+                                                    "hu":  "Keresés név, azonosító, beosztás vagy munkahelyi e-mail-cím alapján"
+                                                },
+    "Filter by organization unit":  {
+                                        "ar":  "التصفية حسب الوحدة التنظيمية",
+                                        "hu":  "Szűrés szervezeti egység szerint"
+                                    },
+    "All organization units":  {
+                                   "ar":  "جميع الوحدات التنظيمية",
+                                   "hu":  "Minden szervezeti egység"
+                               },
+    "Organization unit choices could not be loaded.":  {
+                                                           "ar":  "تعذر تحميل خيارات الوحدات التنظيمية.",
+                                                           "hu":  "A szervezeti egységek nem tölthetők be."
+                                                       },
+    "Retry organization unit choices":  {
+                                            "ar":  "إعادة محاولة تحميل خيارات الوحدات التنظيمية",
+                                            "hu":  "Szervezeti egységek újratöltése"
+                                        },
+    "Adjust the search, status or organization unit filter.":  {
+                                                                   "ar":  "عدّل البحث أو فلتر الحالة أو الوحدة التنظيمية.",
+                                                                   "hu":  "Módosítsa a keresést, az állapotot vagy a szervezeti egység szűrőjét."
+                                                               }
+}

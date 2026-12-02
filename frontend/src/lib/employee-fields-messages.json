@@ -1,0 +1,42 @@
+{
+    "Administrator access required":  {
+                                          "ar":  "يلزم وصول مسؤول",
+                                          "hu":  "Rendszergazdai hozzáférés szükséges"
+                                      },
+    "Private contact and personal details":  {
+                                                 "ar":  "بيانات الاتصال الشخصية والتفاصيل الخاصة",
+                                                 "hu":  "Magánelérhetőségek és személyes adatok"
+                                             },
+    "These fields are available only to administrators.":  {
+                                                               "ar":  "هذه الحقول متاحة للمسؤولين فقط.",
+                                                               "hu":  "Ezek a mezők csak rendszergazdák számára érhetők el."
+                                                           },
+    "Date of birth":  {
+                          "ar":  "تاريخ الميلاد",
+                          "hu":  "Születési dátum"
+                      },
+    "Personal phone":  {
+                           "ar":  "رقم الهاتف الشخصي",
+                           "hu":  "Magántelefonszám"
+                       },
+    "Personal email":  {
+                           "ar":  "البريد الإلكتروني الشخصي",
+                           "hu":  "Magán e-mail-cím"
+                       },
+    "Address":  {
+                    "ar":  "العنوان",
+                    "hu":  "Lakcím"
+                },
+    "LinkedIn URL":  {
+                         "ar":  "رابط LinkedIn",
+                         "hu":  "LinkedIn-hivatkozás"
+                     },
+    "Personal and administrative fields require administrator access. You can update work details.":  {
+                                                                                                          "ar":  "تتطلب الحقول الشخصية والإدارية وصول مسؤول. يمكنك تحديث تفاصيل العمل.",
+                                                                                                          "hu":  "A személyes és adminisztratív mezőkhöz rendszergazdai hozzáférés szükséges. A munkával kapcsolatos adatok módosíthatók."
+                                                                                                      },
+    "Employee permissions could not be verified. Close and reopen the form to retry.":  {
+                                                                                            "ar":  "تعذر التحقق من صلاحيات الموظفين. أغلق النموذج وأعد فتحه للمحاولة مجددًا.",
+                                                                                            "hu":  "A munkavállalói jogosultságok nem ellenőrizhetők. Az újrapróbáláshoz zárja be, majd nyissa meg újra az űrlapot."
+                                                                                        }
+}

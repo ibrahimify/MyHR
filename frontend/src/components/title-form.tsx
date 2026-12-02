@@ -87,6 +87,7 @@ export function TitleForm({
           <button className="icon-button" onClick={onClose} disabled={saving} aria-label={t("Close")} type="button"><X size={18} /></button>
         </header>
         <form onSubmit={submit}>
+          {title && (title.promotion_salary_increase_pct > 100 || (title.annual_increment_type === "percentage" && title.annual_increment_value > 100)) && <p role="status">{t("Existing percentages above 100% must be corrected before saving. Stored values have not been changed.")}</p>}
           <fieldset disabled={saving}><legend>{t("Identity and eligibility")}</legend><div className="form-grid">
             <label className="field"><span>{t("Code")}</span><input ref={nameRef} value={name} onChange={(event) => setName(event.target.value)} required maxLength={50} readOnly={title?.name === "Other"} placeholder="L6" /></label>
             <label className="field"><span>{t("Display name")}</span><input value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={100} placeholder={t("Specialist")} /></label>
@@ -99,8 +100,8 @@ export function TitleForm({
           </div></fieldset>
           <fieldset disabled={saving}><legend>{t("Progression defaults")}</legend><div className="form-grid">
             <label className="field"><span>{t("Annual increment")}</span><select value={incrementType} onChange={(event) => setIncrementType(event.target.value as IncrementType)}><option value="percentage">{t("Percentage")}</option><option value="fixed">{t("Fixed amount")}</option></select></label>
-            <label className="field"><span>{incrementType === "percentage" ? t("Increment (%)") : t("Increment ({currency})", { currency: currency || t("currency") })}</span><input type="number" min="0" step="0.01" value={incrementValue} onChange={(event) => setIncrementValue(event.target.value)} required /></label>
-            <label className="field full"><span>{t("Promotion salary increase (%)")}</span><input type="number" min="0" max="1000" step="0.01" value={promotionIncrease} onChange={(event) => setPromotionIncrease(event.target.value)} required /></label>
+            <label className="field"><span>{incrementType === "percentage" ? t("Increment (%)") : t("Increment ({currency})", { currency: currency || t("currency") })}</span><input type="number" min="0" max={incrementType === "percentage" ? 100 : undefined} step="0.01" value={incrementValue} onChange={(event) => setIncrementValue(event.target.value)} required /></label>
+            <label className="field full"><span>{t("Promotion salary increase (%)")}</span><input type="number" min="0" max="100" step="0.01" value={promotionIncrease} onChange={(event) => setPromotionIncrease(event.target.value)} required /></label>
           </div></fieldset>
           <fieldset disabled={saving || tracks.length > 1 || title?.name === "Other"}><legend>{t("Promotion track")}</legend><div className="form-grid">
             <label className="field full"><span>{t("Promotion target")}</span><select value={targetId} onChange={(event) => {
