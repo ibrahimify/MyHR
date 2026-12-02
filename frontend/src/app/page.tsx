@@ -20,6 +20,7 @@ import { AppShell } from "@/components/app-shell";
 import { EmployeeForm } from "@/components/employee-form";
 import { EmployeePerformance } from "@/components/employee-performance";
 import { EmployeeHistory } from "@/components/employee-history";
+import { useLanguage } from "@/components/language-provider";
 import { RequireAuth, useAuth } from "@/components/auth-provider";
 import {
   ApiError,
@@ -422,6 +423,7 @@ function EmployeeDetail({
   onEdit: () => void;
 }) {
   const [profileTab, setProfileTab] = useState("personal");
+  const { t, language } = useLanguage();
   const profileTabs = [["personal", "Personal details"], ["performance", "Performance"],
     ["promotions", "Promotion history"], ["commendations", "Commendations"], ["sanctions", "Sanctions"]] as const;
   return (
@@ -439,19 +441,21 @@ function EmployeeDetail({
           type="button"
         >
           <Pencil size={16} />
-          Edit
+          {t("Edit")}
         </button>
       </header>
-      <div role="tablist" aria-label="Employee profile" className="employee-profile-tabs">
+      <div role="tablist" aria-label={t("Employee profile")} className="employee-profile-tabs">
         {profileTabs.map(([value, label], index) => <button key={value} type="button" role="tab"
           id={`profile-tab-${value}`} aria-controls="employee-profile-panel" aria-selected={profileTab === value}
           tabIndex={profileTab === value ? 0 : -1} onClick={() => setProfileTab(value)}
           onKeyDown={event => {
-            const next = event.key === "ArrowRight" ? (index + 1) % profileTabs.length : event.key === "ArrowLeft" ? (index + profileTabs.length - 1) % profileTabs.length : event.key === "Home" ? 0 : event.key === "End" ? profileTabs.length - 1 : -1;
+            const forward = language === "ar" ? "ArrowLeft" : "ArrowRight";
+            const backward = language === "ar" ? "ArrowRight" : "ArrowLeft";
+            const next = event.key === forward ? (index + 1) % profileTabs.length : event.key === backward ? (index + profileTabs.length - 1) % profileTabs.length : event.key === "Home" ? 0 : event.key === "End" ? profileTabs.length - 1 : -1;
             if (next < 0) return;
             event.preventDefault(); setProfileTab(profileTabs[next][0]);
             document.getElementById(`profile-tab-${profileTabs[next][0]}`)?.focus();
-          }}>{label}</button>)}
+          }}>{t(label)}</button>)}
       </div>
       <div id="employee-profile-panel" role="tabpanel" aria-labelledby={`profile-tab-${profileTab}`} tabIndex={0}>
       {profileTab === "personal" && <>
@@ -459,69 +463,69 @@ function EmployeeDetail({
         <Fact label="Status">
           <StatusBadge status={employee.status} />
         </Fact>
-        <Fact label="Joined">{formatDate(employee.join_date)}</Fact>
+        <Fact label="Joined">{formatDate(employee.join_date, language)}</Fact>
         <Fact label="Title">
-          {employee.title_name || `Title #${employee.title_id}`}
+          {employee.title_name || t("Title #{id}", { id: employee.title_id })}
         </Fact>
         <Fact label="Organization unit">
           {employee.org_unit_name ||
             (employee.org_unit_id
-              ? `Unit #${employee.org_unit_id}`
-              : "Not assigned")}
+              ? t("Unit #{id}", { id: employee.org_unit_id })
+              : t("Not assigned"))}
         </Fact>
         <Fact label="Manager">
           {employee.reports_to_name ||
             (employee.reports_to_id
-              ? `Employee #${employee.reports_to_id}`
-              : "Not assigned")}
+              ? t("Employee #{id}", { id: employee.reports_to_id })
+              : t("Not assigned"))}
         </Fact>
         <Fact label="Base salary">
-          {formatCurrency(employee.base_salary, employee.title_currency)}
+          {formatCurrency(employee.base_salary, employee.title_currency, language)}
         </Fact>
       </div>
       <section className="contact-section work-contact">
-        <h3>Work contact</h3>
+        <h3>{t("Work contact")}</h3>
         <div>
           <span>
             <Mail size={16} />
-            {employee.work_email || "No work email"}
+            {employee.work_email || t("No work email")}
           </span>
           <span>
             <Phone size={16} />
-            {employee.work_phone || "No work phone"}
+            {employee.work_phone || t("No work phone")}
           </span>
         </div>
       </section>
-      {employee.degree !== undefined && <section className="contact-section" aria-label="Personal details">
-        <h3>Personal details</h3>
+      {employee.degree !== undefined && <section className="contact-section" aria-label={t("Personal details")}>
+        <h3>{t("Personal details")}</h3>
         <dl className="personal-details">
-          <div><dt>Degree</dt><dd>{employee.degree}</dd></div>
-          <div><dt>Date of birth</dt><dd>{formatDate(employee.date_of_birth ?? undefined)}</dd></div>
-          <div><dt>Personal email</dt><dd>{employee.personal_email || "Not recorded"}</dd></div>
-          <div><dt>Phone</dt><dd>{employee.phone || "Not recorded"}</dd></div>
-          <div><dt>Address</dt><dd>{employee.address || "Not recorded"}</dd></div>
+          <div><dt>{t("Degree")}</dt><dd>{employee.degree}</dd></div>
+          <div><dt>{t("Date of birth")}</dt><dd>{employee.date_of_birth ? formatDate(employee.date_of_birth, language) : t("Not recorded")}</dd></div>
+          <div><dt>{t("Personal email")}</dt><dd>{employee.personal_email || t("Not recorded")}</dd></div>
+          <div><dt>{t("Phone")}</dt><dd>{employee.phone || t("Not recorded")}</dd></div>
+          <div><dt>{t("Address")}</dt><dd>{employee.address || t("Not recorded")}</dd></div>
         </dl>
       </section>}
       </>}
       {employee.race && (
-        <section className="contact-section race-section" aria-label="Promotion race">
-          <h3>Promotion race</h3>
+        <section className="contact-section race-section" aria-label={t("Promotion race")}>
+          <h3>{t("Promotion race")}</h3>
           <div className="profile-facts">
             <Fact label="Status">
               {employee.race.eligible
-                ? "Eligible now"
+                ? t("Eligible now")
                 : employee.race.months_remaining === null
-                  ? "Not on a promotion track"
-                  : `${employee.race.months_remaining} months remaining`}
+                  ? t("Not on a promotion track")
+                  : t("{count} months remaining", { count: employee.race.months_remaining })}
             </Fact>
             <Fact label="Months elapsed">
               {employee.race.months_elapsed ?? "-"}
             </Fact>
             <Fact label="Commendation credit">
-              {employee.race.commendation_reduction} months
+              {t("{count} months", { count: employee.race.commendation_reduction })}
             </Fact>
             <Fact label="Sanction delay">
-              {employee.race.sanction_addition} months
+              {t("{count} months", { count: employee.race.sanction_addition })}
             </Fact>
           </div>
         </section>
@@ -541,17 +545,20 @@ function Fact({
   label: string;
   children: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="fact">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <div>{children}</div>
     </div>
   );
 }
 function StatusBadge({ status }: { status: Employee["status"] }) {
+  const { t, language } = useLanguage();
+  const label = status.replaceAll("_", " ");
   return (
     <span className={`status status-${status}`}>
-      {status.replace("_", " ")}
+      {language === "en" ? label : t(label[0].toUpperCase() + label.slice(1))}
     </span>
   );
 }
@@ -625,21 +632,21 @@ function initials(name: string) {
       .join("") || "--"
   );
 }
-function formatDate(value?: string) {
+function formatDate(value?: string, locale = "en") {
   if (!value) return "Not recorded";
   const date = new Date(value);
   return Number.isNaN(date.valueOf())
     ? value
-    : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
+    : new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
 }
-function formatCurrency(value?: number, currency?: string) {
+function formatCurrency(value?: number, currency?: string, locale = "en") {
   return value === undefined
     ? "Not recorded"
     : currency
-      ? new Intl.NumberFormat("en", {
+      ? new Intl.NumberFormat(locale, {
           style: "currency",
           currency,
           maximumFractionDigits: 0,
         }).format(value)
-      : new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(value);
+      : new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
 }

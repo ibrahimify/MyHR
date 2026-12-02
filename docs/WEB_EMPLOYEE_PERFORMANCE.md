@@ -69,3 +69,8 @@ asserts chart semantics, dark/mobile containment and bounded chart sizing. The
 final light capture was visually inspected after rerunning the browser server
 without a concurrent production build; concurrent Next build/dev use produced
 inconsistent development CSS artifacts and will be avoided for visual checks.
+
+The later independent actual-diff review is recorded in
+`WEB_RELEASE_REVIEW_2026-12-02.md`. Its pending-save/editor-switch finding was
+fixed and re-reviewed, with a delayed-PUT regression passing. Earlier excerpt-only
+review limitations above describe that earlier checkpoint, not the later review.

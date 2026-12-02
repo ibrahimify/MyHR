@@ -24,6 +24,7 @@ export function EmployeePerformance({ employeeId }: { employeeId: number }) {
   const [notice, setNotice] = useState("");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     apiRequest<{ items: Review[]; total: number }>(`/api/employees/${employeeId}/performance?page=${page}`, { signal: controller.signal })
@@ -35,7 +36,7 @@ export function EmployeePerformance({ employeeId }: { employeeId: number }) {
 
   return <section className="contact-section performance-section" aria-label="Performance reviews">
     <div className="performance-heading"><h3>Performance reviews</h3>
-      <button className="button button-secondary" onClick={() => { setEditing(null); setNotice(""); }}>Add review</button>
+      <button className="button button-secondary" disabled={saving} onClick={() => { setEditing(null); setNotice(""); }}>Add review</button>
     </div>
     <p>Reviewed evidence for human HR decisions. Saving a score does not approve a promotion.</p>
     {notice && <p role="status">{notice}</p>}
@@ -50,7 +51,7 @@ export function EmployeePerformance({ employeeId }: { employeeId: number }) {
         <tbody>{reviews.map(review => <tr key={review.id}>
           <td>{review.evaluation_date.slice(0, 10)}</td><td>{review.review_period || "Not recorded"}<br />{review.review_type.replaceAll("_", " ")}</td>
           <td>{review.score}/{review.max_score}<br />{review.percentage}% · {review.band}</td>
-          <td><button className="button button-secondary" aria-label={`Edit ${review.review_period || "historical"} ${review.review_type.replaceAll("_", " ")} review`} onClick={() => { setEditing(review); setNotice(""); }}>Edit review</button>
+          <td><button className="button button-secondary" disabled={saving} aria-label={`Edit ${review.review_period || "historical"} ${review.review_type.replaceAll("_", " ")} review`} onClick={() => { setEditing(review); setNotice(""); }}>Edit review</button>
             <details><summary>Review evidence</summary>
               <dl>{dimensions.map(([key, label, weight]) => <div key={key}><dt>{label} ({weight}%)</dt><dd>{review[key] ?? "Not recorded"}</dd></div>)}</dl>
               <p>{review.notes || "No notes recorded."}</p>
@@ -59,11 +60,11 @@ export function EmployeePerformance({ employeeId }: { employeeId: number }) {
       </table></div>
     </>}
     {!loading && !error && total > 25 && <nav aria-label="Performance history pages" className="header-actions">
-      <button className="button button-secondary" disabled={page === 1} onClick={() => { setLoading(true); setEditing(undefined); setPage(value => value - 1); }}>Previous reviews</button>
+      <button className="button button-secondary" disabled={saving || page === 1} onClick={() => { setLoading(true); setEditing(undefined); setPage(value => value - 1); }}>Previous reviews</button>
       <span>Page {page} of {Math.ceil(total / 25)}</span>
-      <button className="button button-secondary" disabled={page * 25 >= total} onClick={() => { setLoading(true); setEditing(undefined); setPage(value => value + 1); }}>Next reviews</button>
+      <button className="button button-secondary" disabled={saving || page * 25 >= total} onClick={() => { setLoading(true); setEditing(undefined); setPage(value => value + 1); }}>Next reviews</button>
     </nav>}
-    {editing !== undefined && <ReviewForm key={editing?.id ?? "new"} employeeId={employeeId} review={editing}
+    {editing !== undefined && <ReviewForm key={editing?.id ?? "new"} employeeId={employeeId} review={editing} onBusyChange={setSaving}
       onCancel={() => setEditing(undefined)} onSaved={() => { setEditing(undefined); setNotice("Performance review saved."); setLoading(true); setError(""); setPage(1); setRevision(value => value + 1); }} />}
   </section>;
 }
@@ -111,8 +112,8 @@ function PerformanceVisuals({ reviews, latest }: { reviews: Review[]; latest: bo
   </div>;
 }
 
-function ReviewForm({ employeeId, review, onCancel, onSaved }: {
-  employeeId: number; review: Review | null; onCancel: () => void; onSaved: () => void;
+function ReviewForm({ employeeId, review, onCancel, onSaved, onBusyChange }: {
+  employeeId: number; review: Review | null; onCancel: () => void; onSaved: () => void; onBusyChange: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -127,14 +128,14 @@ function ReviewForm({ employeeId, review, onCancel, onSaved }: {
       review_type: String(form.get("review_type")), notes: String(form.get("notes")),
       ...Object.fromEntries(dimensions.map(([key]) => [key, weighted ? Number(form.get(key)) : null])),
     };
-    setBusy(true); setError("");
+    setBusy(true); onBusyChange(true); setError("");
     try {
       await apiRequest(`/api/employees/${employeeId}/performance${review ? `/${review.id}` : ""}`, {
         method: review ? "PUT" : "POST", body: JSON.stringify(payload),
       });
       onSaved();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Review could not be saved."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); onBusyChange(false); }
   }
   return <form className="performance-form" aria-label={review ? "Edit performance review" : "Add performance review"} onSubmit={submit}>
     <h4>{review ? "Edit performance review" : "Add performance review"}</h4>

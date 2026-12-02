@@ -25,9 +25,24 @@ const messages: Messages = {
   "Local development": { hu: "Helyi fejlesztés", ar: "تطوير محلي" },
   "Local operator": { hu: "Helyi kezelő", ar: "مشغّل محلي" },
   "Some content remains in English.": { hu: "Egyes tartalmak még angol nyelvűek.", ar: "لا يزال بعض المحتوى باللغة الإنجليزية." },
+  "Employee profile": { hu: "Munkavállalói profil", ar: "ملف الموظف" },
+  "Performance": { hu: "Teljesítmény", ar: "الأداء" },
+  "Organization unit": { hu: "Szervezeti egység", ar: "الوحدة التنظيمية" },
+  "Manager": { hu: "Vezető", ar: "المدير" },
+  "Work contact": { hu: "Munkahelyi elérhetőség", ar: "بيانات الاتصال بالعمل" },
+  "No work email": { hu: "Nincs munkahelyi e-mail-cím", ar: "لا يوجد بريد إلكتروني للعمل" },
+  "No work phone": { hu: "Nincs munkahelyi telefonszám", ar: "لا يوجد هاتف للعمل" },
+  "Not recorded": { hu: "Nincs rögzítve", ar: "غير مسجّل" },
+  "Not assigned": { hu: "Nincs hozzárendelve", ar: "غير معيّن" },
+  "Not on a promotion track": { hu: "Nincs előléptetési útvonalon", ar: "ليس ضمن مسار ترقية" },
+  "{count} months remaining": { hu: "{count} hónap van hátra", ar: "الأشهر المتبقية: {count}" },
+  "{count} months": { hu: "{count} hónap", ar: "عدد الأشهر: {count}" },
+  "Title #{id}": { hu: "Beosztás #{id}", ar: "المسمى الوظيفي رقم {id}" },
+  "Unit #{id}": { hu: "Egység #{id}", ar: "الوحدة رقم {id}" },
+  "Employee #{id}": { hu: "Munkavállaló #{id}", ar: "الموظف رقم {id}" },
 };
 const LanguageContext = createContext<{
-  language: Language; selectLanguage: (value: Language) => void; t: (value: string) => string;
+  language: Language; selectLanguage: (value: Language) => void; t: (value: string, parameters?: Record<string, string | number>) => string;
 } | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -49,7 +64,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLanguage(value);
     try { sessionStorage.setItem("myhr-language", value); } catch { /* Keep in-memory preference. */ }
   }
-  const t = (value: string) => language === "en" ? value : messages[value]?.[language] ?? value;
+  const t = (value: string, parameters: Record<string, string | number> = {}) => {
+    const translated = language === "en" ? value : messages[value]?.[language] ?? value;
+    return Object.entries(parameters).reduce((text, [key, replacement]) => text.replaceAll(`{${key}}`, String(replacement)), translated);
+  };
   return <LanguageContext.Provider value={{ language, selectLanguage, t }}>{children}</LanguageContext.Provider>;
 }
 

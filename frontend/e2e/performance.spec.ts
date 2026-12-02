@@ -27,8 +27,19 @@ test("records weighted performance, rejects duplicate periods, and corrects a re
   await section.getByRole("button", { name: "Edit E2E-2026 annual review" }).click();
   const edit = section.getByRole("form", { name: "Edit performance review" });
   await edit.getByLabel("Goals (40%)", { exact: true }).fill("100");
+  let releaseSave!: () => void;
+  const saveGate = new Promise<void>(resolve => { releaseSave = resolve; });
+  await page.route("**/api/employees/*/performance/*", async route => {
+    if (route.request().method() === "PUT") await saveGate;
+    await route.continue();
+  });
   await edit.getByRole("button", { name: "Save review" }).click();
+  await expect(section.getByRole("button", { name: "Add review", exact: true })).toBeDisabled();
+  await expect(section.getByRole("button", { name: "Edit E2E-2026 annual review" })).toBeDisabled();
+  await expect(edit.getByLabel("Goals (40%)", { exact: true })).toHaveValue("100");
+  releaseSave();
   await expect(section.getByText("Latest score:")).toContainText("84/100 (84%)");
+  await expect(section.getByRole("button", { name: "Add review", exact: true })).toBeEnabled();
   await expect(section.getByRole("img", { name: /Latest reviewed performance: 84 percent/ })).toBeVisible();
   await expect(section.getByRole("img", { name: /Four rubric dimensions/ })).toBeVisible();
   await expect(section.getByRole("img", { name: /Performance trend across 1 reviews/ })).toBeVisible();

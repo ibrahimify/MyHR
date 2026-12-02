@@ -15,6 +15,10 @@
     "hu": "Aktiv dolgozok",
     "ar": "الموظفون النشطون"
   },
+  "Active sanctions": {
+    "hu": "Aktív szankciók",
+    "ar": "الجزاءات النشطة"
+  },
   "Add unit": {
     "hu": "Egység hozzáadása",
     "ar": "إضافة وحدة"
@@ -63,6 +67,10 @@
     "hu": "Csak jogosult felhasználóknak",
     "ar": "للموظفين المصرح لهم فقط"
   },
+  "Base salary": {
+    "hu": "Alapbér",
+    "ar": "الراتب الأساسي"
+  },
   "Cancel": {
     "hu": "Mégse",
     "ar": "إلغاء"
@@ -78,6 +86,14 @@
   "Clear": {
     "hu": "Törlés",
     "ar": "مسح"
+  },
+  "Close": {
+    "hu": "Bezárás",
+    "ar": "إغلاق"
+  },
+  "Commendation credit": {
+    "hu": "Dicséret jóváírás",
+    "ar": "رصيد التكريم"
   },
   "Commendations": {
     "hu": "Dicséretek",
@@ -127,6 +143,10 @@
     "hu": "Osztály",
     "ar": "القسم"
   },
+  "Department breakdown": {
+    "hu": "Szervezeti bontas",
+    "ar": "تفصيل الأقسام"
+  },
   "Details": {
     "hu": "Részletek",
     "ar": "التفاصيل"
@@ -142,6 +162,10 @@
   "Eligible for promotion": {
     "hu": "Jogosult előléptetésre",
     "ar": "مؤهل للترقية"
+  },
+  "Eligible now": {
+    "hu": "jelenleg jogosult",
+    "ar": "مؤهل الآن"
   },
   "Email": {
     "hu": "E-mail",
@@ -187,6 +211,10 @@
     "hu": "Téves jelzések",
     "ar": "الإنذارات الخاطئة"
   },
+  "First name": {
+    "hu": "Keresztnév",
+    "ar": "الاسم الأول"
+  },
   "Fixed amount": {
     "hu": "Fix összeg",
     "ar": "مبلغ ثابت"
@@ -223,6 +251,14 @@
     "hu": "Inaktív",
     "ar": "غير نشط"
   },
+  "Join date": {
+    "hu": "Belépési dátum",
+    "ar": "تاريخ الالتحاق"
+  },
+  "Joined": {
+    "hu": "Belépés",
+    "ar": "الانضمام"
+  },
   "Language": {
     "hu": "Nyelv",
     "ar": "اللغة"
@@ -235,9 +271,17 @@
     "hu": "Elmult 7 nap",
     "ar": "آخر 7 أيام"
   },
+  "Last name": {
+    "hu": "Vezetéknév",
+    "ar": "اسم العائلة"
+  },
   "Level": {
     "hu": "Szint",
     "ar": "المستوى"
+  },
+  "Level breakdown": {
+    "hu": "Szint szerinti bontas",
+    "ar": "تفصيل المستويات"
   },
   "Maximum salary": {
     "hu": "Maximum bér",
@@ -250,6 +294,14 @@
   "Minimum salary": {
     "hu": "Minimum bér",
     "ar": "الحد الأدنى للراتب"
+  },
+  "Monthly activity": {
+    "hu": "Havi tevekenyseg",
+    "ar": "النشاط الشهري"
+  },
+  "Months elapsed": {
+    "hu": "Eltelt hónapok",
+    "ar": "الأشهر المنقضية"
   },
   "MyHR": {
     "hu": "MyHR",
@@ -323,6 +375,10 @@
     "hu": "Populáció",
     "ar": "المجتمع"
   },
+  "Position": {
+    "hu": "Pozíció",
+    "ar": "المنصب"
+  },
   "Precision": {
     "hu": "Pontosság",
     "ar": "الدقة"
@@ -330,6 +386,10 @@
   "Previous": {
     "hu": "Előző",
     "ar": "السابق"
+  },
+  "Promotion history": {
+    "hu": "Előléptetési előzmények",
+    "ar": "سجل الترقيات"
   },
   "Promotion race": {
     "hu": "Előléptetési pálya",
@@ -394,6 +454,10 @@
   "Salary increments": {
     "hu": "Beremelesek",
     "ar": "زيادات الرواتب"
+  },
+  "Sanction delay": {
+    "hu": "Szankciós késleltetés",
+    "ar": "تأخير العقوبة"
   },
   "Sanction type": {
     "hu": "Szankció típusa",
@@ -482,6 +546,14 @@
   "User": {
     "hu": "Felhasználó",
     "ar": "المستخدم"
+  },
+  "Work email": {
+    "hu": "Munkahelyi e-mail",
+    "ar": "بريد العمل"
+  },
+  "Work phone": {
+    "hu": "Munkahelyi telefon",
+    "ar": "هاتف العمل"
   },
   "Workforce timeline": {
     "hu": "Munkaerő-idővonal",

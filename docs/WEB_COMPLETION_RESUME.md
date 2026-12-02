@@ -2,6 +2,16 @@
 
 ## Active release continuation — December 2, 2026
 
+A fresh reviewer with tools inspected the actual full diff through1cdad71 and
+found one P2 review-save/editor-switch race. The fix disables editor switching
+and pagination while saving; its actual delta was re-reviewed as resolved and
+the delayed-PUT regression passed. No confirmed tenant/auth/scoring/audit blocker
+was found. See `WEB_RELEASE_REVIEW_2026-12-02.md` for limits. Personal profile
+labels/date/currency/promotion summaries and RTL tab arrows are now localized;
+five affected browser checks and lint passed. The same reviewer inspected the
+actual localization delta with no new blocker. Exact final CI is pending; remaining pages and deployment gates still
+prevent merging/tagging. Earlier reviewer-tool limitations below are historical.
+
 Vercel CLI access is restored. The preview failure was missing Preview-scoped
 public configuration, not a source build failure. Four existing public
 Production values were copied to this release branch's Preview scope only;

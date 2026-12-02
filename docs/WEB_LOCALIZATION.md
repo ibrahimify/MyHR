@@ -31,3 +31,13 @@ The test now checks wrapping from the trigger to that selector and back. All
 seven affected shell/language/performance browser checks passed after the update.
 The generated catalog also passed its reproducibility check. Full CI on the
 final localization commit remains required.
+
+The personal employee profile now translates its static fields, promotion-race
+summary, missing-value labels, statuses and tab names; count/identifier templates
+use explicit named placeholders. Date and currency display use the selected
+locale without changing stored values. Arabic horizontal tab arrows follow RTL
+order. Existing desktop translations cover the reused labels; the additional
+web phrases remain explicit overrides. Five affected employee/profile/language/
+performance browser tests and lint passed. Performance/history contents,
+directory/forms and other page results are still incomplete; this is not full
+page or application localization.
