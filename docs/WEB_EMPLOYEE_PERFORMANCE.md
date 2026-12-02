@@ -17,6 +17,9 @@ An employee row lock serializes duplicate type/period checks in PostgreSQL for
 this API. There is no new database uniqueness constraint: independent desktop
 or import writers must follow a compatible convention to provide that guarantee
 across different writer paths. No schema migration was needed.
+Corrections preserve the original evaluator, matching desktop behavior; the
+audit identifies the correcting user. A regression uses a different HR officer
+to verify that distinction.
 
 Verification at this checkpoint:
 

@@ -13,6 +13,14 @@ could review supplied excerpts but had no execution/filesystem tools. Do not
 merge or tag the release. Core login/navigation localization is now being
 verified; see `WEB_LOCALIZATION.md` for its incomplete coverage and checks.
 
+Core localization is pushed as `aa1c0f0`; local lint/build, four auth tests and
+seven affected shell/language/performance checks passed. Arabic desktop capture
+was inspected: navigation is localized on the right, employee/tenant data is
+unchanged, page content is explicitly still English. A final source comparison
+found that corrections must retain the original performance evaluator; that
+parity fix passed all 29 employee API tests using a different correcting HR
+officer and separate audit identity. Final CI must cover the correction commit.
+
 Continue autonomously with at most two agents total and focused token use.
 Existing login changes were preserved. Performance history/add/edit now exists
 on `feature/public-release-completion`; see `WEB_EMPLOYEE_PERFORMANCE.md` for

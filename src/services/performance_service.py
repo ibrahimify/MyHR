@@ -63,9 +63,9 @@ def save_performance(session: Session, actor: EmployeeActor, employee_id: int, v
         data["evaluation_date"] = datetime.combine(values["evaluation_date"], time.min)
         data["notes"] = data["notes"] or None
         if record is None:
-            record = PerformanceScore(organization_id=actor.organization_id, employee_id=employee_id)
+            record = PerformanceScore(organization_id=actor.organization_id, employee_id=employee_id,
+                                      evaluator_id=evaluator.id)
             session.add(record)
-        record.evaluator_id = evaluator.id
         for key, value in data.items():
             setattr(record, key, value)
         session.flush()

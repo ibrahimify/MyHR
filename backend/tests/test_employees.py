@@ -200,7 +200,12 @@ def test_performance_legacy_history_is_paginated_and_hr_can_review(api):
     assert client.get(url, params={"page_size": 101}).status_code == 422
     client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 3, "hr_officer")
     assert client.post(url, json=review_payload()).status_code == 201
+    original_id = first["items"][0]["id"]
+    assert client.put(f"{url}/{original_id}", json={**review_payload(), "review_period": "2027"}).status_code == 200
     with factory() as session:
+        assert session.query(PerformanceScore).filter_by(id=original_id).one().evaluator_id == 1
+        assert session.query(AuditLog).filter_by(target_table="performance_score", target_id=original_id,
+                                               action="performance_review.update").one().performed_by_id == 3
         session.query(SystemUser).filter_by(id=3).one().is_active = False
         session.commit()
     assert client.post(url, json={**review_payload(), "review_period": "2027"}).status_code == 403

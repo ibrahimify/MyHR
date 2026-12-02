@@ -181,7 +181,7 @@ export function AppShell({
             <div className="identity-card">
               <span className="avatar">{initials(user?.email ?? "Local operator")}</span>
               <span>
-                <b>{user?.email?.split("@")[0] ?? "Local operator"}</b>
+                <b>{user?.email?.split("@")[0] ?? t("Local operator")}</b>
                 <small>{t(user ? "Authenticated user" : "Local development")}</small>
               </span>
             </div>
