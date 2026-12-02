@@ -44,6 +44,7 @@ export function EmployeePerformance({ employeeId }: { employeeId: number }) {
     {!loading && !error && !reviews.length && <p>No performance reviews recorded yet.</p>}
     {!loading && !error && reviews.length > 0 && <>
       {page === 1 && <p className="performance-latest">Latest score: <strong>{reviews[0].score}/{reviews[0].max_score} ({reviews[0].percentage}%)</strong> · {reviews[0].band}</p>}
+      <PerformanceVisuals reviews={reviews} latest={page === 1} />
       <div className="table-scroll"><table className="performance-table"><caption>Review history, most recent first</caption>
         <thead><tr><th>Date</th><th>Period / type</th><th>Score</th><th>Actions</th></tr></thead>
         <tbody>{reviews.map(review => <tr key={review.id}>
@@ -65,6 +66,49 @@ export function EmployeePerformance({ employeeId }: { employeeId: number }) {
     {editing !== undefined && <ReviewForm key={editing?.id ?? "new"} employeeId={employeeId} review={editing}
       onCancel={() => setEditing(undefined)} onSaved={() => { setEditing(undefined); setNotice("Performance review saved."); setLoading(true); setError(""); setPage(1); setRevision(value => value + 1); }} />}
   </section>;
+}
+
+function PerformanceVisuals({ reviews, latest }: { reviews: Review[]; latest: boolean }) {
+  const review = reviews[0];
+  const clamp = (value: number) => Math.min(100, Math.max(0, value));
+  const percentage = clamp(review.percentage);
+  const circumference = 2 * Math.PI * 42;
+  const rubric = dimensions.map(([key]) => review[key]);
+  const hasRubric = rubric.every(value => value !== null) && review.max_score > 0;
+  const points = rubric.map((value, index) => {
+    const radius = clamp((value ?? 0) / review.max_score * 100) * 0.62;
+    const angle = -Math.PI / 2 + index * Math.PI / 2;
+    return `${100 + Math.cos(angle) * radius},${100 + Math.sin(angle) * radius}`;
+  }).join(" ");
+  const ordered = [...reviews].reverse();
+  const x = (index: number) => ordered.length === 1 ? 150 : 28 + index / (ordered.length - 1) * 244;
+  const y = (value: number) => 112 - clamp(value) * 0.9;
+  return <div className="performance-visuals">
+    {latest && <figure><figcaption>Latest score</figcaption>
+      <svg viewBox="0 0 120 120" role="img" aria-label={`Latest reviewed performance: ${review.percentage} percent, ${review.band}`}>
+        <circle cx="60" cy="60" r="42" fill="none" stroke="var(--border)" strokeWidth="9" />
+        <circle cx="60" cy="60" r="42" fill="none" stroke="var(--brand)" strokeWidth="9" strokeDasharray={`${circumference * percentage / 100} ${circumference}`} transform="rotate(-90 60 60)" />
+        <text x="60" y="64" textAnchor="middle" fill="var(--text)" fontSize="19" fontWeight="650">{review.percentage}%</text>
+      </svg><p>{review.band}</p>
+    </figure>}
+    {latest && <figure><figcaption>Rubric profile</figcaption>
+      {hasRubric ? <svg viewBox="0 0 200 200" role="img" aria-label="Four rubric dimensions as a percentage of maximum score; exact values are in Review evidence">
+        {[0.25, 0.5, 0.75, 1].map(scale => <polygon key={scale} points={`100,${100-62*scale} ${100+62*scale},100 100,${100+62*scale} ${100-62*scale},100`} fill="none" stroke="var(--border)" />)}
+        <path d="M100 38V162M38 100H162" stroke="var(--border)" />
+        <polygon points={points} fill="var(--brand)" fillOpacity="0.16" stroke="var(--brand)" strokeWidth="2" />
+        <g fill="var(--text-muted)" fontSize="10" textAnchor="middle"><text x="100" y="24">Goals</text><text x="177" y="103">Skill</text><text x="100" y="183">Conduct</text><text x="24" y="103">Team</text></g>
+      </svg> : <p>Rubric dimensions were not recorded for this review.</p>}
+    </figure>}
+    <figure className="performance-trend"><figcaption>Performance trend</figcaption>
+      <p>Chronological review order on this page. Scores are normalized to 100%.</p>
+      <svg viewBox="0 0 300 145" role="img" aria-label={`Performance trend across ${ordered.length} reviews, from ${ordered[0].evaluation_date.slice(0,10)} to ${ordered.at(-1)!.evaluation_date.slice(0,10)}; exact dates and scores are in the history table`}>
+        {[0, 50, 100].map(value => <g key={value}><line x1="28" x2="272" y1={y(value)} y2={y(value)} stroke="var(--border)" /><text x="2" y={y(value)+4} fill="var(--text-muted)" fontSize="9">{value}</text></g>)}
+        <polyline points={ordered.map((item,index) => `${x(index)},${y(item.percentage)}`).join(" ")} fill="none" stroke="var(--brand)" strokeWidth="2" />
+        {ordered.map((item,index) => <circle key={item.id} cx={x(index)} cy={y(item.percentage)} r="3" fill="var(--brand)"><title>{item.evaluation_date.slice(0,10)}: {item.percentage}%</title></circle>)}
+        <g fill="var(--text-muted)" fontSize="9"><text x="28" y="135">{ordered[0].evaluation_date.slice(0,10)}</text><text x="272" y="135" textAnchor="end">{ordered.at(-1)!.evaluation_date.slice(0,10)}</text></g>
+      </svg>
+    </figure>
+  </div>;
 }
 
 function ReviewForm({ employeeId, review, onCancel, onSaved }: {

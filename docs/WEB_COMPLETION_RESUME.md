@@ -8,7 +8,8 @@ on `feature/public-release-completion`; see `WEB_EMPLOYEE_PERFORMANCE.md` for
 test evidence, hosted cleanup and review limits. Full backend 141 and browser 47
 passed; production build passed. The score-band and five-tab follow-up passed
 29 employee API tests, nine affected browser tests and lint; three auth/login
-tests passed too. Exact CI, full diff review and remaining graphics/language/
+tests passed too. Gauge/rubric/trend follow-up passed lint, production build and
+the affected browser workflow, with visual capture inspection. Exact CI, full diff review and remaining language/
 visual parity are still gates. The pictured password was fake according to the owner; no rotation is
 required because of that screenshot. No holdout or scientific decision changed.
 

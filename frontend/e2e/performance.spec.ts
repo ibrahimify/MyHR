@@ -29,6 +29,11 @@ test("records weighted performance, rejects duplicate periods, and corrects a re
   await edit.getByLabel("Goals (40%)", { exact: true }).fill("100");
   await edit.getByRole("button", { name: "Save review" }).click();
   await expect(section.getByText("Latest score:")).toContainText("84/100 (84%)");
+  await expect(section.getByRole("img", { name: /Latest reviewed performance: 84 percent/ })).toBeVisible();
+  await expect(section.getByRole("img", { name: /Four rubric dimensions/ })).toBeVisible();
+  await expect(section.getByRole("img", { name: /Performance trend across 1 reviews/ })).toBeVisible();
+  await expect(section.locator(".performance-visuals")).toHaveCSS("display", "grid");
+  await expect(section.getByRole("img", { name: /Latest reviewed performance: 84 percent/ })).toHaveCSS("max-height", "180px");
   if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("performance-light.png"), fullPage: true });
   await page.getByRole("button", { name: "Use dark theme", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

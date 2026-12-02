@@ -9,7 +9,7 @@ desktop `thesis`, merged web `44bf24b`, release branch `feature/public-release-c
 | Login | Light on fresh entry, optional theme switch, password visibility, service-failure retry; 3 auth browser tests pass | Final hosted login and visual comparison |
 | Dashboard | Timeline, promotion trend, organization distribution; existing browser coverage | Full desktop/chart/period comparison and deployed check |
 | Employees | Role-filtered details, work facts, promotion race, create/edit | Final personal-field/edit parity comparison |
-| Employee profile | Five tabs, weighted performance add/edit, score bands, paginated per-employee promotion/award/sanction histories | Desktop performance gauge/radar/trend and final visual comparison |
+| Employee profile | Five tabs, weighted performance add/edit, score bands, gauge/rubric/trend, paginated per-employee promotion/award/sanction histories | Final desktop comparison; web trend uses chronological review order on the current page |
 | Hierarchy | Tenant-owned hierarchy create/edit/delete with browser coverage | Final desktop control and permission comparison |
 | Titles | Shared settings panel and standalone route; administrator-only API on release branch | Issue #49 final acceptance audit and merged verification |
 | Commendations | Individual/team issuance and recipient histories | Final integrated role and desktop control comparison |

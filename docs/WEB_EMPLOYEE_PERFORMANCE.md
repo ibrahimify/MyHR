@@ -52,7 +52,17 @@ promotions, commendations and sanctions: all three own-employee histories,
 unauthenticated denial, foreign-employee denial and zero-residue cleanup passed.
 The helper reviewed the supplied history code excerpt
 and found no blocker; full diff and frontend review remain unfulfilled. Desktop
-and exact PR CI are still gates. Performance graphics, English/Hungarian/Arabic
+and exact PR CI are still gates. English/Hungarian/Arabic
 web localization, full page-by-page visual comparison and final deployed
 verification remain incomplete. No release-complete claim or `web-v1.0` tag is
 justified by this checkpoint.
+
+Performance visuals now show the latest score gauge, the recorded four-dimension
+rubric, and the chronological normalized trend for the current page (up to 25
+reviews). Missing rubric data is explicitly unavailable. Exact values remain in
+the history/evidence tables; no score is treated as an error probability. Lint,
+production build and the affected real-API browser test passed. The browser test
+asserts chart semantics, dark/mobile containment and bounded chart sizing. The
+final light capture was visually inspected after rerunning the browser server
+without a concurrent production build; concurrent Next build/dev use produced
+inconsistent development CSS artifacts and will be avoided for visual checks.
