@@ -2,7 +2,9 @@
 
 This is an engineering checklist, not a declaration of full parity. Historical
 checkpoint evidence does not establish current deployed behavior. Source baseline:
-desktop `thesis`, merged web `44bf24b`, release branch `feature/public-release-completion`.
+desktop `thesis`, verified merged web `6321b7a`; see `WEB_RELEASE_HANDOFF_2026-12-03.md` for the latest follow-up.
+
+Owner scope: desktop/laptop web only; mobile is not an acceptance gate.
 
 | Area | Release implementation / evidence | Remaining gate |
 |---|---|---|

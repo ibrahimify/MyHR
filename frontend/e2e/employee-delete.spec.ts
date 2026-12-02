@@ -11,6 +11,11 @@ test("deletes only a typed-confirmed synthetic employee and blocks dismissal dur
   await page.getByLabel("Search employees").fill(employee.employee_id);
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Synthetic Deletion" })).toBeVisible();
+  const avatar = await page.locator(".profile-avatar").boundingBox();
+  const deleteAction = await page.getByRole("button", { name: "Delete employee", exact: true }).boundingBox();
+  expect(avatar).not.toBeNull();
+  expect(deleteAction).not.toBeNull();
+  expect(deleteAction!.x).toBeGreaterThan(avatar!.x + avatar!.width);
   await page.getByRole("button", { name: "Delete employee", exact: true }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();

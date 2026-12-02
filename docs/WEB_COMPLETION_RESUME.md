@@ -1,3 +1,5 @@
+# Current status: read WEB_RELEASE_HANDOFF_2026-12-03.md first
+
 # Current MyHR overnight checkpoint — 2026-12-01
 
 ## Active release continuation — December 2, 2026
