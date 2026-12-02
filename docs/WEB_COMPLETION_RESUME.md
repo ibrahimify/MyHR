@@ -2,6 +2,19 @@
 
 ## Active release continuation — December 2, 2026
 
+Vercel CLI access is restored. The preview failure was missing Preview-scoped
+public configuration, not a source build failure. Four existing public
+Production values were copied to this release branch's Preview scope only;
+redeploy `dpl_CGFaeHqr7cV54rK3LTHZvvhSjWEn` reached Ready on `ef99918`, and all
+PR71 checks became green. Web CI46820120394 passed 333 desktop,142 backend,
+50 browser,four auth tests and build/catalog checks; GitGuardian passed.
+See `WEB_PREVIEW_DEPLOYMENT.md` for evidence. Anonymous preview requests still
+redirect to Vercel authentication, and Render rejects preview-origin CORS.
+Render still deploys `web`, so the new employee APIs are not deployed there.
+No CORS/protection/production-branch change was made. Full end-to-end preview,
+remaining page localization, complete independent diff review and final parity
+checks remain; keep PR71 draft and do not merge/tag/close49 yet.
+
 Draft PR71 is open against `web`. Revision `e48f39f` passed exact full Web CI
 `46818856320`: 333 desktop, 142 backend, 49 browser and three auth tests,
 frontend build and GitGuardian. Vercel preview deployment failed at

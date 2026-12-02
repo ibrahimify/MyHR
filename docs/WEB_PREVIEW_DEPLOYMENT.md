@@ -1,5 +1,30 @@
 # Public preview deployment preparation
 
+## Release-branch Preview configuration — December 2, 2026
+
+Vercel CLI authentication restored deployment-log access. PR71's failing preview
+on `ef99918988fca6a0f4a99e9f62be3c3efe725097` failed the existing configuration
+guard because its four required public variables were scoped only to Production.
+The verified Production API origin, Auth mode, Supabase origin and publishable
+key were copied to Preview for `feature/public-release-completion` only. Their
+values were not printed or committed; the temporary environment export was
+removed. Production settings, authentication protection and the build guard
+were unchanged.
+
+Redeployment `dpl_CGFaeHqr7cV54rK3LTHZvvhSjWEn` built that same commit and reached
+Ready. PR71's Vercel check changed to success; all its existing Web CI and security
+checks passed. The stable branch alias is
+https://myhr-git-feature-public-release-completion-team-ibrahim.vercel.app.
+
+This verifies the frontend build, not end-to-end release readiness. Requests to
+both the immutable preview and branch alias returned 302 to `vercel.com` under
+Vercel protection. The shared Render API rejected preflights from both preview
+origins with 400 and no allowed-origin header. That API still follows `web`,
+not the release branch's new employee endpoints. No protection or CORS boundary
+was relaxed, and no production alias or Render branch was changed. A complete
+preview needs an appropriately configured backend and authorized browser access;
+final deployment verification remains a release gate. PR71 remains draft.
+
 The public preview uses Render for the API and Vercel for the frontend, both
 tracking `web`. The free Render service sleeps when idle and may restart at any time.
 Queued jobs can pause until the service receives traffic and starts again. It is
