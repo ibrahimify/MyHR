@@ -122,7 +122,7 @@ test("keeps the latest list and detail when older requests finish later", async 
 });
 
 test("keeps the employee workflow usable on a mobile viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await mockEmployees(page, [ada, grace]);
   await page.goto("/");
 
