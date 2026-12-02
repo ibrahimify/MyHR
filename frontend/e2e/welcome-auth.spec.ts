@@ -1,5 +1,22 @@
 import { expect, test } from "@playwright/test";
 
+test("invitation language switching preserves credentials and account mode", async ({ page }) => {
+  await page.goto("/accept-invitation#synthetic-id.synthetic-token");
+  await page.locator('input[name="email"]').fill("synthetic@example.test");
+  await page.locator('input[name="password"]').fill("fake-local-test-value");
+  await page.getByRole("button", { name: "Create a sign-in account" }).click();
+  await page.locator(".language-select select").selectOption("hu");
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Join an organization");
+  await page.locator(".language-select select").selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator('input[name="email"]')).toHaveValue("synthetic@example.test");
+  await expect(page.locator('input[name="password"]')).toHaveValue("fake-local-test-value");
+  await expect(page.locator('input[name="password"]')).toHaveAttribute("dir", "ltr");
+  await page.locator(".language-select select").selectOption("en");
+  await expect(page.getByRole("button", { name: "Create account", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/#synthetic-id.synthetic-token$/);
+});
+
 test("login language switches live, survives reload and supports Arabic direction", async ({ page }) => {
   await page.goto("/login");
   const language = page.locator(".language-select select");

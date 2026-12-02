@@ -1,5 +1,23 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+test("recognition language changes preserve award evidence and selected recipients", async ({ page }) => {
+  await page.goto("/commendations");
+  await page.getByRole("button", { name: "Issue commendation" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Award title", { exact: true }).fill("Synthetic English award {count}");
+  await dialog.getByLabel("Search employees").fill("Ada Lovelace");
+  const recipient = dialog.getByRole("radio", { name: /Ada Lovelace/ });
+  await recipient.check();
+  // The selector is outside the modal focus trap; changing the preference
+  // programmatically also exercises re-rendering an open form.
+  await page.locator(".language-select select").selectOption("hu");
+  await expect(dialog.locator('input[name="title"]')).toHaveValue("Synthetic English award {count}");
+  await expect(recipient).toBeChecked();
+  await page.locator(".language-select select").selectOption("ar");
+  await expect(recipient).toBeChecked();
+  await expect(dialog.locator("h2")).not.toHaveText("Issue commendation");
+});
+
 async function tabTo(page: Page, target: Locator) {
   for (let i = 0; i < 80; i++) {
     if (await target.evaluate((element) => element === document.activeElement)) return;
@@ -14,7 +32,7 @@ test("issues a commendation and issues and resolves a sanction using the keyboar
   await tabTo(page, issueAward);
   await page.keyboard.press("Enter");
   let dialog = page.getByRole("dialog", { name: "Issue commendation" });
-  await expect(dialog.getByLabel("Title", { exact: true })).toBeFocused();
+  await expect(dialog.getByLabel("Award title", { exact: true })).toBeFocused();
   await page.keyboard.type("Keyboard Synthetic Award");
   await tabTo(page, dialog.getByLabel("Description"));
   await page.keyboard.type("Keyboard award evidence");
@@ -60,8 +78,8 @@ test("issues individual and team awards and resolves a sanction", async ({ page 
   await page.goto("/commendations");
   await page.getByRole("button", { name: "Issue commendation" }).click();
   let dialog = page.getByRole("dialog", { name: "Issue commendation" });
-  await expect(dialog.getByLabel("Title", { exact: true })).toBeFocused();
-  await dialog.getByLabel("Title", { exact: true }).fill("Synthetic individual award");
+  await expect(dialog.getByLabel("Award title", { exact: true })).toBeFocused();
+  await dialog.getByLabel("Award title", { exact: true }).fill("Synthetic individual award");
   await dialog.getByLabel("Description").fill("Individual evidence");
   await dialog.getByRole("radio", { name: /Ada Lovelace/ }).check();
   await dialog.getByRole("button", { name: "Issue", exact: true }).click();
@@ -69,7 +87,7 @@ test("issues individual and team awards and resolves a sanction", async ({ page 
   await expect(page.getByRole("heading", { name: "Synthetic individual award" })).toBeVisible();
   await page.getByRole("button", { name: "Issue commendation" }).click();
   dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Title", { exact: true }).fill("Synthetic team award");
+  await dialog.getByLabel("Award title", { exact: true }).fill("Synthetic team award");
   await dialog.getByLabel("Description").fill("Team evidence");
   await dialog.getByLabel("Category").selectOption("3");
   await dialog.getByLabel("Team award").check();

@@ -43,3 +43,24 @@ test("an older response cannot replace the selected period", async ({ page }) =>
   await page.waitForTimeout(1200);
   await expect(rows).toHaveCount(12);
 });
+
+test("dashboard language preserves period values and exposes translated chart descriptions", async ({ page }, testInfo) => {
+  await page.goto("/dashboard");
+  await page.locator(".language-select select").selectOption("hu");
+  await expect(page.locator("#timeline-title")).toHaveText("Munkaerő-idővonal");
+  const timeline = page.locator(".dashboard-timeline");
+  await timeline.locator("select").first().selectOption("week");
+  await timeline.locator("summary").click();
+  await expect(timeline.locator("tbody tr")).toHaveCount(7);
+  const values = await timeline.locator("tbody").textContent();
+  await page.locator(".language-select select").selectOption("ar");
+  await expect(timeline.locator("select").first()).toHaveValue("week");
+  await expect(timeline.locator("tbody")).toHaveText(values!);
+  await expect(timeline.getByRole("img")).not.toHaveAttribute("aria-label", /over the selected period/);
+  const firstDate = await timeline.locator(".timeline-ends span").first().boundingBox();
+  const lastDate = await timeline.locator(".timeline-ends span").last().boundingBox();
+  expect(firstDate!.x).toBeLessThan(lastDate!.x);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("dashboard-arabic-mobile.png"), fullPage: true });
+});

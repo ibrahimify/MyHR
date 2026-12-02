@@ -1,0 +1,134 @@
+{
+    "System / My account":  {
+                                "ar":  "النظام / حسابي",
+                                "hu":  "Rendszer / Saját fiók"
+                            },
+    "My account":  {
+                       "ar":  "حسابي",
+                       "hu":  "Saját fiók"
+                   },
+    "Change your sign-in password.":  {
+                                          "ar":  "غيّر كلمة مرور تسجيل الدخول.",
+                                          "hu":  "Módosítsa bejelentkezési jelszavát."
+                                      },
+    "Current password":  {
+                             "ar":  "كلمة المرور الحالية",
+                             "hu":  "Jelenlegi jelszó"
+                         },
+    "New password":  {
+                         "ar":  "كلمة المرور الجديدة",
+                         "hu":  "Új jelszó"
+                     },
+    "Confirm new password":  {
+                                 "ar":  "تأكيد كلمة المرور الجديدة",
+                                 "hu":  "Új jelszó megerősítése"
+                             },
+    "Change password":  {
+                            "ar":  "تغيير كلمة المرور",
+                            "hu":  "Jelszó módosítása"
+                        },
+    "Password management is available with hosted authentication.":  {
+                                                                         "ar":  "تتوفر إدارة كلمات المرور مع المصادقة المستضافة.",
+                                                                         "hu":  "A jelszókezelés hosztolt hitelesítéssel érhető el."
+                                                                     },
+    "New passwords do not match.":  {
+                                        "ar":  "كلمتا المرور الجديدتان غير متطابقتين.",
+                                        "hu":  "Az új jelszavak nem egyeznek."
+                                    },
+    "Password management requires hosted authentication.":  {
+                                                                "ar":  "تتطلب إدارة كلمات المرور مصادقة مستضافة.",
+                                                                "hu":  "A jelszókezeléshez hosztolt hitelesítés szükséges."
+                                                            },
+    "Password could not be changed. Check your current password and the authentication policy.":  {
+                                                                                                      "ar":  "تعذر تغيير كلمة المرور. تحقق من كلمة المرور الحالية وسياسة المصادقة.",
+                                                                                                      "hu":  "A jelszó nem módosítható. Ellenőrizze jelenlegi jelszavát és a hitelesítési szabályzatot."
+                                                                                                  },
+    "Password changed.":  {
+                              "ar":  "تم تغيير كلمة المرور.",
+                              "hu":  "Jelszó módosítva."
+                          },
+    "Password could not be changed. Try again.":  {
+                                                      "ar":  "تعذر تغيير كلمة المرور. حاول مجددًا.",
+                                                      "hu":  "A jelszó nem módosítható. Próbálja újra."
+                                                  },
+    "Join an organization":  {
+                                 "ar":  "الانضمام إلى مؤسسة",
+                                 "hu":  "Csatlakozás szervezethez"
+                             },
+    "Sign in with the verified email address specified in your invitation.":  {
+                                                                                  "ar":  "سجّل الدخول بعنوان البريد الإلكتروني المتحقق منه والمحدد في دعوتك.",
+                                                                                  "hu":  "Jelentkezzen be a meghívóban megadott, ellenőrzött e-mail-címmel."
+                                                                              },
+    "Open workspace":  {
+                           "ar":  "فتح مساحة العمل",
+                           "hu":  "Munkaterület megnyitása"
+                       },
+    "Email":  {
+                  "ar":  "البريد الإلكتروني",
+                  "hu":  "E-mail-cím"
+              },
+    "Password":  {
+                     "ar":  "كلمة المرور",
+                     "hu":  "Jelszó"
+                 },
+    "Accept invitation":  {
+                              "ar":  "قبول الدعوة",
+                              "hu":  "Meghívó elfogadása"
+                          },
+    "Sign in with another account":  {
+                                         "ar":  "تسجيل الدخول بحساب آخر",
+                                         "hu":  "Bejelentkezés másik fiókkal"
+                                     },
+    "Create account":  {
+                           "ar":  "إنشاء حساب",
+                           "hu":  "Fiók létrehozása"
+                       },
+    "Sign in":  {
+                    "ar":  "تسجيل الدخول",
+                    "hu":  "Bejelentkezés"
+                },
+    "I already have an account":  {
+                                      "ar":  "لدي حساب بالفعل",
+                                      "hu":  "Már van fiókom"
+                                  },
+    "Create a sign-in account":  {
+                                     "ar":  "إنشاء حساب لتسجيل الدخول",
+                                     "hu":  "Bejelentkezési fiók létrehozása"
+                                 },
+    "Hosted authentication is required.":  {
+                                               "ar":  "المصادقة المستضافة مطلوبة.",
+                                               "hu":  "Hosztolt hitelesítés szükséges."
+                                           },
+    "Account creation failed. Check the authentication policy or sign in.":  {
+                                                                                 "ar":  "فشل إنشاء الحساب. تحقق من سياسة المصادقة أو سجّل الدخول.",
+                                                                                 "hu":  "A fiók létrehozása sikertelen. Ellenőrizze a hitelesítési szabályzatot, vagy jelentkezzen be."
+                                                                             },
+    "Sign-in failed. Check your credentials.":  {
+                                                    "ar":  "فشل تسجيل الدخول. تحقق من بيانات تسجيل الدخول.",
+                                                    "hu":  "A bejelentkezés sikertelen. Ellenőrizze bejelentkezési adatait."
+                                                },
+    "If confirmation is required, check your email, then reopen the invitation link and sign in.":  {
+                                                                                                        "ar":  "إذا كان التأكيد مطلوبًا، فتحقق من بريدك الإلكتروني، ثم أعد فتح رابط الدعوة وسجّل الدخول.",
+                                                                                                        "hu":  "Ha megerősítés szükséges, ellenőrizze e-mailjeit, majd nyissa meg újra a meghívó hivatkozását, és jelentkezzen be."
+                                                                                                    },
+    "Authentication is unavailable. Try again.":  {
+                                                      "ar":  "المصادقة غير متاحة. حاول مجددًا.",
+                                                      "hu":  "A hitelesítés nem érhető el. Próbálja újra."
+                                                  },
+    "Sign-out failed. Try again.":  {
+                                        "ar":  "فشل تسجيل الخروج. حاول مجددًا.",
+                                        "hu":  "A kijelentkezés sikertelen. Próbálja újra."
+                                    },
+    "The invitation link is incomplete.":  {
+                                               "ar":  "رابط الدعوة غير مكتمل.",
+                                               "hu":  "A meghívó hivatkozása hiányos."
+                                           },
+    "Invitation accepted. You can now open your workspace.":  {
+                                                                  "ar":  "تم قبول الدعوة. يمكنك الآن فتح مساحة عملك.",
+                                                                  "hu":  "Meghívó elfogadva. Most már megnyithatja munkaterületét."
+                                                              },
+    "Invitation could not be accepted.":  {
+                                              "ar":  "تعذر قبول الدعوة.",
+                                              "hu":  "A meghívó nem fogadható el."
+                                          }
+}

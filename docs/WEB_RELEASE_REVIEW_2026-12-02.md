@@ -45,3 +45,16 @@ logical inline-end positioning fixed it. The two language regressions passed
 after the fix, including matching drawer/action-bar bounds. The independent
 reviewer inspected this final CSS/test/mapping delta and found no blocker;
 broader language/layout and live deployment acceptance remain open.
+
+## Dashboard/account/settings/recognition/report continuation
+
+The independent read-only reviewer inspected the actual delta from `a983a1a`,
+including five new dictionaries and the chronological timeline label correction.
+No concrete blocker was found: payloads, auth, approval conditions, filters,
+download parameters, identifiers and entered evidence remain preserved. The
+manual Web CI trigger and generated-output exclusion are narrowly scoped.
+This remains static automated review, without hosted/linguistic certification.
+Local verification: five auth checks, eleven combined affected browser workflows,
+then all seven recognition/report checks passed after the distinct Award title
+label and report dictionary integration. The final timeline position regression
+also passed. Lint and catalog checks passed; production build passed.

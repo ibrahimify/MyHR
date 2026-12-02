@@ -1,5 +1,22 @@
 import { expect, test } from "@playwright/test";
 
+test("settings language switching preserves unsaved organization data and user roles", async ({ page }) => {
+  await page.goto("/settings");
+  const organizationName = page.locator(".recognition-form input").first();
+  await organizationName.fill("Synthetic {count} organization");
+  await page.locator(".language-select select").selectOption("hu");
+  await expect(organizationName).toHaveValue("Synthetic {count} organization");
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Organization settings");
+  await page.getByRole("tab").last().click();
+  const role = page.locator("tbody select").first();
+  const originalRole = await role.inputValue();
+  const username = await page.locator("tbody small").first().innerText();
+  await page.locator(".language-select select").selectOption("ar");
+  await expect(role).toHaveValue(originalRole);
+  await expect(page.locator("tbody small").first()).toHaveText(username);
+  await expect(page.locator('input[type="email"]')).toHaveAttribute("dir", "ltr");
+});
+
 test("edits tenant settings and protects the last administrator", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Organization settings" })).toBeVisible();

@@ -1,5 +1,22 @@
 # Web localization checkpoint — December 2, 2026
 
+The resumed continuation extends explicit localization to dashboard/timeline/
+analytics, account/password and invitation screens, organization settings, shared
+commendation/sanction workflows and report controls/table headings. Language
+switching preserves selected period values, chart/table data, unsaved organization
+data, user role values, invitation fields and account mode. Unknown API errors,
+tenant names and employee-provided content remain verbatim. The award field uses
+the distinct label `Award title` to avoid confusing it with job-title fields.
+Report backend summaries, table cell prose and downloaded PDF/CSV are not
+localized by these UI changes.
+
+Five auth browser checks and eleven combined dashboard/settings/recognition/
+report checks passed during development. Arabic dashboard mobile capture was
+inspected: page fits without overflow. Its date labels initially reversed while
+the SVG stayed chronological; explicit LTR date-label order now aligns with the
+chart, with a matching browser assertion. Final exact-revision validation remains
+required; this is not human linguistic review or full application parity.
+
 Employee directory, create/edit form, performance reviews and history controls
 now use explicit Hungarian/Arabic messages. Language switches preserve form
 values and stored enums. Employee histories additionally expose tenant-scoped

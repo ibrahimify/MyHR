@@ -2,6 +2,20 @@
 
 ## Active release continuation — December 2, 2026
 
+### Resumed after owner request
+
+The owner resumed autonomous work. `a983a1a` was pushed and Vercel succeeded;
+no GitHub Web CI run was created for that push despite an enabled workflow and
+mergeable PR. The continuation adds `workflow_dispatch` so exact-branch checks
+can be requested directly. Local dashboard, account/invitation, settings,
+recognition and report UI localization now uses explicit messages. Five auth
+checks passed, including invitation field/mode preservation; six existing
+dashboard checks and the expanded dashboard language check passed. Eleven
+combined dashboard/settings/recognition/report workflows passed. Final affected checks, build and independent review passed; exact-commit CI
+remains required. Report summaries/table prose and PDF/CSV exports remain in the backend's
+existing language. Keep the partial-language disclosure. The earlier pause below
+is historical, not an instruction to stop the resumed run.
+
 ### User-requested pause after the localization commit
 
 Pause only after committing this continuation. No new implementation should run

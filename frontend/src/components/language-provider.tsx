@@ -1,6 +1,11 @@
 "use client";
 
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import dashboardMessages from "@/lib/dashboard-messages.json";
+import reportsMessages from "@/lib/reports-messages.json";
+import settingsMessages from "@/lib/settings-messages.json";
+import recognitionMessages from "@/lib/recognition-messages.json";
+import accountMessages from "@/lib/account-messages.json";
 import desktopMessages from "@/lib/desktop-messages.json";
 
 import promotionsPageMessages from "@/lib/promotions-page-messages.json";
@@ -13,6 +18,11 @@ type Language = "en" | "hu" | "ar";
 type Messages = Record<string, { hu: string; ar: string }>;
 const messages: Messages = {
   ...desktopMessages,
+  ...dashboardMessages,
+  ...accountMessages,
+  ...settingsMessages,
+  ...reportsMessages,
+  ...recognitionMessages,
   ...directoryMessages,
   ...promotionsPageMessages,
   ...rulesMessages,

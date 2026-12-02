@@ -71,6 +71,10 @@
     "hu": "Csak jogosult felhasználóknak",
     "ar": "للموظفين المصرح لهم فقط"
   },
+  "Award title": {
+    "hu": "Díj címe",
+    "ar": "عنوان الجائزة"
+  },
   "Base salary": {
     "hu": "Alapbér",
     "ar": "الراتب الأساسي"
@@ -522,6 +526,10 @@
   "Team": {
     "hu": "Csapat",
     "ar": "فريق"
+  },
+  "Team award": {
+    "hu": "Csapatdíj",
+    "ar": "تقدير جماعي"
   },
   "Terminated": {
     "hu": "Megszüntetve",

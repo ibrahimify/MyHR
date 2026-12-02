@@ -65,6 +65,7 @@ tmp_*/
 ~$*.xlsx
 
 # AI and planning artifacts (never commit)
+/test-results/
 .agents/
 .scratch/
 *.plan.md
