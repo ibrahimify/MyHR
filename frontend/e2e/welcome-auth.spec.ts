@@ -21,3 +21,31 @@ test("the login screen opens in light mode even with a stored dark workspace the
   await page.getByRole("button", { name: "Hide password" }).click();
   await expect(page.locator('input[name="password"]')).toHaveAttribute("type", "password");
 });
+
+test("sign-in errors allow retry and distinguish unavailable service from invalid credentials", async ({ page }) => {
+  let attempts = 0;
+  await page.route("https://auth.invalid/auth/v1/token**", async (route) => {
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers });
+      return;
+    }
+    attempts += 1;
+    await route.fulfill({
+      status: attempts === 1 ? 503 : 400,
+      headers,
+      contentType: "application/json",
+      body: JSON.stringify(attempts === 1
+        ? { code: "service_unavailable", message: "unavailable" }
+        : { error_code: "invalid_credentials", message: "invalid credentials" }),
+    });
+  });
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("test@example.invalid");
+  await page.locator('input[name="password"]').fill("synthetic-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator(".form-alert")).toHaveText("Unable to sign in right now. Please try again.");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator(".form-alert")).toHaveText("The email or password is incorrect.");
+});

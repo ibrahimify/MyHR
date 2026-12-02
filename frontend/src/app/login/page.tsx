@@ -26,12 +26,19 @@ export default function LoginPage() {
       setSubmitting(false);
       return;
     }
-    const { error: signInError } = await client.auth.signInWithPassword({
-      email: String(data.get("email") ?? "").trim(),
-      password: String(data.get("password") ?? ""),
-    });
-    if (signInError) {
-      setError("The email or password is incorrect.");
+    try {
+      const { error: signInError } = await client.auth.signInWithPassword({
+        email: String(data.get("email") ?? "").trim(),
+        password: String(data.get("password") ?? ""),
+      });
+      if (signInError) {
+        setError(signInError.code === "invalid_credentials"
+          ? "The email or password is incorrect."
+          : "Unable to sign in right now. Please try again.");
+      }
+    } catch {
+      setError("Unable to sign in right now. Please try again.");
+    } finally {
       setSubmitting(false);
     }
   }
