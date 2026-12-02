@@ -67,6 +67,9 @@ jobs:
         working-directory: backend
         run: python -m pytest -q
 
+      - name: Verify reused desktop translation catalog
+        run: python scripts/export_web_desktop_messages.py --check
+
   frontend:
     name: Frontend build
     runs-on: ubuntu-latest

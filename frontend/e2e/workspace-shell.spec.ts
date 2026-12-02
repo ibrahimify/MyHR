@@ -72,7 +72,9 @@ test("uses a contained navigation drawer on mobile", async ({ page }, testInfo) 
   await expect(page.locator("main")).toHaveAttribute("inert", "");
   await page.getByRole("button", { name: "Close navigation" }).focus();
   await page.keyboard.press("Shift+Tab");
-  await expect(page.getByRole("button", { name: "Use dark theme" })).toBeFocused();
+  await expect(page.getByRole("combobox", { name: "Language", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Close navigation" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(openNavigation).toBeFocused();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();

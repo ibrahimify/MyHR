@@ -71,7 +71,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 button { color: inherit; }
 .employee-profile-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 18px; }
 .employee-profile-tabs button { border: 1px solid var(--border); background: var(--surface-muted); border-radius: 6px; padding: 9px 10px; cursor: pointer; font-size: 12px; }
-.employee-profile-tabs button[aria-selected="true"] { background: var(--brand); color: var(--brand-contrast, white); }
+.employee-profile-tabs button[aria-selected="true"] { background: var(--brand); color: var(--canvas); }
 .employee-history-list { padding-inline-start: 20px; }
 .employee-history-list li { padding-block: 12px; border-bottom: 1px solid var(--border); }
 .employee-history-list time { color: var(--text-muted); font-size: 12px; }
@@ -103,6 +103,13 @@ button { color: inherit; }
 @media (max-width: 480px) { .performance-visuals { grid-template-columns: 1fr; } }
 
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+.language-select label { display: grid; gap: 5px; font-size: 12px; color: var(--text-muted); }
+.language-select select { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+.language-select small { display: block; margin-top: 5px; color: var(--text-muted); font-size: 11px; }
+.login-panel > .language-select { margin-block: 14px; text-align: start; }
+[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid var(--border); }
+[dir="rtl"] .nav-item { border-left: 0; border-right: 3px solid transparent; }
+[dir="rtl"] .nav-item.active { border-right-color: var(--brand); }
 .sidebar {
   position: sticky;
   top: 0;

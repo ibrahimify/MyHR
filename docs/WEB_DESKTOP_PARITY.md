@@ -21,7 +21,7 @@ desktop `thesis`, merged web `44bf24b`, release branch `feature/public-release-c
 | Settings/account | Tenant settings, linked users, invitations, current-password change; rules/reports/title panels | Real second-account invitation/email and final role matrix |
 | Synthetic review | Shared synthetic development demo; explicit truth/evidence separation | Final deployment/resource behavior; no personnel automation or holdout work |
 | Platform | Separate server-owned operator boundary and organization controls | Final real operator/tenant matrix and deployed check |
-| Languages/RTL | Desktop English/Hungarian/Arabic | Web localization remains unimplemented; do not claim parity |
+| Languages/RTL | Desktop English/Hungarian/Arabic; web login/navigation language selector and RTL foundation on release branch | Page/dynamic/error/report coverage and complete RTL review remain incomplete; do not claim parity |
 | Installer/landing | Unsigned Windows preview and published download link | Signing is not supplied; final landing/deployment verification |
 | Release | Public Render/Vercel preview from `web` | Exact final CI, complete independent diff review, deployed commit verification and acceptance evidence before `web-v1.0` |
 

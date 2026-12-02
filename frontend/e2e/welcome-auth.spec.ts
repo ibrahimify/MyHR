@@ -1,5 +1,22 @@
 import { expect, test } from "@playwright/test";
 
+test("login language switches live, survives reload and supports Arabic direction", async ({ page }) => {
+  await page.goto("/login");
+  const language = page.locator(".language-select select");
+  await language.selectOption("hu");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hu");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bejelentkezés");
+  await page.reload();
+  await expect(language).toHaveValue("hu");
+  await language.selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("تسجيل الدخول");
+  await expect(page.locator('input[name="email"]')).toHaveAttribute("dir", "ltr");
+  await language.selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+});
+
 test("the public page stays public and the workspace redirects to sign in", async ({ page }) => {
   await page.goto("/welcome");
   await expect(page.getByRole("heading", { name: "MyHR", level: 1 })).toBeVisible();

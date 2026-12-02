@@ -2,6 +2,17 @@
 
 ## Active release continuation — December 2, 2026
 
+Draft PR71 is open against `web`. Revision `e48f39f` passed exact full Web CI
+`46818856320`: 333 desktop, 142 backend, 49 browser and three auth tests,
+frontend build and GitGuardian. Vercel preview deployment failed at
+`dpl_G55GWrmkhLoe2yuyn4uSehXMkfoR`; detailed logs are unavailable because native
+browser control is unavailable and no saved CLI authentication was found. A
+sanitized error block was requested asynchronously; no deployment failure cause
+is claimed. Complete final-diff review also remains unavailable: the helper
+could review supplied excerpts but had no execution/filesystem tools. Do not
+merge or tag the release. Core login/navigation localization is now being
+verified; see `WEB_LOCALIZATION.md` for its incomplete coverage and checks.
+
 Continue autonomously with at most two agents total and focused token use.
 Existing login changes were preserved. Performance history/add/edit now exists
 on `feature/public-release-completion`; see `WEB_EMPLOYEE_PERFORMANCE.md` for

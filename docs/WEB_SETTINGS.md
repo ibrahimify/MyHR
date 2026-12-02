@@ -39,8 +39,9 @@ desktop app are intentional:
 - The promotion rules editor is shared by the Settings "Promotion rules" tab
   and the Promotions page's "Rules" tab.
 - The desktop supports session-wide English, Hungarian and Arabic, including
-  right-to-left layout. Equivalent web localization remains to be implemented;
-  the current web interface should not be described as fully equivalent.
+  right-to-left layout. The release branch localizes login/navigation and adds
+  session language/RTL handling; page content and dynamic messages remain
+  incomplete. See `WEB_LOCALIZATION.md`; do not describe full equivalence.
 - Salary ranges and Reports are administrator-only. Gating is enforced by the
   backend, which returns 403 for non-administrators; the tabs surface that denial
   inline, matching how reports access is already gated.
