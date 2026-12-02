@@ -30,7 +30,7 @@ class EmployeeCreate(StrictRequest):
     status: EmployeeStatus = "active"
     profile_picture: str | None = Field(default=None, max_length=500)
     linkedin_url: HttpUrl | None = None
-    title_id: int = Field(gt=0)
+    title_id: int | None = Field(default=None, gt=0)
     org_unit_id: int | None = Field(default=None, gt=0)
     reports_to_id: int | None = Field(default=None, gt=0)
 
@@ -132,6 +132,7 @@ class EmployeeOption(BaseModel):
 
 
 class EmployeeOptions(BaseModel):
+    starting_title_ids: dict[Degree, int | None]
     can_edit_admin_fields: bool
     titles: list[EmployeeOption]
     org_units: list[EmployeeOption]

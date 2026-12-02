@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from src.database.connection import generate_employee_id, validate_salary_for_title
+from src.services.employee_assignment import DEGREE_START_NAMES, select_starting_title
 from src.database.models import (
     AuditLog, Employee, OrgUnit, Organization, SystemUser, Title, Commendation,
     CommendationEmployee, Sanction, PromotionHistory, SalaryIncrementHistory, PerformanceScore,
@@ -95,7 +96,7 @@ def get_employee(session: Session, organization_id: int, employee_id: int) -> Em
     return employee
 
 
-def get_employee_options(session: Session, organization_id: int) -> dict[str, list[dict[str, Any]]]:
+def get_employee_options(session: Session, organization_id: int) -> dict[str, Any]:
     """Return tenant-owned records used by employee forms."""
     titles = session.query(Title).filter(
         Title.organization_id == organization_id
@@ -108,6 +109,10 @@ def get_employee_options(session: Session, organization_id: int) -> dict[str, li
         Employee.status == "active",
     ).order_by(Employee.last_name.asc(), Employee.first_name.asc(), Employee.id.asc()).all()
     return {
+        "starting_title_ids": {
+            degree: chosen.id if (chosen := select_starting_title(titles, degree)) is not None else None
+            for degree in DEGREE_START_NAMES
+        },
         "titles": [
             {"id": title.id, "label": f"{title.name} - {title.label}"}
             for title in titles
@@ -129,7 +134,7 @@ def create_employee(
     values: Mapping[str, Any],
 ) -> Employee:
     try:
-        return _create_employee(session, actor, values)
+        return _create_employee(session, actor, values, enforce_starting_title=True)
     except EmployeeServiceError:
         session.rollback()
         raise
@@ -142,6 +147,7 @@ def _create_employee(
     *,
     commit: bool = True,
     employee_reference: str | None = None,
+    enforce_starting_title: bool = False,
 ) -> Employee:
     _require_organization(session, actor.organization_id)
     data = dict(values)
@@ -152,7 +158,17 @@ def _create_employee(
             raise EmployeePermissionError(
                 "This role cannot create private employee fields."
             )
-    title = _tenant_record(session, Title, actor.organization_id, data.get("title_id"), "Title")
+    title = None
+    if data.get("title_id") is not None or not enforce_starting_title:
+        title = _tenant_record(session, Title, actor.organization_id, data.get("title_id"), "Title")
+    if enforce_starting_title:
+        titles = session.query(Title).filter_by(organization_id=actor.organization_id).populate_existing().all()
+        starting = select_starting_title(titles, data.get("degree"))
+        if starting is None:
+            raise EmployeeValidationError("The degree's starting title is not configured in this organization. Ask an administrator to configure job titles.")
+        if title is not None and title.id != starting.id:
+            raise EmployeeValidationError("The selected title does not match the degree's current starting title. Reload choices and try again.")
+        title = starting
     org_unit = _optional_tenant_record(
         session, OrgUnit, actor.organization_id, data.get("org_unit_id"), "Organization unit"
     )

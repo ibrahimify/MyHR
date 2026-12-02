@@ -35,12 +35,16 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
   const [error, setError] = useState("");
   const [options, setOptions] = useState<EmployeeOptions | null>(null);
   const [optionsError, setOptionsError] = useState("");
+  const [degree, setDegree] = useState<Degree | "">(employee?.degree ?? (employee ? "" : "BSc"));
 
   const closeRef = useRef<HTMLButtonElement>(null);
   useModalFocus(panelRef, closeRef, onClose, saving);
   const capabilityKnown = typeof options?.can_edit_admin_fields === "boolean";
   const canEditAdminFields = options?.can_edit_admin_fields === true;
   const canEditStandardFields = !employee || canEditAdminFields;
+  const startingTitleId = degree ? options?.starting_title_ids?.[degree] : null;
+  const startingTitle = options?.titles.find(title => title.id === startingTitleId);
+  const missingStartingTitle = !employee && capabilityKnown && !startingTitle;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,7 +64,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || !options || !capabilityKnown || optionsError) return;
+    if (saving || !options || !capabilityKnown || optionsError || missingStartingTitle) return;
     setSaving(true);
     setError("");
     const data = new FormData(event.currentTarget);
@@ -171,7 +175,8 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
                   name="degree"
                   disabled={!canEditStandardFields}
                   required
-                  defaultValue={employee?.degree ?? (employee ? "" : "BSc")}
+                  value={degree}
+                  onChange={event => setDegree(event.target.value as Degree)}
                 >
                   {!canEditStandardFields && !employee?.degree && <option value="">{t("Administrator access required")}</option>}
                   {(["BSc", "MSc", "PhD", "Other"] as Degree[]).map((value) => (
@@ -225,15 +230,20 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
                 </select>
                 <small />
               </label>
-              <OptionField
+              {employee ? <OptionField
                 label="Title"
                 name="title_id"
                 disabled={!canEditStandardFields}
                 required
-                defaultValue={employee?.title_id}
+                defaultValue={employee.title_id}
                 options={options?.titles ?? []}
                 loading={!options && !optionsError}
-              />
+              /> : <label className="field"><span>{t("Starting title")} <b>*</b></span>
+                <input readOnly value={startingTitle?.label ?? ""} aria-label={t("Starting title")} />
+                {startingTitle && <input type="hidden" name="title_id" value={startingTitle.id} />}
+                <small>{t("The starting title is determined by the selected degree and your organization's title configuration.")}</small>
+                <small>{t("The newest title requiring the degree takes precedence; otherwise BSc starts at L7, MSc at L6 and PhD at L5. Other always starts at Other.")}</small>
+              </label>}
               <OptionField
                 label="Organization unit"
                 name="org_unit_id"
@@ -287,6 +297,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
             </div>
           </fieldset>}
           {employee && capabilityKnown && !canEditAdminFields && <p>{t("Personal and administrative fields require administrator access. You can update work details.")}</p>}
+          {missingStartingTitle && <p role="alert">{t("The degree's starting title is not configured in this organization. Ask an administrator to configure job titles.")}</p>}
           <div className="dialog-actions">
             <button
               className="button button-secondary"
@@ -298,7 +309,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
             </button>
             <button
               className="button button-primary"
-              disabled={saving || !options || !capabilityKnown || Boolean(optionsError)}
+              disabled={saving || !options || !capabilityKnown || Boolean(optionsError) || missingStartingTitle}
               type="submit"
             >
               {saving && <LoaderCircle className="spin" size={17} />}

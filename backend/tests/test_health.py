@@ -8,10 +8,20 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_health_returns_ok():
+def test_health_returns_ok(monkeypatch):
+    monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_health_exposes_only_a_valid_public_commit_id(monkeypatch):
+    revision = "a1" * 20
+    monkeypatch.setenv("RENDER_GIT_COMMIT", revision)
+    assert client.get("/health").json() == {"status": "ok", "revision": revision}
+    for invalid in ("", "not-a-commit", "https://example.test/secret", revision + "\n"):
+        monkeypatch.setenv("RENDER_GIT_COMMIT", invalid)
+        assert client.get("/health").json() == {"status": "ok"}
 
 
 def test_plain_postgres_url_selects_psycopg_driver():

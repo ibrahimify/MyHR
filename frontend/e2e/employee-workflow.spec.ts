@@ -92,9 +92,7 @@ test("uses the real API for directory, search, filter, create, and edit", async 
   await createDialog.getByLabel("Position").fill("Research Analyst");
   await createDialog.getByLabel("Join date").fill("2025-02-03");
   await createDialog.getByLabel("Base salary").fill("2800");
-  await createDialog
-    .getByLabel("Title")
-    .selectOption({ label: "DEMO-L1 - Local Demo Associate" });
+  await expect(createDialog.getByLabel("Starting title", { exact: true })).toHaveValue("DEMO-L1 - Local Demo Associate");
   await createDialog
     .getByLabel("Organization unit")
     .selectOption({ label: "Local Demo Engineering (department)" });

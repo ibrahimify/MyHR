@@ -11,6 +11,7 @@ test("waits for edit choices before saving and preserves relationships", async (
     await optionsGate;
     await route.fulfill({ json: {
       can_edit_admin_fields: true,
+      starting_title_ids: { BSc: 1, MSc: null, PhD: null, Other: null },
       titles: [{ id: 1, label: "Local Demo Specialist" }],
       org_units: [{ id: 1, label: "Local Demo Engineering" }],
       managers: [],

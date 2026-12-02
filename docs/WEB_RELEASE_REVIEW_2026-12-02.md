@@ -116,3 +116,22 @@ and independent zero cleanup; see `WEB_EMPLOYEE_DELETION_AND_HISTORY.md`.
 Deletion browser verification exposed a test's default-selection assumption;
 the test now selects the intended employee explicitly. No production employee
 was deleted. Final build and exact-commit CI remain required.
+
+## Starting-title policy and final candidate interactions
+
+The independent reviewer inspected the actual uncommitted degree-assignment and
+revision-marker changes, plus cumulative release interactions beyond the prior
+increments. It found no known concrete blocker. Standard creation derives only
+from tenant-owned titles under the organization lock, rejects stale explicit
+assignments and preserves administrator PATCH and trusted historical imports.
+Missing mappings fail closed; existing tenant configurations are not rewritten.
+Public revision markers accept only a 40-character hexadecimal commit ID.
+The reviewer did not run tests, browser flows, deployment checks or PostgreSQL
+contention tests. This is automated static review, not human expert review.
+
+Root verified 86 focused employee/import/demo tests, six health checks, and
+seven final affected creation/deletion/edit browser workflows. Earlier employee
+state and import browser checks also passed. The new browser test's exact-label
+lookup was fixed and cleanup was given reserved time; its failed temporary
+mapping had affected later tests in that disposable run, so all seven affected
+workflows were rerun successfully on a fresh isolated database.

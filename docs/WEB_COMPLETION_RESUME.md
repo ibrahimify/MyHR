@@ -4,6 +4,25 @@
 
 ### Resumed after owner request
 
+`d88b7dd` is pushed and Web CI46988112342 passed 333 desktop, 191 backend,
+61 browser and five auth checks, plus build/catalog; Vercel/security passed.
+The final implementation continuation adds degree-derived standard creation
+and public deployment revision markers. See `WEB_EMPLOYEE_CREATION.md` for
+the mapping contract, preserved edit/import behavior, validation and rollout
+limits. Independent actual-diff/cumulative interaction review found no known
+concrete blocker. Final affected browser checks, build and exact-head CI must
+be recorded before merging. Continue with integrated release/deployment checks;
+the earlier missing-deletion/history/assignment entries are historical.
+
+Final local validation: 86 focused backend tests, six health checks, seven final
+creation/deletion/edit browser workflows, lint, production build and catalog
+verification pass. The independent acceptance audit confirms the sequence:
+commit and exact-head CI/review, authorized engineering merge, merged CI and
+live frontend/backend verification. Issue49's admin boundary has route/service
+regressions; close it only after that current evidence passes. The web-v1.0 tag
+still requires the broader deployment/visual/account/recovery acceptance in
+`WEB_DESKTOP_PARITY.md`; do not invent human linguistic certification as a gate.
+
 `2a6a727` is pushed and Web CI46986272500 passed 333 desktop, 176 backend,
 57 browser and five auth checks, plus build/catalog. The current reviewed
 continuation adds explicit administrator employee deletion and complete

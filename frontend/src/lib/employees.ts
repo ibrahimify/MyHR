@@ -65,7 +65,7 @@ export type EmployeeInput = {
   join_date: string;
   base_salary: number;
   status: EmployeeStatus;
-  title_id: number;
+  title_id?: number;
   work_email?: string | null;
   work_phone?: string | null;
   org_unit_id?: number | null;
@@ -80,6 +80,7 @@ export type EmployeeInput = {
 export type EmployeeOption = { id: number; label: string };
 export type EmployeeOptions = {
   can_edit_admin_fields: boolean;
+  starting_title_ids?: Record<Degree, number | null>;
   titles: EmployeeOption[];
   org_units: EmployeeOption[];
   managers: EmployeeOption[];

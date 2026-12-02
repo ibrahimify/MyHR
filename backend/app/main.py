@@ -6,6 +6,8 @@ shared service modules instead of duplicating business logic.
 
 # Import side effect: puts the repository root on sys.path so `src` resolves.
 import app._paths  # noqa: F401
+import os
+import re
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -59,7 +61,11 @@ def create_app() -> FastAPI:
 
     @application.get("/health", tags=["system"])
     def health() -> dict:
-        return {"status": "ok"}
+        result = {"status": "ok"}
+        revision = os.environ.get("RENDER_GIT_COMMIT", "")
+        if re.fullmatch(r"[0-9a-f]{40}", revision):
+            result["revision"] = revision
+        return result
 
     return application
 

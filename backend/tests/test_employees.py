@@ -773,3 +773,82 @@ def test_employee_delete_succeeds_with_foreign_keys_enforced(api):
     finally:
         with factory() as session:
             session.connection().exec_driver_sql("PRAGMA foreign_keys=OFF")
+
+
+def _assignment_title(session, name, degree="any"):
+    title = Title(organization_id=1, name=name, label=f"Synthetic {name}", degree_requirement=degree,
+                  base_salary_min=2000, base_salary_max=3000)
+    session.add(title); session.commit()
+    return title.id
+
+
+def test_standard_create_uses_newest_degree_match_and_rejects_stale_explicit_title(api):
+    client, factory = api
+    with factory() as session:
+        newest = _assignment_title(session, "Custom Graduate", "BSc")
+        # Editing the older title does not make it the newest configured match.
+        session.get(Title, 1).label = "Recently edited old title"
+        session.commit()
+    mapping = client.get("/api/employees/options").json()["starting_title_ids"]
+    assert mapping == {"BSc": newest, "MSc": None, "PhD": None, "Other": None}
+    stale = client.post("/api/employees", json=employee_payload())
+    assert stale.status_code == 422
+    assert "does not match" in stale.json()["detail"]
+    omitted = employee_payload(); omitted.pop("title_id")
+    created = client.post("/api/employees", json=omitted)
+    assert created.status_code == 201
+    assert created.json()["title_id"] == newest
+    with factory() as session:
+        assert session.query(Employee).filter_by(organization_id=1).count() == 1
+        assert session.query(AuditLog).count() == 1
+
+
+@pytest.mark.parametrize("degree,name", [("BSc", "L7"), ("MSc", "L6"), ("PhD", "L5"), ("Other", "Other")])
+def test_standard_create_exact_default_names_and_other_mapping(api, degree, name):
+    client, factory = api
+    with factory() as session:
+        session.get(Title, 1).degree_requirement = "any"
+        session.commit()
+        chosen = 1 if name == "L7" else _assignment_title(session, name)
+    data = employee_payload(degree=degree); data.pop("title_id")
+    created = client.post("/api/employees", json=data)
+    assert created.status_code == 201, created.text
+    assert created.json()["title_id"] == chosen
+    assert client.get("/api/employees/options").json()["starting_title_ids"][degree] == chosen
+
+
+def test_missing_starting_title_fails_closed_without_creating_data(api):
+    client, factory = api
+    with factory() as session:
+        session.get(Title, 1).name = "Custom unconfigured"
+        session.get(Title, 1).degree_requirement = "any"
+        # A foreign tenant's matching title is never a fallback for this tenant.
+        session.commit()
+    assert client.get("/api/employees/options").json()["starting_title_ids"]["BSc"] is None
+    data = employee_payload(); data.pop("title_id")
+    response = client.post("/api/employees", json=data)
+    assert response.status_code == 422
+    assert "Ask an administrator" in response.json()["detail"]
+    with factory() as session:
+        assert session.query(Employee).filter_by(organization_id=1).count() == 0
+        assert session.query(AuditLog).count() == 0
+        assert session.query(ReferenceCounter).count() == 0
+        assert session.get(Title, 1).name == "Custom unconfigured"
+
+
+def test_standard_edit_and_import_owned_create_preserve_explicit_title_assignment(api):
+    from backend.app.schemas.employees import EmployeeCreate
+    from src.services.employee_service import _create_employee, EmployeeActor
+    from src.services.onboarding_service import starting_title
+    client, factory = api
+    created = client.post("/api/employees", json=employee_payload()).json()
+    with factory() as session:
+        explicit = _assignment_title(session, "Senior custom", "MSc")
+        assert starting_title(session, 1, "BSc").id == 1
+        imported = _create_employee(session, EmployeeActor(1, 1, "admin"),
+                                    EmployeeCreate(**employee_payload(first_name="Imported", title_id=explicit)).model_dump(), commit=False)
+        session.commit()
+        assert imported.title_id == explicit
+    edited = client.patch(f"/api/employees/{created['id']}", json={"title_id": explicit})
+    assert edited.status_code == 200
+    assert edited.json()["title_id"] == explicit
