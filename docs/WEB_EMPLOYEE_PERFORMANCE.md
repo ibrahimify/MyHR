@@ -74,3 +74,15 @@ The later independent actual-diff review is recorded in
 `WEB_RELEASE_REVIEW_2026-12-02.md`. Its pending-save/editor-switch finding was
 fixed and re-reviewed, with a delayed-PUT regression passing. Earlier excerpt-only
 review limitations above describe that earlier checkpoint, not the later review.
+# Structured history localization — December 2 continuation
+
+Employee history responses retain `heading`/`detail` and add typed structured
+fields for title transitions, promotion basis/duration, award reference/category/
+credit and sanction type/reference/delay/resolution. They use the existing
+tenant-filtered queries and relationship scope; no new query or database change
+is needed. Browser rendering translates registered labels/templates, retaining
+employee notes, title names and references verbatim. Missing structured fields
+fall back to the original composed descriptions for older deployed backends.
+All 29 employee API tests passed, including foreign-title redaction and the new
+structured response assertions. The expanded language browser test passed in
+Hungarian/Arabic with unchanged references/notes and mobile overflow checks.

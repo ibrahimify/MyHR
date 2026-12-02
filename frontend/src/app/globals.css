@@ -433,7 +433,7 @@ button { color: inherit; }
 .field small { min-height: 14px; display: block; margin-top: 4px; color: var(--text-muted); font-size: 10px; }
 .field small.field-error { color: var(--danger); }
 .dialog-actions {
-  position: fixed; right: 0; bottom: 0; width: min(680px, 100%);
+  position: fixed; inset-inline-end: 0; bottom: 0; width: min(680px, 100%);
   display: flex; justify-content: flex-end; gap: 9px; padding: 14px 28px;
   border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 96%, transparent);
   backdrop-filter: blur(12px);

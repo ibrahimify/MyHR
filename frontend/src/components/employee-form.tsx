@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { LoaderCircle, X } from "lucide-react";
 import {
   ApiError,
@@ -28,6 +29,7 @@ const statuses: Array<{ value: EmployeeStatus; label: string }> = [
 ];
 
 export function EmployeeForm({ employee, onClose, onSaved }: Props) {
+  const { t } = useLanguage();
   const panelRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -141,17 +143,17 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
       >
         <header className="dialog-header">
           <div>
-            <p className="eyebrow">Employee record</p>
+            <p className="eyebrow">{t("Employee record")}</p>
             <h2 id="employee-form-title">
-              {employee ? "Edit employee" : "Add employee"}
+              {t(employee ? "Edit employee" : "Add employee")}
             </h2>
-            <p>Required fields are marked with an asterisk.</p>
+            <p>{t("Required fields are marked with an asterisk.")}</p>
           </div>
           <button
             className="icon-button"
             type="button"
             onClick={onClose}
-            aria-label="Close form"
+            aria-label={t("Close form")}
           >
             <X size={18} />
           </button>
@@ -159,11 +161,11 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
         <form className="employee-form" onSubmit={submit}>
           {(error || optionsError) && (
             <div className="form-alert" role="alert">
-              {error || optionsError}
+              {t(error || optionsError)}
             </div>
           )}
           <fieldset>
-            <legend>Identity</legend>
+            <legend>{t("Identity")}</legend>
             <div className="form-grid">
               <Field
                 label="First name"
@@ -179,7 +181,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
               />
               <label className="field">
                 <span>
-                  Degree <b>*</b>
+                  {t("Degree")} <b>*</b>
                 </span>
                 <select
                   name="degree"
@@ -187,7 +189,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
                   defaultValue={employee?.degree ?? "BSc"}
                 >
                   {(["BSc", "MSc", "PhD", "Other"] as Degree[]).map((value) => (
-                    <option key={value}>{value}</option>
+                    <option key={value} value={value}>{t(value)}</option>
                   ))}
                 </select>
                 <small />
@@ -195,7 +197,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Employment</legend>
+            <legend>{t("Employment")}</legend>
             <div className="form-grid">
               <Field
                 label="Position"
@@ -221,7 +223,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
               />
               <label className="field">
                 <span>
-                  Status <b>*</b>
+                  {t("Status")} <b>*</b>
                 </span>
                 <select
                   name="status"
@@ -230,7 +232,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
                 >
                   {statuses.map((item) => (
                     <option key={item.value} value={item.value}>
-                      {item.label}
+                      {t(item.label)}
                     </option>
                   ))}
                 </select>
@@ -265,7 +267,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Work contact</legend>
+            <legend>{t("Work contact")}</legend>
             <div className="form-grid">
               <Field
                 label="Work email"
@@ -286,7 +288,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
               type="button"
               onClick={onClose}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               className="button button-primary"
@@ -294,7 +296,7 @@ export function EmployeeForm({ employee, onClose, onSaved }: Props) {
               type="submit"
             >
               {saving && <LoaderCircle className="spin" size={17} />}
-              {saving ? "Saving" : employee ? "Save changes" : "Add employee"}
+              {t(saving ? "Saving" : employee ? "Save changes" : "Add employee")}
             </button>
           </div>
         </form>
@@ -311,13 +313,14 @@ function Field({
   label: string;
   hint?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <label className="field">
       <span>
-        {label} {props.required && <b>*</b>}
+        {t(label)} {props.required && <b>*</b>}
       </span>
       <input {...props} />
-      <small>{hint}</small>
+      <small>{t(hint)}</small>
     </label>
   );
 }
@@ -339,10 +342,11 @@ function OptionField({
   defaultValue?: number;
   emptyLabel?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <label className="field">
       <span>
-        {label} {required && <b>*</b>}
+        {t(label)} {required && <b>*</b>}
       </span>
       <select
         key={`${name}:${loading ? "loading" : (defaultValue ?? "empty")}`}
@@ -352,7 +356,7 @@ function OptionField({
         disabled={loading}
       >
         <option value="">
-          {loading ? "Loading choices" : (emptyLabel ?? "Select a value")}
+          {t(loading ? "Loading choices" : (emptyLabel ?? "Select a value"))}
         </option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>

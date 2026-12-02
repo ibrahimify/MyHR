@@ -1,0 +1,322 @@
+{
+  "System": {
+    "ar": "النظام",
+    "hu": "Rendszer"
+  },
+  "Salary ranges": {
+    "ar": "نطاقات الرواتب",
+    "hu": "Bérsávok"
+  },
+  "Job titles": {
+    "ar": "المسميات الوظيفية",
+    "hu": "Beosztások"
+  },
+  "Maintain eligibility requirements, salary bands, and progression defaults.": {
+    "ar": "إدارة متطلبات الأهلية ونطاقات الرواتب وإعدادات التقدم الوظيفي الافتراضية.",
+    "hu": "Jogosultsági követelmények, bérsávok és előmeneteli alapértékek kezelése."
+  },
+  "Your organization is resolved from the signed-in account": {
+    "ar": "تُحدَّد مؤسستك من الحساب المسجّل دخوله",
+    "hu": "A szervezetet a bejelentkezett fiók határozza meg"
+  },
+  "Secure workspace": {
+    "ar": "مساحة عمل آمنة",
+    "hu": "Biztonságos munkaterület"
+  },
+  "Local development": {
+    "ar": "تطوير محلي",
+    "hu": "Helyi fejlesztés"
+  },
+  "Add title": {
+    "ar": "إضافة مسمى وظيفي",
+    "hu": "Beosztás hozzáadása"
+  },
+  "Title summary": {
+    "ar": "ملخص المسميات الوظيفية",
+    "hu": "Beosztások összesítése"
+  },
+  "Configured titles": {
+    "ar": "المسميات الوظيفية المعدّة",
+    "hu": "Beállított beosztások"
+  },
+  "Employee assignments": {
+    "ar": "تعيينات الموظفين",
+    "hu": "Munkavállalói hozzárendelések"
+  },
+  "Protected by dependencies": {
+    "ar": "محمية بسبب الارتباطات",
+    "hu": "Függőségek miatt védett"
+  },
+  "Job title directory": {
+    "ar": "دليل المسميات الوظيفية",
+    "hu": "Beosztásjegyzék"
+  },
+  "Title directory": {
+    "ar": "دليل المسميات الوظيفية",
+    "hu": "Beosztásjegyzék"
+  },
+  "Select a title to inspect its policy and compensation settings.": {
+    "ar": "اختر مسمى وظيفيًا للاطلاع على سياساته وإعدادات التعويضات.",
+    "hu": "Válasszon beosztást a szabályok és javadalmazási beállítások megtekintéséhez."
+  },
+  "Refresh titles": {
+    "ar": "تحديث المسميات الوظيفية",
+    "hu": "Beosztások frissítése"
+  },
+  "Dismiss error": {
+    "ar": "إغلاق رسالة الخطأ",
+    "hu": "Hibaüzenet bezárása"
+  },
+  "Search by code or name": {
+    "ar": "البحث بالرمز أو الاسم",
+    "hu": "Keresés kód vagy név alapján"
+  },
+  "Search titles": {
+    "ar": "البحث في المسميات الوظيفية",
+    "hu": "Beosztások keresése"
+  },
+  "Clear": {
+    "ar": "مسح",
+    "hu": "Törlés"
+  },
+  "{count} shown": {
+    "ar": "المعروض: {count}",
+    "hu": "{count} találat"
+  },
+  "Configured job titles": {
+    "ar": "المسميات الوظيفية المعدّة",
+    "hu": "Beállított beosztások"
+  },
+  "Titles unavailable": {
+    "ar": "المسميات الوظيفية غير متاحة",
+    "hu": "A beosztások nem érhetők el"
+  },
+  "Try again": {
+    "ar": "حاول مجددًا",
+    "hu": "Újrapróbálás"
+  },
+  "No matching titles": {
+    "ar": "لا توجد مسميات وظيفية مطابقة",
+    "hu": "Nincs egyező beosztás"
+  },
+  "No titles yet": {
+    "ar": "لا توجد مسميات وظيفية بعد",
+    "hu": "Még nincs beosztás"
+  },
+  "Change the search to see other titles.": {
+    "ar": "غيّر البحث لعرض مسميات وظيفية أخرى.",
+    "hu": "Módosítsa a keresést más beosztások megtekintéséhez."
+  },
+  "Add the first job title to define the role framework.": {
+    "ar": "أضف أول مسمى وظيفي لتحديد إطار الأدوار.",
+    "hu": "Adja hozzá az első beosztást a beosztásrendszer kialakításához."
+  },
+  "Select a job title": {
+    "ar": "اختر مسمى وظيفيًا",
+    "hu": "Válasszon beosztást"
+  },
+  "Choose a title to inspect its requirements and compensation settings.": {
+    "ar": "اختر مسمى وظيفيًا للاطلاع على متطلباته وإعدادات التعويضات.",
+    "hu": "Válasszon beosztást a követelmények és javadalmazási beállítások megtekintéséhez."
+  },
+  "Job title": {
+    "ar": "المسمى الوظيفي",
+    "hu": "Beosztás"
+  },
+  "{count} employee assigned": {
+    "ar": "عدد الموظفين المعيّنين: {count}",
+    "hu": "{count} hozzárendelt munkavállaló"
+  },
+  "{count} employees assigned": {
+    "ar": "عدد الموظفين المعيّنين: {count}",
+    "hu": "{count} hozzárendelt munkavállaló"
+  },
+  "Eligibility": {
+    "ar": "الأهلية",
+    "hu": "Jogosultság"
+  },
+  "Minimum degree": {
+    "ar": "الحد الأدنى للمؤهل",
+    "hu": "Minimális végzettség"
+  },
+  "Any degree": {
+    "ar": "أي مؤهل",
+    "hu": "Bármilyen végzettség"
+  },
+  "Promotion increase": {
+    "ar": "زيادة الترقية",
+    "hu": "Előléptetési béremelés"
+  },
+  "Compensation": {
+    "ar": "التعويضات",
+    "hu": "Javadalmazás"
+  },
+  "Salary band": {
+    "ar": "نطاق الراتب",
+    "hu": "Bérsáv"
+  },
+  "Annual increment": {
+    "ar": "الزيادة السنوية",
+    "hu": "Éves béremelés"
+  },
+  "Dependencies": {
+    "ar": "الارتباطات",
+    "hu": "Függőségek"
+  },
+  "{count} employees": {
+    "ar": "الموظفون: {count}",
+    "hu": "{count} munkavállaló"
+  },
+  "{count} progression rules": {
+    "ar": "قواعد التقدم الوظيفي: {count}",
+    "hu": "{count} előmeneteli szabály"
+  },
+  "{count} history records": {
+    "ar": "سجلات التاريخ: {count}",
+    "hu": "{count} előzményrekord"
+  },
+  "Edit": {
+    "ar": "تعديل",
+    "hu": "Szerkesztés"
+  },
+  "Delete": {
+    "ar": "حذف",
+    "hu": "Törlés"
+  },
+  "Delete title": {
+    "ar": "حذف المسمى الوظيفي",
+    "hu": "Beosztás törlése"
+  },
+  "This title has active dependencies": {
+    "ar": "لهذا المسمى الوظيفي ارتباطات نشطة",
+    "hu": "A beosztás aktív függőségekkel rendelkezik"
+  },
+  "Reassign employees and remove progression dependencies before deleting this title.": {
+    "ar": "أعد تعيين الموظفين وأزل ارتباطات التقدم الوظيفي قبل حذف هذا المسمى.",
+    "hu": "A beosztás törlése előtt rendelje át a munkavállalókat, és szüntesse meg az előmeneteli függőségeket."
+  },
+  "Delete {label}?": {
+    "ar": "هل تريد حذف {label}؟",
+    "hu": "Törli ezt a beosztást: {label}?"
+  },
+  "This permanently removes the title from the role framework.": {
+    "ar": "يؤدي هذا إلى إزالة المسمى الوظيفي نهائيًا من إطار الأدوار.",
+    "hu": "Ez véglegesen eltávolítja a beosztást a beosztásrendszerből."
+  },
+  "Cancel": {
+    "ar": "إلغاء",
+    "hu": "Mégse"
+  },
+  "Deleting...": {
+    "ar": "جارٍ الحذف...",
+    "hu": "Törlés..."
+  },
+  "{label} was deleted.": {
+    "ar": "تم حذف {label}.",
+    "hu": "{label} törölve."
+  },
+  "{label} was added.": {
+    "ar": "تمت إضافة {label}.",
+    "hu": "{label} hozzáadva."
+  },
+  "{label} was updated.": {
+    "ar": "تم تحديث {label}.",
+    "hu": "{label} frissítve."
+  },
+  "Job titles could not be loaded.": {
+    "ar": "تعذر تحميل المسميات الوظيفية.",
+    "hu": "A beosztások nem tölthetők be."
+  },
+  "The title could not be deleted.": {
+    "ar": "تعذر حذف المسمى الوظيفي.",
+    "hu": "A beosztás nem törölhető."
+  },
+  "Edit job title": {
+    "ar": "تعديل المسمى الوظيفي",
+    "hu": "Beosztás szerkesztése"
+  },
+  "Add job title": {
+    "ar": "إضافة مسمى وظيفي",
+    "hu": "Beosztás hozzáadása"
+  },
+  "Maintain the role label, eligibility, and compensation band.": {
+    "ar": "إدارة اسم الدور وأهليته ونطاق التعويضات.",
+    "hu": "A beosztás neve, jogosultsága és bérsávja kezelhető."
+  },
+  "Close": {
+    "ar": "إغلاق",
+    "hu": "Bezárás"
+  },
+  "Identity and eligibility": {
+    "ar": "الهوية والأهلية",
+    "hu": "Azonosítás és jogosultság"
+  },
+  "Code": {
+    "ar": "الرمز",
+    "hu": "Kód"
+  },
+  "Display name": {
+    "ar": "اسم العرض",
+    "hu": "Megjelenített név"
+  },
+  "Specialist": {
+    "ar": "أخصائي",
+    "hu": "Szakértő"
+  },
+  "Minimum salary": {
+    "ar": "الحد الأدنى للراتب",
+    "hu": "Minimális bér"
+  },
+  "Maximum salary": {
+    "ar": "الحد الأقصى للراتب",
+    "hu": "Maximális bér"
+  },
+  "currency": {
+    "ar": "العملة",
+    "hu": "pénznem"
+  },
+  "Progression defaults": {
+    "ar": "إعدادات التقدم الوظيفي الافتراضية",
+    "hu": "Előmeneteli alapértékek"
+  },
+  "Percentage": {
+    "ar": "نسبة مئوية",
+    "hu": "Százalék"
+  },
+  "Fixed amount": {
+    "ar": "مبلغ ثابت",
+    "hu": "Rögzített összeg"
+  },
+  "Increment (%)": {
+    "ar": "الزيادة (%)",
+    "hu": "Béremelés (%)"
+  },
+  "Increment ({currency})": {
+    "ar": "الزيادة ({currency})",
+    "hu": "Béremelés ({currency})"
+  },
+  "Promotion salary increase (%)": {
+    "ar": "زيادة راتب الترقية (%)",
+    "hu": "Előléptetési béremelés (%)"
+  },
+  "The title could not be saved.": {
+    "ar": "تعذر حفظ المسمى الوظيفي.",
+    "hu": "A beosztás nem menthető."
+  },
+  "Saving...": {
+    "ar": "جارٍ الحفظ...",
+    "hu": "Mentés..."
+  },
+  "Save changes": {
+    "ar": "حفظ التغييرات",
+    "hu": "Módosítások mentése"
+  },
+  "Title access is resolved from the signed-in account.": {
+    "ar": "يُحدَّد الوصول إلى المسميات الوظيفية من الحساب المسجّل دخوله.",
+    "hu": "A beosztásokhoz való hozzáférést a bejelentkezett fiók határozza meg."
+  },
+  "Currency": {
+    "hu": "Pénznem",
+    "ar": "العملة"
+  }
+}

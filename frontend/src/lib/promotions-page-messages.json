@@ -1,0 +1,266 @@
+{
+    "Growth / Promotions":  {
+                                "ar":  "التطور / الترقيات",
+                                "hu":  "Fejlődés / Előléptetések"
+                            },
+    "Promotions \u0026 salary progression":  {
+                                                 "ar":  "الترقيات وتطور الرواتب",
+                                                 "hu":  "Előléptetések és bérfejlődés"
+                                             },
+    "Review eligibility, supporting evidence and salary changes before each manual approval.":  {
+                                                                                                    "ar":  "راجع الأهلية والأدلة الداعمة وتغييرات الرواتب قبل كل اعتماد يدوي.",
+                                                                                                    "hu":  "Minden kézi jóváhagyás előtt ellenőrizze a jogosultságot, az alátámasztó bizonyítékokat és a bérváltozásokat."
+                                                                                                },
+    "Refresh":  {
+                    "ar":  "تحديث",
+                    "hu":  "Frissítés"
+                },
+    "Progression summary":  {
+                                "ar":  "ملخص التقدم الوظيفي",
+                                "hu":  "Előmeneteli összesítés"
+                            },
+    "Eligible for promotion":  {
+                                   "ar":  "مؤهل للترقية",
+                                   "hu":  "Előléptetésre jogosult"
+                               },
+    "Annual increments due":  {
+                                  "ar":  "الزيادات السنوية المستحقة",
+                                  "hu":  "Esedékes éves béremelések"
+                              },
+    "Eligible within six months":  {
+                                       "ar":  "مؤهل خلال ستة أشهر",
+                                       "hu":  "Hat hónapon belül jogosult"
+                                   },
+    "Progression views":  {
+                              "ar":  "طرق عرض التقدم الوظيفي",
+                              "hu":  "Előmeneteli nézetek"
+                          },
+    "Salary increments":  {
+                              "ar":  "زيادات الرواتب",
+                              "hu":  "Béremelések"
+                          },
+    "Promotions":  {
+                       "ar":  "الترقيات",
+                       "hu":  "Előléptetések"
+                   },
+    "Rules":  {
+                  "ar":  "القواعد",
+                  "hu":  "Szabályok"
+              },
+    "History":  {
+                    "ar":  "السجل",
+                    "hu":  "Előzmények"
+                },
+    "Retry":  {
+                  "ar":  "إعادة المحاولة",
+                  "hu":  "Újrapróbálás"
+              },
+    "Search":  {
+                   "ar":  "بحث",
+                   "hu":  "Keresés"
+               },
+    "Search progression":  {
+                               "ar":  "البحث في التقدم الوظيفي",
+                               "hu":  "Keresés az előmenetelben"
+                           },
+    "Employee, title or history":  {
+                                       "ar":  "موظف أو مسمى وظيفي أو سجل",
+                                       "hu":  "Munkavállaló, beosztás vagy előzmény"
+                                   },
+    "Review all due increments":  {
+                                      "ar":  "مراجعة جميع الزيادات المستحقة",
+                                      "hu":  "Összes esedékes béremelés ellenőrzése"
+                                  },
+    "Loading current review...":  {
+                                      "ar":  "جارٍ تحميل المراجعة الحالية...",
+                                      "hu":  "Aktuális jóváhagyási adatok betöltése..."
+                                  },
+    "Loading progression...":  {
+                                   "ar":  "جارٍ تحميل التقدم الوظيفي...",
+                                   "hu":  "Előmeneteli adatok betöltése..."
+                               },
+    "{from} to {to}":  {
+                           "ar":  "من {from} إلى {to}",
+                           "hu":  "{from} → {to}"
+                       },
+    "{months} months · {percent}% salary increase":  {
+                                                         "ar":  "{months} أشهر · زيادة راتب بنسبة {percent}%",
+                                                         "hu":  "{months} hónap · {percent}% béremelés"
+                                                     },
+    "Active":  {
+                   "ar":  "نشط",
+                   "hu":  "Aktív"
+               },
+    "Inactive":  {
+                     "ar":  "غير نشط",
+                     "hu":  "Inaktív"
+                 },
+    "Edit rule":  {
+                      "ar":  "تعديل القاعدة",
+                      "hu":  "Szabály szerkesztése"
+                  },
+    "Latest 100 progression events":  {
+                                          "ar":  "آخر 100 حدث تقدم وظيفي",
+                                          "hu":  "Legutóbbi 100 előmeneteli esemény"
+                                      },
+    "promotion":  {
+                      "ar":  "ترقية",
+                      "hu":  "előléptetés"
+                  },
+    "increment":  {
+                      "ar":  "زيادة راتب",
+                      "hu":  "béremelés"
+                  },
+    "{title} · Annual increment":  {
+                                       "ar":  "{title} · زيادة سنوية",
+                                       "hu":  "{title} · Éves béremelés"
+                                   },
+    "Eligible now":  {
+                         "ar":  "مؤهل الآن",
+                         "hu":  "Most jogosult"
+                     },
+    "{count} months remaining":  {
+                                     "ar":  "الأشهر المتبقية: {count}",
+                                     "hu":  "{count} hónap van hátra"
+                                 },
+    "{eligibility} · {credit} months credit · {delay} months delay":  {
+                                                                          "ar":  "{eligibility} · رصيد {credit} أشهر · تأخير {delay} أشهر",
+                                                                          "hu":  "{eligibility} · {credit} hónap jóváírás · {delay} hónap késleltetés"
+                                                                      },
+    "Review promotion":  {
+                             "ar":  "مراجعة الترقية",
+                             "hu":  "Előléptetés ellenőrzése"
+                         },
+    "Review increment":  {
+                             "ar":  "مراجعة الزيادة",
+                             "hu":  "Béremelés ellenőrzése"
+                         },
+    "No annual increments due.":  {
+                                      "ar":  "لا توجد زيادات سنوية مستحقة.",
+                                      "hu":  "Nincs esedékes éves béremelés."
+                                  },
+    "No configured promotion candidates.":  {
+                                                "ar":  "لا يوجد مرشحون معدّون للترقية.",
+                                                "hu":  "Nincs beállított előléptetési jelölt."
+                                            },
+    "{name}: promotion approved.":  {
+                                        "ar":  "{name}: تم اعتماد الترقية.",
+                                        "hu":  "{name}: előléptetés jóváhagyva."
+                                    },
+    "{name}: increment approved.":  {
+                                        "ar":  "{name}: تم اعتماد الزيادة.",
+                                        "hu":  "{name}: béremelés jóváhagyva."
+                                    },
+    "{count} annual increments approved.":  {
+                                                "ar":  "تم اعتماد {count} زيادات سنوية.",
+                                                "hu":  "{count} éves béremelés jóváhagyva."
+                                            },
+    "Promotion rule updated.":  {
+                                    "ar":  "تم تحديث قاعدة الترقية.",
+                                    "hu":  "Előléptetési szabály frissítve."
+                                },
+    "Close":  {
+                  "ar":  "إغلاق",
+                  "hu":  "Bezárás"
+              },
+    "Latest performance: {score} · {band}":  {
+                                                 "ar":  "أحدث أداء: {score} · {band}",
+                                                 "hu":  "Legutóbbi teljesítmény: {score} · {band}"
+                                             },
+    "Eligibility comes from the existing progression policy. Supporting evidence requires your review.":  {
+                                                                                                              "ar":  "تُحدَّد الأهلية وفق سياسة التقدم الوظيفي الحالية. تتطلب الأدلة الداعمة مراجعتك.",
+                                                                                                              "hu":  "A jogosultságot a meglévő előmeneteli szabályzat határozza meg. Az alátámasztó bizonyítékokat Önnek kell ellenőriznie."
+                                                                                                          },
+    "Approval notes":  {
+                           "ar":  "ملاحظات الاعتماد",
+                           "hu":  "Jóváhagyási megjegyzések"
+                       },
+    "I reviewed the evidence and salary change.":  {
+                                                       "ar":  "راجعت الأدلة وتغيير الراتب.",
+                                                       "hu":  "Ellenőriztem a bizonyítékokat és a bérváltozást."
+                                                   },
+    "This employee is not eligible.":  {
+                                           "ar":  "هذا الموظف غير مؤهل.",
+                                           "hu":  "Ez a munkavállaló nem jogosult."
+                                       },
+    "Close this dialog and refresh the review if information changed.":  {
+                                                                             "ar":  "أغلق هذا الحوار وحدّث المراجعة إذا تغيرت المعلومات.",
+                                                                             "hu":  "Ha az adatok változtak, zárja be ezt az ablakot, és frissítse a jóváhagyási adatokat."
+                                                                         },
+    "Cancel":  {
+                   "ar":  "إلغاء",
+                   "hu":  "Mégse"
+               },
+    "Approving...":  {
+                         "ar":  "جارٍ الاعتماد...",
+                         "hu":  "Jóváhagyás..."
+                     },
+    "Approve":  {
+                    "ar":  "اعتماد",
+                    "hu":  "Jóváhagyás"
+                },
+    "Each approval commits separately. Changed or ineligible records will be reported individually.":  {
+                                                                                                           "ar":  "يُحفظ كل اعتماد بشكل منفصل. سيُبلّغ عن السجلات المتغيرة أو غير المؤهلة كلٌّ على حدة.",
+                                                                                                           "hu":  "Minden jóváhagyás külön kerül mentésre. A módosult vagy nem jogosult rekordokról külön jelzés jelenik meg."
+                                                                                                       },
+    "I reviewed every listed salary change.":  {
+                                                   "ar":  "راجعت كل تغييرات الرواتب المدرجة.",
+                                                   "hu":  "Minden felsorolt bérváltozást ellenőriztem."
+                                               },
+    "Approve listed increments":  {
+                                      "ar":  "اعتماد الزيادات المدرجة",
+                                      "hu":  "Felsorolt béremelések jóváhagyása"
+                                  },
+    "Progression could not be loaded.":  {
+                                             "ar":  "تعذر تحميل التقدم الوظيفي.",
+                                             "hu":  "Az előmeneteli adatok nem tölthetők be."
+                                         },
+    "The review could not be loaded.":  {
+                                            "ar":  "تعذر تحميل المراجعة.",
+                                            "hu":  "A jóváhagyási adatok nem tölthetők be."
+                                        },
+    "Approval failed.":  {
+                             "ar":  "فشل الاعتماد.",
+                             "hu":  "A jóváhagyás sikertelen."
+                         },
+    "Batch approval failed. Refresh history before retrying; some requests may have committed.":  {
+                                                                                                      "ar":  "فشل الاعتماد الجماعي. حدّث السجل قبل إعادة المحاولة؛ قد تكون بعض الطلبات قد حُفظت.",
+                                                                                                      "hu":  "A csoportos jóváhagyás sikertelen. Újrapróbálás előtt frissítse az előzményeket; egyes kérelmek már mentésre kerülhettek."
+                                                                                                  },
+    "No review recorded":  {
+                               "ar":  "لا يوجد تقييم مسجّل",
+                               "hu":  "Nincs rögzített értékelés"
+                           },
+    "Manual review required":  {
+                                   "ar":  "مراجعة يدوية مطلوبة",
+                                   "hu":  "Kézi ellenőrzés szükséges"
+                               },
+    "Review recommended":  {
+                               "ar":  "يوصى بالمراجعة",
+                               "hu":  "Ellenőrzés javasolt"
+                           },
+    "Clear to approve":  {
+                             "ar":  "جاهز للاعتماد",
+                             "hu":  "Jóváhagyásra kész"
+                         },
+    "Promotion race is not complete.":  {
+                                            "ar":  "لم تكتمل مدة الترقية.",
+                                            "hu":  "Az előléptetési időszak még nem teljesült."
+                                        },
+    "No performance review is recorded.":  {
+                                               "ar":  "لا يوجد تقييم أداء مسجّل.",
+                                               "hu":  "Nincs rögzített teljesítményértékelés."
+                                           },
+    "Latest performance review is below the acceptable band.":  {
+                                                                    "ar":  "أحدث تقييم أداء دون المستوى المقبول.",
+                                                                    "hu":  "A legutóbbi teljesítményértékelés az elfogadható sáv alatt van."
+                                                                },
+    "Latest performance review needs improvement.":  {
+                                                         "ar":  "أحدث تقييم أداء يحتاج إلى تحسين.",
+                                                         "hu":  "A legutóbbi teljesítményértékelés fejlesztendő."
+                                                     },
+    "Latest performance review supports the promotion decision.":  {
+                                                                       "ar":  "أحدث تقييم أداء يدعم قرار الترقية.",
+                                                                       "hu":  "A legutóbbi teljesítményértékelés alátámasztja az előléptetési döntést."
+                                                                   }
+}

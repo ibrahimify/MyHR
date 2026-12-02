@@ -19,6 +19,10 @@
     "hu": "Aktív szankciók",
     "ar": "الجزاءات النشطة"
   },
+  "Add employee": {
+    "hu": "Alkalmazott hozzáadása",
+    "ar": "إضافة موظف"
+  },
   "Add unit": {
     "hu": "Egység hozzáadása",
     "ar": "إضافة وحدة"
@@ -455,6 +459,10 @@
     "hu": "Beremelesek",
     "ar": "زيادات الرواتب"
   },
+  "Salary ranges": {
+    "hu": "Bértartományok",
+    "ar": "نطاقات الرواتب"
+  },
   "Sanction delay": {
     "hu": "Szankciós késleltetés",
     "ar": "تأخير العقوبة"
@@ -566,5 +574,9 @@
   "Yearly reports": {
     "hu": "Eves riportok",
     "ar": "التقارير السنوية"
+  },
+  "currency": {
+    "hu": "Pénznem",
+    "ar": "العملة"
   }
 }

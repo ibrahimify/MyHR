@@ -2,6 +2,38 @@
 
 ## Active release continuation — December 2, 2026
 
+### User-requested pause after the localization commit
+
+Pause only after committing this continuation. No new implementation should run
+until the owner resumes. Worktree: `MyHR-public-release-completion`; branch:
+`feature/public-release-completion`; PR71 remains draft against `web`.
+Final two language checks passed after fixing the Arabic drawer action-bar
+alignment; static independent re-review found no blocker. Local build/lint,
+catalog verification, 29 employee API tests and the affected employee/title/
+progression browser workflows passed. The Arabic drawer and mobile history
+captures were inspected; this is not complete linguistic or RTL certification.
+
+Next on resume: verify the committed revision and push this commit, inspect its
+exact CI/Vercel checks, then continue remaining explicit page localization and
+the page-by-page desktop comparison (dashboard, hierarchy, recognition,
+settings/account/invitations, imports/audit/reports and platform/demo). Preserve
+the existing partial-language disclosure and raw unknown API errors. Render
+still follows `web`; preview protection/CORS and backend alignment remain open.
+Do not merge, tag `web-v1.0`, or close49 before the recorded release gates pass.
+Use at most two active agents. All helper agents are idle at this pause.
+
+Continued after `a1200a0` passed exact Web CI46829613497 and Vercel. Employee
+directory/create/edit, profile performance/history contents, promotion/increment
+review/rules and title management now have explicit Hungarian/Arabic messages.
+Structured employee history fields preserve tenant filtering and user data while
+allowing description localization; all 29 employee API tests passed. Four
+employee browser workflows, five combined progression/language checks and six
+combined title/language checks passed. Catalog reproducibility, lint and the
+production build passed locally. Independent review of this continuation found
+no blocker; final exact-commit CI is required. Remaining application pages and
+hosted/deployment acceptance are still open. Continue them autonomously with at
+most two agents; this checkpoint is not a request to stop or a completed release.
+
 A fresh reviewer with tools inspected the actual full diff through1cdad71 and
 found one P2 review-save/editor-switch race. The fix disables editor switching
 and pagination while saving; its actual delta was re-reviewed as resolved and

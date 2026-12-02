@@ -238,6 +238,13 @@ def test_employee_history_filters_employee_tenant_and_relationships(api):
         assert client.get(url, params={"page": 2, "page_size": 1}).json()["items"] == []
     promotion = client.get(f"/api/employees/{employee_id}/history/promotions").json()["items"][0]
     assert promotion["heading"] == "L7 → Unavailable title"
+    assert promotion["from_title_name"] == "L7"
+    assert promotion["to_title_name"] is None
+    assert promotion["basis"] == "time_based"
+    award = client.get(f"/api/employees/{employee_id}/history/commendations").json()["items"][0]
+    assert (award["reference"], award["category"], award["months_impact"]) == ("AWARD-1", 1, 1)
+    sanction = client.get(f"/api/employees/{employee_id}/history/sanctions").json()["items"][0]
+    assert (sanction["sanction_type"], sanction["delay_months"], sanction["is_resolved"]) == ("verbal_warning", 1, False)
     assert client.get(f"/api/employees/{employee_id}/history/unknown").status_code == 422
 
 

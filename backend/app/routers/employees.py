@@ -50,6 +50,17 @@ class EmployeeHistoryItem(BaseModel):
     heading: str
     detail: str
     notes: str | None
+    from_title_name: str | None = None
+    to_title_name: str | None = None
+    basis: str | None = None
+    months_taken: int | None = None
+    title: str | None = None
+    reference: str | None = None
+    category: int | None = None
+    months_impact: int | None = None
+    sanction_type: str | None = None
+    delay_months: int | None = None
+    is_resolved: bool | None = None
 
 
 class EmployeeHistoryPage(BaseModel):

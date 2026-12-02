@@ -27,3 +27,21 @@ remained intact. Exact final CI must still pass. This was static review, without
 linguistic review or full RTL/layout verification. Page-wide localization, full RTL/visual parity,
 configured frontend/backend preview access and final deployment verification
 remain separate release gates. PR71 remains draft.
+# Localization continuation review
+
+The independent read-only reviewer inspected the actual uncommitted continuation
+from `a1200a0`, including all five new translation dictionaries. No blocking
+finding: approval acknowledgements/eligibility, payloads, tenant filters and
+original employee notes/names/references remain preserved. Structured history
+fields follow the existing scoped relationships; the single-pass formatter
+preserves placeholder-like supplied data. One minor Hungarian `promotion` wording
+collision was corrected to the noun suitable for both dropdown and event label.
+This was static automated review, not human linguistic certification or a test
+run. Root validation passed 29 employee API tests, affected employee/progression/
+title browser workflows, lint, catalog verification and the production build.
+Hungarian/Arabic employee-form and Arabic mobile-history captures were inspected.
+Visual inspection found an Arabic drawer action bar anchored to the wrong side;
+logical inline-end positioning fixed it. The two language regressions passed
+after the fix, including matching drawer/action-bar bounds. The independent
+reviewer inspected this final CSS/test/mapping delta and found no blocker;
+broader language/layout and live deployment acceptance remain open.

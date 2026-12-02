@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/language-provider";
+
 import { FormEvent, useRef, useState } from "react";
 import { BriefcaseBusiness, X } from "lucide-react";
 import { ApiError } from "@/lib/api";
@@ -22,6 +24,7 @@ export function TitleForm({
   onClose: () => void;
   onSaved: (title: JobTitle, created: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const [name, setName] = useState(title?.name ?? "");
   const [label, setLabel] = useState(title?.label ?? "");
   const [degree, setDegree] = useState<DegreeRequirement>(title?.degree_requirement ?? "any");
@@ -70,27 +73,27 @@ export function TitleForm({
       <section ref={dialogRef} className="form-dialog title-form-dialog" role="dialog" aria-modal="true" aria-labelledby="title-form-heading">
         <header className="form-dialog-header">
           <span className="form-dialog-icon"><BriefcaseBusiness size={19} /></span>
-          <div><h2 id="title-form-heading">{title ? "Edit job title" : "Add job title"}</h2><p>Maintain the role label, eligibility, and compensation band.</p></div>
-          <button className="icon-button" onClick={onClose} disabled={saving} aria-label="Close" type="button"><X size={18} /></button>
+          <div><h2 id="title-form-heading">{t(title ? "Edit job title" : "Add job title")}</h2><p>{t("Maintain the role label, eligibility, and compensation band.")}</p></div>
+          <button className="icon-button" onClick={onClose} disabled={saving} aria-label={t("Close")} type="button"><X size={18} /></button>
         </header>
         <form onSubmit={submit}>
-          <fieldset><legend>Identity and eligibility</legend><div className="form-grid">
-            <label className="field"><span>Code</span><input ref={nameRef} value={name} onChange={(event) => setName(event.target.value)} required maxLength={50} readOnly={title?.name === "Other"} placeholder="L6" /></label>
-            <label className="field"><span>Display name</span><input value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={100} placeholder="Specialist" /></label>
-            <label className="field full"><span>Minimum degree</span><select value={degree} onChange={(event) => setDegree(event.target.value as DegreeRequirement)}><option value="any">Any degree</option><option value="BSc">BSc</option><option value="MSc">MSc</option><option value="PhD">PhD</option></select></label>
+          <fieldset><legend>{t("Identity and eligibility")}</legend><div className="form-grid">
+            <label className="field"><span>{t("Code")}</span><input ref={nameRef} value={name} onChange={(event) => setName(event.target.value)} required maxLength={50} readOnly={title?.name === "Other"} placeholder="L6" /></label>
+            <label className="field"><span>{t("Display name")}</span><input value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={100} placeholder={t("Specialist")} /></label>
+            <label className="field full"><span>{t("Minimum degree")}</span><select value={degree} onChange={(event) => setDegree(event.target.value as DegreeRequirement)}><option value="any">{t("Any degree")}</option><option value="BSc">BSc</option><option value="MSc">MSc</option><option value="PhD">PhD</option></select></label>
           </div></fieldset>
-          <fieldset><legend>Compensation</legend><div className="form-grid">
-            <label className="field"><span>Minimum salary</span><input type="number" min="0" step="0.01" value={salaryMin} onChange={(event) => setSalaryMin(event.target.value)} required /></label>
-            <label className="field"><span>Maximum salary</span><input type="number" min="0.01" step="0.01" value={salaryMax} onChange={(event) => setSalaryMax(event.target.value)} required /></label>
-            <label className="field full"><span>Currency</span><input value={currency} onChange={(event) => setCurrency(event.target.value)} required minLength={3} maxLength={3} placeholder="EUR" /></label>
+          <fieldset><legend>{t("Compensation")}</legend><div className="form-grid">
+            <label className="field"><span>{t("Minimum salary")}</span><input type="number" min="0" step="0.01" value={salaryMin} onChange={(event) => setSalaryMin(event.target.value)} required /></label>
+            <label className="field"><span>{t("Maximum salary")}</span><input type="number" min="0.01" step="0.01" value={salaryMax} onChange={(event) => setSalaryMax(event.target.value)} required /></label>
+            <label className="field full"><span>{t("Currency")}</span><input value={currency} onChange={(event) => setCurrency(event.target.value)} required minLength={3} maxLength={3} placeholder="EUR" /></label>
           </div></fieldset>
-          <fieldset><legend>Progression defaults</legend><div className="form-grid">
-            <label className="field"><span>Annual increment</span><select value={incrementType} onChange={(event) => setIncrementType(event.target.value as IncrementType)}><option value="percentage">Percentage</option><option value="fixed">Fixed amount</option></select></label>
-            <label className="field"><span>{incrementType === "percentage" ? "Increment (%)" : `Increment (${currency || "currency"})`}</span><input type="number" min="0" step="0.01" value={incrementValue} onChange={(event) => setIncrementValue(event.target.value)} required /></label>
-            <label className="field full"><span>Promotion salary increase (%)</span><input type="number" min="0" max="1000" step="0.01" value={promotionIncrease} onChange={(event) => setPromotionIncrease(event.target.value)} required /></label>
+          <fieldset><legend>{t("Progression defaults")}</legend><div className="form-grid">
+            <label className="field"><span>{t("Annual increment")}</span><select value={incrementType} onChange={(event) => setIncrementType(event.target.value as IncrementType)}><option value="percentage">{t("Percentage")}</option><option value="fixed">{t("Fixed amount")}</option></select></label>
+            <label className="field"><span>{incrementType === "percentage" ? t("Increment (%)") : t("Increment ({currency})", { currency: currency || t("currency") })}</span><input type="number" min="0" step="0.01" value={incrementValue} onChange={(event) => setIncrementValue(event.target.value)} required /></label>
+            <label className="field full"><span>{t("Promotion salary increase (%)")}</span><input type="number" min="0" max="1000" step="0.01" value={promotionIncrease} onChange={(event) => setPromotionIncrease(event.target.value)} required /></label>
           </div></fieldset>
-          {error && <div className="form-error" role="alert">{error}</div>}
-          <footer className="form-actions"><button className="button button-secondary" onClick={onClose} disabled={saving} type="button">Cancel</button><button className="button button-primary" disabled={saving || !name.trim() || !label.trim() || !salaryMin || !salaryMax || !currency.trim()} type="submit">{saving ? "Saving..." : title ? "Save changes" : "Add title"}</button></footer>
+          {error && <div className="form-error" role="alert">{t(error)}</div>}
+          <footer className="form-actions"><button className="button button-secondary" onClick={onClose} disabled={saving} type="button">{t("Cancel")}</button><button className="button button-primary" disabled={saving || !name.trim() || !label.trim() || !salaryMin || !salaryMax || !currency.trim()} type="submit">{t(saving ? "Saving..." : title ? "Save changes" : "Add title")}</button></footer>
         </form>
       </section>
     </div>

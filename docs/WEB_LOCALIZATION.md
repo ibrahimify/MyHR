@@ -1,5 +1,25 @@
 # Web localization checkpoint — December 2, 2026
 
+Employee directory, create/edit form, performance reviews and history controls
+now use explicit Hungarian/Arabic messages. Language switches preserve form
+values and stored enums. Employee histories additionally expose tenant-scoped
+structured fields for promotion basis, title names, award category/credit and
+sanction type/delay/status; the UI translates these descriptions and preserves
+references, title data and notes. Older servers retain their composed text.
+Promotion review, increment review and rule controls are also being localized.
+The named-parameter formatter substitutes once, preserving placeholder-like text
+inside supplied data. Local validation: 29 employee API tests, four existing
+affected browser workflows and two expanded language checks passed. Current
+combined progression/title checks, independent delta review and exact final CI
+remain required. These changes do not establish full application localization
+or human linguistic review.
+
+Visual inspection found that the employee drawer moved left in Arabic while its
+fixed action bar stayed right. Logical inline-end anchoring fixes the mismatch;
+the language browser check now asserts matching drawer/action-bar bounds. Arabic
+mobile employee history and the Hungarian form were visually inspected; further
+page/theme/viewport coverage remains necessary.
+
 The release branch has a session language selector for English, Hungarian and
 Arabic. Login, workspace navigation and theme controls use explicit translation
 calls; stored language selection is optional sessionStorage state. English is

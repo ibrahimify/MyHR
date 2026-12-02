@@ -1,0 +1,17 @@
+{
+  "Promotion rules": {"hu":"Előléptetési szabályok","ar":"قواعد الترقية"},
+  "Promotion rules could not be loaded.": {"hu":"Az előléptetési szabályok nem tölthetők be.","ar":"تعذر تحميل قواعد الترقية."},
+  "Loading promotion rules...": {"hu":"Előléptetési szabályok betöltése...","ar":"جارٍ تحميل قواعد الترقية..."},
+  "No promotion rules configured.": {"hu":"Nincsenek beállított előléptetési szabályok.","ar":"لم تُضبط قواعد للترقية."},
+  "{from} to {to}": {"hu":"{from} → {to}","ar":"من {from} إلى {to}"},
+  "{months} months · {increase}% salary increase": {"hu":"{months} hónap · {increase}% béremelés","ar":"{months} أشهر · زيادة الراتب بنسبة {increase}%"},
+  "Edit rule": {"hu":"Szabály szerkesztése","ar":"تعديل القاعدة"},
+  "Promotion rule updated.": {"hu":"Az előléptetési szabály frissítve.","ar":"تم تحديث قاعدة الترقية."},
+  "Rule update failed.": {"hu":"A szabály frissítése nem sikerült.","ar":"تعذر تحديث القاعدة."},
+  "Edit promotion rule": {"hu":"Előléptetési szabály szerkesztése","ar":"تعديل قاعدة الترقية"},
+  "Base duration in months": {"hu":"Alapidőtartam hónapokban","ar":"المدة الأساسية بالأشهر"},
+  "Promotion salary increase (%)": {"hu":"Előléptetési béremelés (%)","ar":"زيادة راتب الترقية (%)"},
+  "The increase belongs to the target title and applies to every transition into it, matching desktop policy.": {"hu":"Az emelés a célbeosztáshoz tartozik, és az asztali alkalmazás szabályai szerint minden oda történő átlépésre érvényes.","ar":"ترتبط الزيادة بالمسمى المستهدف وتُطبق على كل انتقال إليه، وفق سياسة تطبيق سطح المكتب."},
+  "Save rule": {"hu":"Szabály mentése","ar":"حفظ القاعدة"},
+  "Loading": {"hu":"Betöltés","ar":"جارٍ التحميل"}
+}

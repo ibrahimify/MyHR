@@ -49,6 +49,7 @@ export default function Home() {
 
 function EmployeeDirectory() {
   const { user } = useAuth();
+  const { t, language } = useLanguage();
   const [employees, setEmployees] = useState(emptyPage);
   const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");
@@ -63,7 +64,7 @@ function EmployeeDirectory() {
   const [formEmployee, setFormEmployee] = useState<Employee | null | undefined>(
     undefined,
   );
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{ key: string; name: string } | null>(null);
   const listRequestSequence = useRef(0);
   const detailRequestSequence = useRef(0);
 
@@ -160,24 +161,24 @@ function EmployeeDirectory() {
   }, [selectedId]);
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(""), 4500);
+    const timer = window.setTimeout(() => setNotice(null), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
   return (
     <AppShell activePath="/">
         <header className="page-header">
           <div>
-            <p className="breadcrumb">People <ChevronRight size={13} /> Employees</p>
-            <h1 id="employees">Employees</h1>
-            <p>Manage employee records, assignments, and work details.</p>
+            <p className="breadcrumb">{t("People")} <ChevronRight size={13} /> {t("Employees")}</p>
+            <h1 id="employees">{t("Employees")}</h1>
+            <p>{t("Manage employee records, assignments, and work details.")}</p>
           </div>
           <div className="header-actions">
             <div
               className="environment-badge"
-              title="Your organization is resolved from the signed-in account"
+              title={t("Your organization is resolved from the signed-in account")}
             >
               <ShieldCheck size={16} />
-              {user ? "Secure workspace" : "Local development"}
+              {t(user ? "Secure workspace" : "Local development")}
             </div>
             <button
               className="button button-primary"
@@ -185,21 +186,21 @@ function EmployeeDirectory() {
               onClick={() => setFormEmployee(null)}
             >
               <Plus size={17} />
-              Add employee
+              {t("Add employee")}
             </button>
           </div>
         </header>
-        <section className="directory-panel" aria-label="Employee directory">
+        <section className="directory-panel" aria-label={t("Employee directory")}>
           <div className="panel-heading">
             <div>
               <span className="panel-icon"><UsersRound size={18} /></span>
               <div>
-                <h2>Employee directory</h2>
-                <p>Search the organization and inspect one record at a time.</p>
+                <h2>{t("Employee directory")}</h2>
+                <p>{t("Search the organization and inspect one record at a time.")}</p>
               </div>
             </div>
             <span className="record-count">
-              {loading ? "Loading" : `${employees.total} records`}
+              {loading ? t("Loading") : t("{count} records", { count: employees.total })}
             </span>
           </div>
           <div className="toolbar">
@@ -214,15 +215,15 @@ function EmployeeDirectory() {
             >
               <Search size={17} aria-hidden="true" />
               <input
-                aria-label="Search employees"
+                aria-label={t("Search employees")}
                 onChange={(event) => setSearchDraft(event.target.value)}
-                placeholder="Search name, ID or position"
+                placeholder={t("Search name, ID or position")}
                 value={searchDraft}
               />
-              <button type="submit">Search</button>
+              <button type="submit">{t("Search")}</button>
             </form>
             <label className="filter-control">
-              <span>Status</span>
+              <span>{t("Status")}</span>
               <select
                 value={status}
                 onChange={(event) => {
@@ -230,11 +231,11 @@ function EmployeeDirectory() {
                   setPage(1);
                 }}
               >
-                <option value="">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="on_leave">On leave</option>
-                <option value="terminated">Terminated</option>
+                <option value="">{t("All statuses")}</option>
+                <option value="active">{t("Active")}</option>
+                <option value="inactive">{t("Inactive")}</option>
+                <option value="on_leave">{t("On leave")}</option>
+                <option value="terminated">{t("Terminated")}</option>
               </select>
             </label>
           </div>
@@ -242,22 +243,22 @@ function EmployeeDirectory() {
             <section
               className="list-region"
               aria-busy={loading}
-              aria-label="Employees"
+              aria-label={t("Employees")}
             >
               <div className="section-heading">
                 <div>
-                  <h3>Directory</h3>
+                  <h3>{t("Directory")}</h3>
                   <p>
                     {loading
-                      ? "Loading records"
-                      : `${employees.total} employee${employees.total === 1 ? "" : "s"}`}
+                      ? t("Loading records")
+                      : t(employees.total === 1 ? "{count} employee" : "{count} employees", { count: employees.total })}
                   </p>
                 </div>
                 <button
                   className="icon-button"
                   onClick={() => loadEmployees()}
-                  aria-label="Refresh employees"
-                  title="Refresh employees"
+                  aria-label={t("Refresh employees")}
+                  title={t("Refresh employees")}
                 >
                   <RefreshCw size={17} />
                 </button>
@@ -318,7 +319,7 @@ function EmployeeDirectory() {
                         </span>
                         <small>
                           {employee.employee_id} ·{" "}
-                          {employee.position || "Position not set"}
+                          {employee.position || t("Position not set")}
                         </small>
                       </span>
                       <ChevronRight size={17} aria-hidden="true" />
@@ -329,24 +330,24 @@ function EmployeeDirectory() {
               {!loading && !error && employees.total > 0 && (
                 <footer className="pagination">
                   <span>
-                    Page {employees.page} of {employees.pages}
+                    {t("Page {page} of {pages}", { page: employees.page, pages: employees.pages })}
                   </span>
                   <div>
                     <button
                       className="icon-button"
                       disabled={page <= 1}
                       onClick={() => setPage((value) => value - 1)}
-                      aria-label="Previous page"
+                      aria-label={t("Previous page")}
                     >
-                      <ChevronLeft size={17} />
+                      {language === "ar" ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
                     </button>
                     <button
                       className="icon-button"
                       disabled={page >= employees.pages}
                       onClick={() => setPage((value) => value + 1)}
-                      aria-label="Next page"
+                      aria-label={t("Next page")}
                     >
-                      <ChevronRight size={17} />
+                      {language === "ar" ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
                     </button>
                   </div>
                 </footer>
@@ -361,14 +362,14 @@ function EmployeeDirectory() {
               {!detailLoading && detailError && (
                 <StateMessage
                   kind="error"
-                  title="Record unavailable"
+                  title={t("Record unavailable")}
                   message={detailError}
                 />
               )}
               {!detailLoading && !detailError && !selected && (
                 <StateMessage
                   kind="empty"
-                  title="Select an employee"
+                  title={t("Select an employee")}
                   message="Choose a record from the directory to inspect its work details."
                 />
               )}
@@ -384,9 +385,9 @@ function EmployeeDirectory() {
         </section>
         <footer className="page-footer">
           <ShieldCheck size={13} />
-          {user
+          {t(user
             ? "Organization access is resolved from your verified account."
-            : "Local development uses isolated demonstration data."}
+            : "Local development uses isolated demonstration data.")}
         </footer>
       {formEmployee !== undefined && (
         <EmployeeForm
@@ -395,9 +396,7 @@ function EmployeeDirectory() {
           onSaved={(employee, created) => {
             setFormEmployee(undefined);
             setNotice(
-              created
-                ? `${employee.full_name} was added.`
-                : `${employee.full_name} was updated.`,
+              { key: created ? "{name} was added." : "{name} was updated.", name: employee.full_name },
             );
             setSelectedId(employee.id);
             setSelected(employee);
@@ -408,7 +407,7 @@ function EmployeeDirectory() {
       {notice && (
         <div className="toast" role="status">
           <CircleCheck size={18} />
-          {notice}
+          {t(notice.key, { name: notice.name })}
         </div>
       )}
     </AppShell>
@@ -575,27 +574,29 @@ function StateMessage({
   action?: () => void;
   actionLabel?: string;
 }) {
+  const { t } = useLanguage();
   const Icon = kind === "error" ? AlertCircle : UserRound;
   return (
     <div className={`state-message ${kind}`}>
       <Icon size={25} />
-      <h3>{title}</h3>
-      <p>{message}</p>
+      <h3>{t(title)}</h3>
+      <p>{t(message)}</p>
       {action && (
         <button
           className="button button-secondary"
           onClick={action}
           type="button"
         >
-          {actionLabel}
+          {t(actionLabel)}
         </button>
       )}
     </div>
   );
 }
 function ListSkeleton() {
+  const { t } = useLanguage();
   return (
-    <div className="skeleton-list" aria-label="Loading employees">
+    <div className="skeleton-list" aria-label={t("Loading employees")}>
       {[1, 2, 3, 4, 5].map((item) => (
         <div key={item}>
           <i />
@@ -609,8 +610,9 @@ function ListSkeleton() {
   );
 }
 function DetailSkeleton() {
+  const { t } = useLanguage();
   return (
-    <div className="detail-skeleton" aria-label="Loading employee details">
+    <div className="detail-skeleton" aria-label={t("Loading employee details")}>
       <i />
       <b />
       <span />

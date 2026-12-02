@@ -3,10 +3,21 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import desktopMessages from "@/lib/desktop-messages.json";
 
+import promotionsPageMessages from "@/lib/promotions-page-messages.json";
+import titlesMessages from "@/lib/titles-messages.json";
+import rulesMessages from "@/lib/rules-messages.json";
+import directoryMessages from "@/lib/directory-messages.json";
+import employeeReviewMessages from "@/lib/employee-review-messages.json";
+
 type Language = "en" | "hu" | "ar";
 type Messages = Record<string, { hu: string; ar: string }>;
 const messages: Messages = {
   ...desktopMessages,
+  ...directoryMessages,
+  ...promotionsPageMessages,
+  ...rulesMessages,
+  ...titlesMessages,
+  ...employeeReviewMessages,
   "My account": { hu: "Saját fiók", ar: "حسابي" },
   "Sign out": { hu: "Kijelentkezés", ar: "تسجيل الخروج" },
   "Use light theme": { hu: "Világos téma használata", ar: "استخدام المظهر الفاتح" },
@@ -66,7 +77,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }
   const t = (value: string, parameters: Record<string, string | number> = {}) => {
     const translated = language === "en" ? value : messages[value]?.[language] ?? value;
-    return Object.entries(parameters).reduce((text, [key, replacement]) => text.replaceAll(`{${key}}`, String(replacement)), translated);
+    return translated.replace(/\{([^{}]+)\}/g, (placeholder, key: string) =>
+      Object.hasOwn(parameters, key) ? String(parameters[key]) : placeholder);
   };
   return <LanguageContext.Provider value={{ language, selectLanguage, t }}>{children}</LanguageContext.Provider>;
 }
