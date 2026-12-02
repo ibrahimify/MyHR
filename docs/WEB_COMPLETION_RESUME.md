@@ -4,6 +4,15 @@
 
 ### Resumed after owner request
 
+`2a6a727` is pushed and Web CI46986272500 passed 333 desktop, 176 backend,
+57 browser and five auth checks, plus build/catalog. The current reviewed
+continuation adds explicit administrator employee deletion and complete
+progression history pagination/search with scoped approver fields. See
+`WEB_EMPLOYEE_DELETION_AND_HISTORY.md` for contract, test and real-JWT/hosted
+PostgreSQL evidence, independent zero cleanup and concurrency limitations.
+The remaining concrete implementation gap is degree-derived starting-title
+creation. Final role/deployment/acceptance gates still apply.
+
 Current reviewed continuation completes imports/platform/demo control
 localization, HR work-only edit payloads, administrator private-field forms,
 full-name/work-email search, tenant organization-unit filtering, 1-240 month

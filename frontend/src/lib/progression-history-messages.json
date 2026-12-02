@@ -1,0 +1,12 @@
+{
+  "Progression history": { "hu": "Előmeneteli előzmények", "ar": "سجل الترقيات والزيادات" },
+  "Progression history pages": { "hu": "Előmeneteli előzmények oldalai", "ar": "صفحات سجل الترقيات والزيادات" },
+  "Progression history could not be loaded.": { "hu": "Az előmeneteli előzmények nem tölthetők be.", "ar": "تعذر تحميل سجل الترقيات والزيادات." },
+  "Loading progression history...": { "hu": "Előmeneteli előzmények betöltése...", "ar": "جارٍ تحميل سجل الترقيات والزيادات..." },
+  "{count} progression events": { "hu": "{count} előmeneteli esemény", "ar": "{count} من أحداث الترقيات والزيادات" },
+  "Approved by: {name}": { "hu": "Jóváhagyta: {name}", "ar": "اعتمد بواسطة: {name}" },
+  "Unavailable approver": { "hu": "A jóváhagyó nem elérhető", "ar": "اسم المعتمد غير متاح" },
+  "Unavailable title": { "hu": "Nem elérhető beosztás", "ar": "المسمى الوظيفي غير متاح" },
+  "{before} to {after}": { "hu": "{before} → {after}", "ar": "من {before} إلى {after}" },
+  "No matching progression events.": { "hu": "Nincs megfelelő előmeneteli esemény.", "ar": "لا توجد أحداث مطابقة." }
+}

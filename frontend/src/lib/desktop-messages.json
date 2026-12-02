@@ -151,6 +151,10 @@
     "hu": "Törlés",
     "ar": "حذف"
   },
+  "Delete employee": {
+    "hu": "Alkalmazott törlése",
+    "ar": "حذف الموظف"
+  },
   "Department": {
     "hu": "Osztály",
     "ar": "القسم"

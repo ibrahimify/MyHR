@@ -12,7 +12,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from src.database.connection import generate_employee_id, validate_salary_for_title
-from src.database.models import AuditLog, Employee, OrgUnit, Organization, SystemUser, Title
+from src.database.models import (
+    AuditLog, Employee, OrgUnit, Organization, SystemUser, Title, Commendation,
+    CommendationEmployee, Sanction, PromotionHistory, SalaryIncrementHistory, PerformanceScore,
+)
 
 
 class EmployeeServiceError(Exception):
@@ -414,6 +417,7 @@ def _add_audit_entry(
     after: dict[str, Any] | None = None,
 ) -> None:
     user = _validate_actor(session, actor)
+    verb = {"employee.create": "added", "employee.update": "updated", "employee.delete": "deleted"}[action]
     session.add(AuditLog(
         organization_id=actor.organization_id,
         performed_by_id=user.id if user else None,
@@ -422,7 +426,7 @@ def _add_audit_entry(
         action=action,
         target_table="employee",
         target_id=employee.id,
-        description=f"Employee {'added' if action == 'employee.create' else 'updated'}: "
+        description=f"Employee {verb}: "
         f"{employee.full_name} ({employee.employee_id})",
         before_value=json.dumps(before, sort_keys=True) if before is not None else None,
         after_value=json.dumps(after, sort_keys=True) if after is not None else None,
@@ -479,3 +483,79 @@ def _as_date(value: date | datetime) -> date:
 
 def _as_optional_string(value: Any) -> str | None:
     return str(value) if value is not None else None
+
+
+def delete_employee(session: Session, actor: EmployeeActor, employee_id: int, employee_reference: str) -> None:
+    """Permanently remove one employee and owned histories, preserving the audit trail."""
+    try:
+        if actor.role != "admin":
+            raise EmployeePermissionError("Only administrators can delete employees.")
+        _validate_actor(session, actor)
+        _require_organization(session, actor.organization_id)
+        # Avoid _employee_query's nullable joined relationships with FOR UPDATE.
+        employee = session.query(Employee).filter_by(
+            id=employee_id, organization_id=actor.organization_id,
+        ).with_for_update().populate_existing().first()
+        if employee is None:
+            raise EmployeeNotFoundError("Employee not found.")
+        if not isinstance(employee_reference, str) or employee_reference.strip() != employee.employee_id:
+            raise EmployeeConflictError("Employee reference does not match. Refresh and confirm again.")
+        organization_id = actor.organization_id
+        conflict = "Employee relationships are inconsistent. Resolve them before deletion."
+        # Fail closed on corrupt outgoing references without disclosing foreign IDs.
+        for model, relation_id in ((Title, employee.title_id), (OrgUnit, employee.org_unit_id),
+                                   (Employee, employee.reports_to_id)):
+            if relation_id is not None and session.query(model.id).filter_by(
+                id=relation_id, organization_id=organization_id,
+            ).first() is None:
+                raise EmployeeConflictError(conflict)
+        dependencies = [(OrgUnit, OrgUnit.head_employee_id), (Employee, Employee.reports_to_id),
+                        (Sanction, Sanction.employee_id), (PromotionHistory, PromotionHistory.employee_id),
+                        (SalaryIncrementHistory, SalaryIncrementHistory.employee_id), (PerformanceScore, PerformanceScore.employee_id)]
+        for model, column in dependencies:
+            if session.query(model.id).filter(column == employee.id, model.organization_id != organization_id).first():
+                raise EmployeeConflictError(conflict)
+        links = session.query(CommendationEmployee.commendation_id).filter(
+            CommendationEmployee.employee_id == employee.id,
+        ).all()
+        award_ids = [award_id for (award_id,) in links]
+        if award_ids:
+            owned_awards = session.query(Commendation.id).filter(
+                Commendation.id.in_(award_ids), Commendation.organization_id == organization_id,
+            ).all()
+            if {award_id for (award_id,) in owned_awards} != set(award_ids):
+                raise EmployeeConflictError(conflict)
+            foreign_recipient = session.query(CommendationEmployee.employee_id).outerjoin(
+                Employee, Employee.id == CommendationEmployee.employee_id,
+            ).filter(CommendationEmployee.commendation_id.in_(award_ids), or_(
+                Employee.id.is_(None), Employee.organization_id != organization_id,
+            )).first()
+            if foreign_recipient:
+                raise EmployeeConflictError(conflict)
+        before = _audit_snapshot(employee)
+        cleanup_counts = {}
+        for model, column in dependencies:
+            query = session.query(model).filter(column == employee.id, model.organization_id == organization_id)
+            if model in (OrgUnit, Employee):
+                cleanup_counts["cleared_unit_heads" if model is OrgUnit else "cleared_manager_links"] = query.update(
+                    {column: None}, synchronize_session=False,
+                )
+            else:
+                cleanup_counts[model.__tablename__] = query.delete(synchronize_session=False)
+        cleanup_counts["commendation_links"] = session.query(CommendationEmployee).filter(
+            CommendationEmployee.employee_id == employee.id,
+            CommendationEmployee.commendation_id.in_(award_ids),
+        ).delete(synchronize_session=False)
+        # Keep award parents/other recipients, previous audit records, import results,
+        # and reference counters. An empty historical award is intentionally retained.
+        _add_audit_entry(session, actor, action="employee.delete", employee=employee,
+                         before=before, after={"deleted": True, "cleanup_counts": cleanup_counts})
+        session.flush()
+        session.query(Employee).filter_by(id=employee.id, organization_id=organization_id).delete(synchronize_session="fetch")
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise EmployeeConflictError("Employee dependencies changed. Refresh and retry deletion.") from exc
+    except Exception:
+        session.rollback()
+        raise

@@ -15,11 +15,13 @@ import {
   ShieldCheck,
   UserRound,
   UsersRound,
+  Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { EmployeeForm } from "@/components/employee-form";
 import { EmployeePerformance } from "@/components/employee-performance";
 import { EmployeeHistory } from "@/components/employee-history";
+import { useModalFocus } from "@/lib/use-modal-focus";
 import { useLanguage } from "@/components/language-provider";
 import { RequireAuth, useAuth } from "@/components/auth-provider";
 import {
@@ -30,6 +32,7 @@ import {
   getEmployeeOptions,
   getEmployee,
   listEmployees,
+  deleteEmployee,
 } from "@/lib/employees";
 
 const PAGE_SIZE = 10;
@@ -60,6 +63,8 @@ function EmployeeDirectory() {
   const [unitChoices, setUnitChoices] = useState<EmployeeOption[] | null>(null);
   const [unitChoicesError, setUnitChoicesError] = useState("");
   const [unitChoicesRevision, setUnitChoicesRevision] = useState(0);
+  const [canDelete, setCanDelete] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selected, setSelected] = useState<Employee | null>(null);
@@ -119,9 +124,9 @@ function EmployeeDirectory() {
   useEffect(() => {
     const controller = new AbortController();
     getEmployeeOptions(controller.signal).then((options) => {
-      if (!controller.signal.aborted) { setUnitChoices(options.org_units); setUnitChoicesError(""); }
+      if (!controller.signal.aborted) { setUnitChoices(options.org_units); setCanDelete(options.can_edit_admin_fields === true); setUnitChoicesError(""); }
     }).catch((reason) => {
-      if (!controller.signal.aborted) setUnitChoicesError(reason instanceof ApiError ? reason.message : "Organization unit choices could not be loaded.");
+      if (!controller.signal.aborted) { setCanDelete(false); setUnitChoicesError(reason instanceof ApiError ? reason.message : "Organization unit choices could not be loaded."); }
     });
     return () => controller.abort();
   }, [unitChoicesRevision]);
@@ -403,6 +408,7 @@ function EmployeeDirectory() {
                   key={selected.id}
                   employee={selected}
                   onEdit={() => setFormEmployee(selected)}
+                  onDelete={canDelete ? () => setDeleteTarget(selected) : undefined}
                 />
               )}
             </section>
@@ -429,6 +435,12 @@ function EmployeeDirectory() {
           }}
         />
       )}
+      {deleteTarget && <DeleteEmployeeDialog employee={deleteTarget} onClose={() => setDeleteTarget(null)} onDeleted={() => {
+        setDeleteTarget(null);
+        setNotice({ key: "{name} was deleted.", name: deleteTarget.full_name });
+        if (employees.items.length === 1 && page > 1) setPage(value => value - 1);
+        else void loadEmployees();
+      }} />}
       {notice && (
         <div className="toast" role="status">
           <CircleCheck size={18} />
@@ -442,9 +454,11 @@ function EmployeeDirectory() {
 function EmployeeDetail({
   employee,
   onEdit,
+  onDelete,
 }: {
   employee: Employee;
   onEdit: () => void;
+  onDelete?: () => void;
 }) {
   const [profileTab, setProfileTab] = useState("personal");
   const { t, language } = useLanguage();
@@ -467,6 +481,7 @@ function EmployeeDetail({
           <Pencil size={16} />
           {t("Edit")}
         </button>
+        {onDelete && <button className="button button-danger" type="button" onClick={onDelete}><Trash2 size={16} />{t("Delete employee")}</button>}
       </header>
       <div role="tablist" aria-label={t("Employee profile")} className="employee-profile-tabs">
         {profileTabs.map(([value, label], index) => <button key={value} type="button" role="tab"
@@ -676,4 +691,23 @@ function formatCurrency(value?: number, currency?: string, locale = "en") {
           maximumFractionDigits: 0,
         }).format(value)
       : new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+}
+
+
+function DeleteEmployeeDialog({ employee, onClose, onDeleted }: { employee: Employee; onClose: () => void; onDeleted: () => void }) {
+  const { t } = useLanguage();
+  const dialog = useRef<HTMLElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const [reference, setReference] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useModalFocus(dialog, cancel, onClose, busy);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || reference.trim() !== employee.employee_id) return;
+    setBusy(true); setError("");
+    try { await deleteEmployee(employee.id, reference.trim()); onDeleted(); }
+    catch (reason) { setError(reason instanceof ApiError ? reason.message : "The employee could not be deleted."); setBusy(false); }
+  }
+  return <div className="dialog-backdrop confirm-backdrop" onMouseDown={event => event.target === event.currentTarget && !busy && onClose()}><section ref={dialog} className="confirm-dialog employee-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-employee-heading"><h2 id="delete-employee-heading">{t("Delete employee {name}?", { name: employee.full_name })}</h2><p>{t("This permanently deletes the employee and their performance reviews, sanctions, promotion history and salary increment history. Manager and unit-head links are cleared. Award records and other recipients remain; audit records are retained.")}</p><p>{t("Type employee reference {reference} to confirm.", { reference: employee.employee_id })}</p><form onSubmit={event => void submit(event)}><label className="field">{t("Employee reference confirmation")}<input dir="ltr" value={reference} maxLength={20} autoComplete="off" required disabled={busy} onChange={event => setReference(event.target.value)} /></label>{error && <p role="alert">{t(error)}</p>}<div className="form-actions"><button ref={cancel} className="button button-secondary" type="button" disabled={busy} onClick={onClose}>{t("Cancel")}</button><button className="button button-danger" type="submit" disabled={busy || reference.trim() !== employee.employee_id}>{t(busy ? "Deleting..." : "Delete employee")}</button></div></form></section></div>;
 }

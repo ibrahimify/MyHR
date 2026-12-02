@@ -105,3 +105,14 @@ no concrete blocker in tenant filtering, private-field boundaries, legacy-value
 handling or rollback. All 22 affected browser workflows passed, including the
 extended 180-month rule editor and search/filter workflow. Review was automated
 and static, without running tests or inspecting hosted data.
+
+## Explicit deletion and complete history
+
+Independent static actual-diff review after `2a6a727` found no concrete blocker
+in administrator authorization, typed reference confirmation, corruption checks,
+atomic cleanup/audit, scoped history joins, stable ordering or stale-request
+handling. Root separately ran real-JWT/hosted PostgreSQL synthetic verification
+and independent zero cleanup; see `WEB_EMPLOYEE_DELETION_AND_HISTORY.md`.
+Deletion browser verification exposed a test's default-selection assumption;
+the test now selects the intended employee explicitly. No production employee
+was deleted. Final build and exact-commit CI remain required.

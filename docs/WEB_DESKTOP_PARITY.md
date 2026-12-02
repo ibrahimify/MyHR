@@ -8,13 +8,13 @@ desktop `thesis`, merged web `44bf24b`, release branch `feature/public-release-c
 |---|---|---|
 | Login | Light on fresh entry, optional theme switch, password visibility, service-failure retry; 3 auth browser tests pass | Final hosted login and visual comparison |
 | Dashboard | Timeline, promotion trend, organization distribution; existing browser coverage | Full desktop/chart/period comparison and deployed check |
-| Employees | Role-filtered details, work facts, promotion race, capability-aware create/edit, admin private fields; full-name/work-email search and tenant unit filter | Employee deletion and degree-derived starting-title creation remain absent; final hosted role checks |
+| Employees | Role-filtered details, work facts, promotion race, capability-aware create/edit, admin private fields; full-name/work-email search, tenant unit filter and explicit typed-confirmed admin deletion with atomic cleanup/audit | Degree-derived starting-title creation remains absent; final hosted role checks |
 | Employee profile | Five tabs, weighted performance add/edit, score bands, gauge/rubric/trend, paginated per-employee promotion/award/sanction histories | Final desktop comparison; web trend uses chronological review order on the current page |
 | Hierarchy | Tenant-owned hierarchy create/edit/delete with browser coverage | Final desktop control and permission comparison |
 | Titles | Shared settings/standalone panel, administrator API, promotion target/duration/shared target increase with tenant graph validation and atomic audit; hosted synthetic contention/cleanup passed; salary percentages capped at 100 and rule duration at 240 months | Exact final CI, Issue #49 acceptance audit and merged verification; ambiguous legacy multi-rule edits fail closed; legacy percentages require explicit correction |
 | Commendations | Individual/team issuance and recipient histories | Final integrated role and desktop control comparison |
 | Sanctions | Issuance, resolution, employee histories | Final integrated role and desktop control comparison |
-| Promotions | Human preview/approval, race arithmetic, rules and history | Combined history still truncates after 100 events without pagination; final desktop preview/control comparison |
+| Promotions | Human preview/approval, race arithmetic, rules and complete paginated/searchable history with scoped approver | Final desktop preview/control comparison and deployed check; offset pages can shift during concurrent additions |
 | Salary increments | Preview, human approval and batch review | Final permission and desktop control comparison |
 | Reports | Settings/standalone shared panel, yearly CSV/PDF, embedded fonts | Final deployed and desktop filter comparison; mixed-direction PDF limits remain |
 | Imports/audit | Durable jobs, onboarding/history, recovery controls, audit paging/exports | Hosted interruption recovery inconclusive; idle-sleep recovery unverified |

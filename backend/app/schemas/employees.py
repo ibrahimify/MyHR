@@ -35,6 +35,10 @@ class EmployeeCreate(StrictRequest):
     reports_to_id: int | None = Field(default=None, gt=0)
 
 
+class EmployeeDeleteConfirmation(StrictRequest):
+    employee_reference: str = Field(min_length=1, max_length=20)
+
+
 class EmployeeUpdate(StrictRequest):
     first_name: str | None = Field(default=None, min_length=1, max_length=100)
     last_name: str | None = Field(default=None, min_length=1, max_length=100)

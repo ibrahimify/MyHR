@@ -1,0 +1,42 @@
+{
+    "Delete employee":  {
+                            "ar":  "حذف الموظف",
+                            "hu":  "Munkavállaló törlése"
+                        },
+    "Delete employee {name}?":  {
+                                    "ar":  "هل تريد حذف الموظف {name}؟",
+                                    "hu":  "Törli a munkavállalót: {name}?"
+                                },
+    "This permanently deletes the employee and their performance reviews, sanctions, promotion history and salary increment history. Manager and unit-head links are cleared. Award records and other recipients remain; audit records are retained.":  {
+                                                                                                                                                                                                                                                            "ar":  "يؤدي هذا إلى حذف الموظف وتقييمات أدائه وعقوباته وسجل ترقياته وزيادات راتبه نهائيًا. تُزال روابط المدير ورئيس الوحدة. تبقى سجلات التكريم والمستلمون الآخرون؛ وتُحتفظ بسجلات التدقيق.",
+                                                                                                                                                                                                                                                            "hu":  "Ez véglegesen törli a munkavállalót, teljesítményértékeléseit, szankcióit, előléptetési és béremelési előzményeit. A vezetői és egységvezetői kapcsolatok megszűnnek. A díjrekordok és a többi címzett megmaradnak; a naplóbejegyzések is megőrződnek."
+                                                                                                                                                                                                                                                        },
+    "Type employee reference {reference} to confirm.":  {
+                                                            "ar":  "اكتب مرجع الموظف {reference} للتأكيد.",
+                                                            "hu":  "A megerősítéshez írja be a munkavállalói hivatkozást: {reference}."
+                                                        },
+    "Employee reference confirmation":  {
+                                            "ar":  "تأكيد مرجع الموظف",
+                                            "hu":  "Munkavállalói hivatkozás megerősítése"
+                                        },
+    "The employee could not be deleted.":  {
+                                               "ar":  "تعذر حذف الموظف.",
+                                               "hu":  "A munkavállaló nem törölhető."
+                                           },
+    "Only administrators can delete employees.":  {
+                                                      "ar":  "يمكن للمسؤولين فقط حذف الموظفين.",
+                                                      "hu":  "Csak rendszergazdák törölhetnek munkavállalókat."
+                                                  },
+    "Employee reference does not match. Refresh and confirm again.":  {
+                                                                          "ar":  "مرجع الموظف غير مطابق. حدّث وأكّد مجددًا.",
+                                                                          "hu":  "A munkavállalói hivatkozás nem egyezik. Frissítsen, majd erősítse meg újra."
+                                                                      },
+    "Employee relationships are inconsistent. Resolve them before deletion.":  {
+                                                                                   "ar":  "علاقات الموظف غير متسقة. عالجها قبل الحذف.",
+                                                                                   "hu":  "A munkavállalói kapcsolatok nem következetesek. Törlés előtt rendezze őket."
+                                                                               },
+    "Employee dependencies changed. Refresh and retry deletion.":  {
+                                                                       "ar":  "تغيّرت ارتباطات الموظف. حدّث وأعد محاولة الحذف.",
+                                                                       "hu":  "A munkavállaló függőségei megváltoztak. Frissítsen, majd próbálja újra a törlést."
+                                                                   }
+}

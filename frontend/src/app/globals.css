@@ -517,6 +517,8 @@ button { color: inherit; }
 .confirm-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 8px; background: var(--danger-soft); color: var(--danger); }
 .confirm-dialog h2 { margin: 16px 0 7px; font-size: 19px; }
 .confirm-dialog p { margin: 0; color: var(--text-muted); }
+.employee-delete-dialog p + p { margin-top: 12px; }
+.employee-delete-dialog form { margin-top: 16px; }
 .confirm-dialog > div { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
 
 .title-panel { min-height: 620px; }

@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.context import (
@@ -13,6 +13,7 @@ from app.context import (
 from app.schemas.employees import (
     EmployeeAdminDetail,
     EmployeeCreate,
+    EmployeeDeleteConfirmation,
     EmployeeListPage,
     EmployeeOptions,
     EmployeeSummary,
@@ -28,6 +29,7 @@ from src.services.employee_service import (
     EmployeePermissionError,
     EmployeeValidationError,
     create_employee,
+    delete_employee,
     get_employee_options,
     get_employee,
     list_employees,
@@ -253,4 +255,20 @@ def employee_update(
         EmployeeValidationError,
         EmployeeConflictError,
     ) as exc:
+        _raise_http_error(exc)
+
+
+@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
+def employee_delete(
+    employee_id: int,
+    payload: EmployeeDeleteConfirmation,
+    session: Session = Depends(get_authorized_session),
+    context: OrganizationContext = Depends(get_organization_context),
+):
+    if context.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can delete employees.")
+    try:
+        delete_employee(session, _actor(context), employee_id, payload.employee_reference)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except (EmployeeNotFoundError, EmployeePermissionError, EmployeeValidationError, EmployeeConflictError) as exc:
         _raise_http_error(exc)

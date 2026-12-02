@@ -156,3 +156,10 @@ export async function updateEmployee(
     }),
   );
 }
+
+
+export async function deleteEmployee(id: number, employeeReference: string): Promise<void> {
+  await apiRequest<void>(`/api/employees/${id}`, {
+    method: "DELETE", body: JSON.stringify({ employee_reference: employeeReference }),
+  });
+}

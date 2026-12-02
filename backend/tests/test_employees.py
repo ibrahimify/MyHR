@@ -630,3 +630,146 @@ def test_directory_org_unit_filter_is_tenant_scoped_and_combines_with_search_sta
     assert client.get("/api/employees", params={"org_unit_id": 0}).status_code == 422
     choices = client.get("/api/employees/options").json()["org_units"]
     assert [row["id"] for row in choices] == [1]
+
+
+def _delete_employee(client, employee, reference=None):
+    return client.request("DELETE", f"/api/employees/{employee['id']}", json={
+        "employee_reference": employee["employee_id"] if reference is None else reference,
+    })
+
+
+def _deletion_dependencies(session, employee_id, peer_id):
+    from src.database.models import SalaryIncrementHistory
+    session.get(OrgUnit, 1).head_employee_id = employee_id
+    session.get(Employee, peer_id).reports_to_id = employee_id
+    award = Commendation(organization_id=1, commendation_ref="COM-delete", title="Team", category=1,
+                         months_impact=-1, issued_by_id=1, employees=[session.get(Employee, employee_id), session.get(Employee, peer_id)])
+    session.add_all([
+        award,
+        Sanction(organization_id=1, sanction_ref="SAN-delete", employee_id=employee_id, sanction_type="written_warning", reason="Synthetic", delay_months=1, issued_by_id=1),
+        PromotionHistory(organization_id=1, employee_id=employee_id, from_title_id=1, to_title_id=1, approved_by_id=1, basis="time_based"),
+        SalaryIncrementHistory(organization_id=1, employee_id=employee_id, approved_by_id=1, salary_before=2500, salary_after=2600, increment_type="fixed", increment_value=100),
+        PerformanceScore(organization_id=1, employee_id=employee_id, evaluator_id=1, score=80, max_score=100),
+    ])
+    session.commit()
+    return award.id
+
+
+def test_employee_deletion_cleans_all_dependencies_and_preserves_awards_and_audits(api):
+    import json
+    from src.database.models import SalaryIncrementHistory
+    client, factory = api
+    target = client.post("/api/employees", json=employee_payload()).json()
+    peer = client.post("/api/employees", json=employee_payload(first_name="Grace", last_name="Hopper")).json()
+    with factory() as session:
+        award_id = _deletion_dependencies(session, target["id"], peer["id"])
+    response = _delete_employee(client, target)
+    assert response.status_code == 204, response.text
+    with factory() as session:
+        assert session.get(Employee, target["id"]) is None
+        assert session.get(Employee, peer["id"]).reports_to_id is None
+        assert session.get(OrgUnit, 1).head_employee_id is None
+        for model in [Sanction, PromotionHistory, SalaryIncrementHistory, PerformanceScore]:
+            assert session.query(model).filter_by(employee_id=target["id"]).count() == 0
+        assert session.get(Commendation, award_id) is not None
+        assert [row.employee_id for row in session.query(CommendationEmployee).filter_by(commendation_id=award_id)] == [peer["id"]]
+        audit = session.query(AuditLog).filter_by(action="employee.delete").one()
+        assert json.loads(audit.before_value)["employee_id"] == target["employee_id"]
+        assert json.loads(audit.after_value)["cleanup_counts"]["performance_score"] == 1
+        assert "deleted" in audit.description
+        assert session.query(AuditLog).count() == 3
+        assert session.get(Employee, 20) is not None
+    assert _delete_employee(client, target).status_code == 404
+
+
+def test_employee_delete_requires_admin_correct_reference_and_local_target(api):
+    from src.services.employee_service import delete_employee, EmployeeActor, EmployeePermissionError
+    client, factory = api
+    target = client.post("/api/employees", json=employee_payload()).json()
+    assert _delete_employee(client, target, "wrong-reference").status_code == 409
+    assert client.request("DELETE", "/api/employees/20", json={"employee_reference": "EMP-0001"}).status_code == 404
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, None, "hr_officer")
+    assert _delete_employee(client, target).status_code == 403
+    with factory() as session:
+        with pytest.raises(EmployeePermissionError):
+            delete_employee(session, EmployeeActor(1, role="hr_officer"), target["id"], target["employee_id"])
+        assert session.get(Employee, target["id"]) is not None
+        assert session.query(AuditLog).count() == 1
+
+
+@pytest.mark.parametrize("kind", ["head", "manager", "sanction", "promotion", "increment", "performance", "award", "award_recipient", "outgoing"])
+def test_employee_delete_fails_closed_for_foreign_or_corrupt_dependencies(api, kind):
+    from src.database.models import SalaryIncrementHistory
+    client, factory = api
+    target = client.post("/api/employees", json=employee_payload()).json()
+    with factory() as session:
+        if kind == "head":
+            session.get(OrgUnit, 2).head_employee_id = target["id"]
+        elif kind == "manager":
+            session.get(Employee, 20).reports_to_id = target["id"]
+        elif kind == "outgoing":
+            session.get(Employee, target["id"]).org_unit_id = 2
+        elif kind in ("award", "award_recipient"):
+            session.add(Commendation(organization_id=2 if kind == "award" else 1, commendation_ref="COM-corrupt", title="Synthetic", category=1, months_impact=-1, issued_by_id=2 if kind == "award" else 1,
+                                    employees=[session.get(Employee, target["id"]), session.get(Employee, 20)]))
+        else:
+            constructors = {
+                "sanction": lambda: Sanction(organization_id=2, employee_id=target["id"], sanction_ref="SAN-corrupt", sanction_type="verbal_warning", reason="Synthetic", delay_months=1, issued_by_id=2),
+                "promotion": lambda: PromotionHistory(organization_id=2, employee_id=target["id"], from_title_id=2, to_title_id=2, approved_by_id=2, basis="time_based"),
+                "increment": lambda: SalaryIncrementHistory(organization_id=2, employee_id=target["id"], approved_by_id=2, salary_before=1, salary_after=2, increment_type="fixed", increment_value=1),
+                "performance": lambda: PerformanceScore(organization_id=2, employee_id=target["id"], evaluator_id=2, score=80, max_score=100),
+            }
+            session.add(constructors[kind]())
+        session.commit()
+    response = _delete_employee(client, target)
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Employee relationships are inconsistent. Resolve them before deletion."}
+    with factory() as session:
+        assert session.get(Employee, target["id"]) is not None
+        assert session.get(Employee, 20) is not None
+        assert session.query(AuditLog).count() == 1
+
+
+def test_employee_delete_audit_failure_rolls_back_every_cleanup(api):
+    from sqlalchemy import event
+    from sqlalchemy.exc import IntegrityError
+    client, factory = api
+    target = client.post("/api/employees", json=employee_payload()).json()
+    peer = client.post("/api/employees", json=employee_payload(first_name="Grace", last_name="Hopper")).json()
+    with factory() as session:
+        award_id = _deletion_dependencies(session, target["id"], peer["id"])
+    def fail_audit(session, flush_context, instances):
+        if any(isinstance(row, AuditLog) and row.action == "employee.delete" for row in session.new):
+            raise IntegrityError("synthetic audit failure", {}, None)
+    event.listen(Session, "before_flush", fail_audit)
+    try:
+        response = _delete_employee(client, target)
+    finally:
+        event.remove(Session, "before_flush", fail_audit)
+    assert response.status_code == 409
+    with factory() as session:
+        assert session.get(Employee, target["id"]) is not None
+        assert session.get(Employee, peer["id"]).reports_to_id == target["id"]
+        assert session.get(OrgUnit, 1).head_employee_id == target["id"]
+        assert session.query(PerformanceScore).filter_by(employee_id=target["id"]).count() == 1
+        assert session.query(Sanction).filter_by(employee_id=target["id"]).count() == 1
+        assert session.query(CommendationEmployee).filter_by(commendation_id=award_id).count() == 2
+        assert session.query(AuditLog).count() == 2
+
+
+def test_employee_delete_succeeds_with_foreign_keys_enforced(api):
+    client, factory = api
+    target = client.post("/api/employees", json=employee_payload()).json()
+    peer = client.post("/api/employees", json=employee_payload(first_name="Grace", last_name="Hopper")).json()
+    with factory() as session:
+        _deletion_dependencies(session, target["id"], peer["id"])
+        session.connection().exec_driver_sql("PRAGMA foreign_keys=ON")
+        assert session.connection().exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+    try:
+        response = _delete_employee(client, target)
+        assert response.status_code == 204, response.text
+        with factory() as session:
+            assert session.connection().exec_driver_sql("PRAGMA foreign_key_check").fetchall() == []
+    finally:
+        with factory() as session:
+            session.connection().exec_driver_sql("PRAGMA foreign_keys=OFF")

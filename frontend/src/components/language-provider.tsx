@@ -2,6 +2,8 @@
 
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import dashboardMessages from "@/lib/dashboard-messages.json";
+import employeeDeleteMessages from "@/lib/employee-delete-messages.json";
+import progressionHistoryMessages from "@/lib/progression-history-messages.json";
 import directoryFilterMessages from "@/lib/directory-filter-messages.json";
 import employeeFieldsMessages from "@/lib/employee-fields-messages.json";
 import demoMessages from "@/lib/demo-messages.json";
@@ -27,6 +29,8 @@ type Messages = Record<string, { hu: string; ar: string }>;
 const messages: Messages = {
   ...desktopMessages,
   ...dashboardMessages,
+  ...employeeDeleteMessages,
+  ...progressionHistoryMessages,
   ...directoryFilterMessages,
   ...accountMessages,
   ...settingsMessages,
