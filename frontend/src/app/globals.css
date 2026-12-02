@@ -330,7 +330,9 @@ button { color: inherit; }
 :root[data-theme="dark"] .profile-avatar { color: #062f28; }
 .profile-header p, .profile-header h2 { margin: 0; }
 .profile-header p { color: var(--text-soft); font-size: 10px; font-weight: 750; text-transform: uppercase; }
-.profile-header h2 { margin-top: 3px; font-size: 24px; line-height: 1.2; }
+.profile-header h2 { margin-top: 3px; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.profile-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.profile-actions .button { white-space: nowrap; }
 .profile-header div > span { display: block; margin-top: 5px; color: var(--text-muted); }
 .profile-facts {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0;
@@ -669,6 +671,8 @@ button { color: inherit; }
   .profile-header { grid-template-columns: 58px minmax(0, 1fr); gap: 13px; }
   .profile-avatar { width: 58px; height: 58px; }
   .profile-header h2 { font-size: 20px; }
+  .profile-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+  .profile-actions .button { flex: 1 1 auto; }
   .profile-header .button { grid-column: 1 / -1; }
   .profile-facts, .race-section .profile-facts, .work-contact > div, .form-grid, .detail-skeleton div { grid-template-columns: 1fr; }
   .race-section .fact:nth-child(n) { border-right: 0; border-bottom: 1px solid var(--border); }

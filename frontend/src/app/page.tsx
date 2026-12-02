@@ -473,7 +473,7 @@ function EmployeeDetail({
           <h2>{employee.full_name}</h2>
           <span>{employee.position}</span>
         </div>
-        <button
+        <div className="profile-actions"><button
           className="button button-secondary"
           onClick={onEdit}
           type="button"
@@ -482,6 +482,7 @@ function EmployeeDetail({
           {t("Edit")}
         </button>
         {onDelete && <button className="button button-danger" type="button" onClick={onDelete}><Trash2 size={16} />{t("Delete employee")}</button>}
+        </div>
       </header>
       <div role="tablist" aria-label={t("Employee profile")} className="employee-profile-tabs">
         {profileTabs.map(([value, label], index) => <button key={value} type="button" role="tab"

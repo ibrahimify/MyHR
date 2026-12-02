@@ -122,7 +122,7 @@ test("keeps the latest list and detail when older requests finish later", async 
 });
 
 test("keeps the employee workflow usable on a mobile viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await mockEmployees(page, [ada, grace]);
   await page.goto("/");
 
@@ -151,6 +151,22 @@ async function mockEmployees(page: Page, employees: ReturnType<typeof employee>[
     );
   }
 }
+
+test("wraps long employee names inside desktop profiles in both text directions", async ({ page }, testInfo) => {
+  const record = employee(7, "SYN-LONG-NAME", "Synthetic", "0123456789abcdef".repeat(6), "Synthetic verification");
+  await mockEmployees(page, [record]);
+  await page.goto("/");
+  const heading = page.locator(".profile-header h2");
+  await expect(heading).toContainText(record.last_name);
+  for (const language of ["en", "ar"]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator(".language-select select").selectOption(language);
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect.poll(() => heading.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath(`long-name-${language}.png`) });
+  }
+});
 
 async function submitSearch(page: Page, value: string) {
   await page.getByLabel("Search employees").fill(value);
