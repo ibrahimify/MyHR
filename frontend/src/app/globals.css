@@ -69,6 +69,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 button { color: inherit; }
+.employee-profile-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 18px; }
+.employee-profile-tabs button { border: 1px solid var(--border); background: var(--surface-muted); border-radius: 6px; padding: 9px 10px; cursor: pointer; font-size: 12px; }
+.employee-profile-tabs button[aria-selected="true"] { background: var(--brand); color: var(--brand-contrast, white); }
+.employee-history-list { padding-inline-start: 20px; }
+.employee-history-list li { padding-block: 12px; border-bottom: 1px solid var(--border); }
+.employee-history-list time { color: var(--text-muted); font-size: 12px; }
+.employee-history-list h4 { margin-block: 6px; }
+.employee-history-list p { margin-block: 6px; overflow-wrap: anywhere; }
+.history-notes { white-space: pre-wrap; }
+.personal-details { display: grid; gap: 12px; }
+.personal-details dt { font-size: 12px; color: var(--text-muted); }
+.personal-details dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.performance-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.performance-section > p { color: var(--text-muted); line-height: 1.5; }
+.performance-section .performance-latest { color: var(--text); }
+.performance-table { width: 100%; text-align: left; border-collapse: collapse; }
+.performance-table caption { text-align: left; padding-block: 12px; color: var(--text-muted); }
+.performance-table th, .performance-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.performance-table details { margin-top: 8px; overflow-wrap: anywhere; }
+.performance-table summary { cursor: pointer; }
+.performance-form { margin-top: 20px; }
+.performance-form fieldset { display: grid; gap: 12px; margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+.performance-form label { display: grid; gap: 6px; }
+.performance-form input:not([type="checkbox"]), .performance-form select, .performance-form textarea { width: 100%; box-sizing: border-box; padding: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
+.performance-form input[type="checkbox"] { justify-self: start; }
 
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 280px minmax(0, 1fr); }
 .sidebar {
@@ -309,12 +334,16 @@ button { color: inherit; }
   padding: 17px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted);
 }
 .contact-section h3 { margin: 0 0 13px; font-size: 13px; }
-.contact-section div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.contact-section span {
+.work-contact > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.work-contact span {
   min-width: 0; display: flex; align-items: center; gap: 8px;
   overflow-wrap: anywhere; color: var(--text-muted); font-size: 12px;
 }
 .contact-section svg { flex: 0 0 auto; color: var(--brand); }
+.race-section .profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.race-section .fact:nth-child(n) { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.race-section .fact:nth-child(2n) { border-right: 0; }
+.race-section .fact:nth-last-child(-n + 2) { border-bottom: 0; }
 
 .state-message {
   min-height: 360px; display: flex; flex-direction: column; align-items: center;
@@ -533,19 +562,23 @@ button { color: inherit; }
 .login-panel form { display: grid; gap: 16px; }
 .login-panel .button { width: 100%; margin-top: 3px; }
 .login-panel-parity { position: relative; width: min(100%, 450px); text-align: center; }
+.login-page { background: radial-gradient(circle at 0 0, #e8f7dc 0, #e8f7dc 9%, transparent 9.1%), radial-gradient(circle at 100% 100%, #e8f7dc 0, #e8f7dc 11%, transparent 11.1%), var(--canvas); }
+[data-theme="dark"] .login-page { background: var(--canvas); }
+.login-theme { position: absolute; top: 18px; right: 18px; }
+.login-panel-parity > p.login-brand { margin: 0 0 4px; color: var(--text); font-size: 24px; font-weight: 750; }
 .login-panel-parity .eyebrow,
 .login-panel-parity h1,
 .login-panel-parity > p:not(.eyebrow) { text-align: center; }
 .login-panel-parity form { text-align: left; }
 .login-mark-parity { margin-inline: auto; width: 56px; height: 56px; }
 .login-field > span:first-child { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
-.login-input {
+.login-field > .login-input {
   display: flex; align-items: center; gap: 10px; padding: 0 12px;
   border: 1px solid var(--border); border-radius: 8px; background: var(--input, var(--surface));
 }
 .login-input:focus-within { border-color: var(--brand); }
 .login-input-icon { color: var(--text-muted); flex: none; }
-.login-input input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); padding: 11px 0; font-size: 15px; }
+.login-field .login-input input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); padding: 11px 0; font-size: 15px; }
 .login-input input:focus { outline: none; }
 .login-password-toggle {
   display: grid; place-items: center; width: 30px; height: 30px; flex: none;
@@ -621,7 +654,9 @@ button { color: inherit; }
   .profile-avatar { width: 58px; height: 58px; }
   .profile-header h2 { font-size: 20px; }
   .profile-header .button { grid-column: 1 / -1; }
-  .profile-facts, .contact-section div, .form-grid, .detail-skeleton div { grid-template-columns: 1fr; }
+  .profile-facts, .race-section .profile-facts, .work-contact > div, .form-grid, .detail-skeleton div { grid-template-columns: 1fr; }
+  .race-section .fact:nth-child(n) { border-right: 0; border-bottom: 1px solid var(--border); }
+  .race-section .fact:last-child { border-bottom: 0; }
   .fact, .fact:nth-child(2n), .fact:nth-child(3n), .fact:nth-last-child(-n + 2), .fact:nth-last-child(-n + 3) {
     border-right: 0; border-bottom: 1px solid var(--border);
   }

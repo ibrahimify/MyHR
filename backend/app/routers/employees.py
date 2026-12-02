@@ -37,6 +37,77 @@ from src.services.employee_service import (
 
 router = APIRouter(prefix="/api/employees", tags=["employees"])
 
+from app.schemas.performance import PerformanceInput, PerformanceOutput, PerformancePage
+from src.services.performance_service import list_performance, save_performance
+from src.services.employee_history_service import employee_history
+from pydantic import BaseModel
+from datetime import datetime
+
+
+class EmployeeHistoryItem(BaseModel):
+    id: int
+    occurred_at: datetime
+    heading: str
+    detail: str
+    notes: str | None
+
+
+class EmployeeHistoryPage(BaseModel):
+    total: int
+    items: list[EmployeeHistoryItem]
+
+
+@router.get("/{employee_id}/history/{kind}", response_model=EmployeeHistoryPage)
+def employee_history_list(employee_id: int, kind: Literal["promotions", "commendations", "sanctions"],
+                          page: int = Query(default=1, ge=1), page_size: int = Query(default=25, ge=1, le=100),
+                          session: Session = Depends(get_authorized_session),
+                          context: OrganizationContext = Depends(get_organization_context)):
+    try:
+        return employee_history(session, context.organization_id, employee_id, kind, page, page_size)
+    except EmployeeNotFoundError as exc:
+        _raise_http_error(exc)
+
+
+@router.get("/{employee_id}/performance", response_model=PerformancePage)
+def performance_history(employee_id: int, page: int = Query(default=1, ge=1),
+                        page_size: int = Query(default=25, ge=1, le=100),
+                        session: Session = Depends(get_authorized_session),
+                        context: OrganizationContext = Depends(get_organization_context)):
+    try:
+        return list_performance(session, _actor(context), employee_id, page, page_size)
+    except EmployeeNotFoundError as exc:
+        _raise_http_error(exc)
+
+
+@router.post("/{employee_id}/performance", response_model=PerformanceOutput, status_code=201)
+def performance_create(employee_id: int, body: PerformanceInput,
+                       session: Session = Depends(get_authorized_session),
+                       context: OrganizationContext = Depends(get_organization_context)):
+    return _save_review(session, context, employee_id, body)
+
+
+@router.put("/{employee_id}/performance/{record_id}", response_model=PerformanceOutput)
+def performance_update(employee_id: int, record_id: int, body: PerformanceInput,
+                       session: Session = Depends(get_authorized_session),
+                       context: OrganizationContext = Depends(get_organization_context)):
+    return _save_review(session, context, employee_id, body, record_id)
+
+
+def _save_review(session, context, employee_id, body, record_id=None):
+    try:
+        actor = _actor(context)
+        if context.user_id is None and context.auth_user_id is None:
+            from app.config import get_settings
+            from src.database.models import SystemUser
+            if get_settings().auth_mode == "local":
+                user = session.query(SystemUser).filter_by(
+                    organization_id=context.organization_id, role=context.role, is_active=True,
+                ).order_by(SystemUser.id).first()
+                actor = EmployeeActor(context.organization_id, user.id if user else None, context.role)
+        return save_performance(session, actor, employee_id, body.model_dump(), record_id)
+    except (EmployeeNotFoundError, EmployeeConflictError, EmployeePermissionError) as exc:
+        _raise_http_error(exc)
+
 
 def _actor(context: OrganizationContext) -> EmployeeActor:
     return EmployeeActor(context.organization_id, context.user_id, context.role)

@@ -36,8 +36,8 @@ desktop app are intentional:
   instead of local password accounts.
 - A separate My account page provides self-service password change through
   Supabase Auth; this is a web-specific feature kept outside the Settings tabs.
-- The promotion rules editor lives under the Promotions page (its "Rules" tab)
-  rather than a Settings tab.
+- The promotion rules editor is shared by the Settings "Promotion rules" tab
+  and the Promotions page's "Rules" tab.
 - The desktop supports session-wide English, Hungarian and Arabic, including
   right-to-left layout. Equivalent web localization remains to be implemented;
   the current web interface should not be described as fully equivalent.

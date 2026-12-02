@@ -1,6 +1,6 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
-import { ClipboardList, Eye, EyeOff, LoaderCircle, Lock, LogIn, Mail } from "lucide-react";
+import { ClipboardList, Eye, EyeOff, LoaderCircle, Lock, LogIn, Mail, Moon, Sun } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { getSupabaseBrowserClient, usesSupabaseAuth } from "@/lib/supabase";
 
@@ -9,6 +9,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   // Signing out of a dark workspace must return to the light login screen.
   useEffect(() => {
@@ -48,8 +49,16 @@ export default function LoginPage() {
   return (
     <main className="login-page">
       <section className="login-panel login-panel-parity" aria-labelledby="login-title">
+        <div className="login-theme theme-toggle" aria-label="Color theme">
+          {([['light', Sun], ['dark', Moon]] as const).map(([value, Icon]) => (
+            <button key={value} type="button" aria-label={`Use ${value} theme`} aria-pressed={theme === value}
+              onClick={() => { setTheme(value); document.documentElement.dataset.theme = value; }}>
+              <Icon size={16} />
+            </button>
+          ))}
+        </div>
         <span className="login-mark login-mark-parity"><ClipboardList size={26} /></span>
-        <p className="eyebrow">MyHR workspace</p>
+        <p className="login-brand">MyHR.</p>
         <h1 id="login-title">Sign in</h1>
         <p>Use the account assigned by your organization administrator.</p>
         <form onSubmit={submit}>

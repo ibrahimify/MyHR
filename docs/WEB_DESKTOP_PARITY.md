@@ -1,0 +1,29 @@
+# Desktop/web release parity checklist — December 2, 2026
+
+This is an engineering checklist, not a declaration of full parity. Historical
+checkpoint evidence does not establish current deployed behavior. Source baseline:
+desktop `thesis`, merged web `44bf24b`, release branch `feature/public-release-completion`.
+
+| Area | Release implementation / evidence | Remaining gate |
+|---|---|---|
+| Login | Light on fresh entry, optional theme switch, password visibility, service-failure retry; 3 auth browser tests pass | Final hosted login and visual comparison |
+| Dashboard | Timeline, promotion trend, organization distribution; existing browser coverage | Full desktop/chart/period comparison and deployed check |
+| Employees | Role-filtered details, work facts, promotion race, create/edit | Final personal-field/edit parity comparison |
+| Employee profile | Five tabs, weighted performance add/edit, score bands, paginated per-employee promotion/award/sanction histories | Desktop performance gauge/radar/trend and final visual comparison |
+| Hierarchy | Tenant-owned hierarchy create/edit/delete with browser coverage | Final desktop control and permission comparison |
+| Titles | Shared settings panel and standalone route; administrator-only API on release branch | Issue #49 final acceptance audit and merged verification |
+| Commendations | Individual/team issuance and recipient histories | Final integrated role and desktop control comparison |
+| Sanctions | Issuance, resolution, employee histories | Final integrated role and desktop control comparison |
+| Promotions | Human preview/approval, race arithmetic, rules and history | Final desktop preview/control comparison |
+| Salary increments | Preview, human approval and batch review | Final permission and desktop control comparison |
+| Reports | Settings/standalone shared panel, yearly CSV/PDF, embedded fonts | Final deployed and desktop filter comparison; mixed-direction PDF limits remain |
+| Imports/audit | Durable jobs, onboarding/history, recovery controls, audit paging/exports | Hosted interruption recovery inconclusive; idle-sleep recovery unverified |
+| Settings/account | Tenant settings, linked users, invitations, current-password change; rules/reports/title panels | Real second-account invitation/email and final role matrix |
+| Synthetic review | Shared synthetic development demo; explicit truth/evidence separation | Final deployment/resource behavior; no personnel automation or holdout work |
+| Platform | Separate server-owned operator boundary and organization controls | Final real operator/tenant matrix and deployed check |
+| Languages/RTL | Desktop English/Hungarian/Arabic | Web localization remains unimplemented; do not claim parity |
+| Installer/landing | Unsigned Windows preview and published download link | Signing is not supplied; final landing/deployment verification |
+| Release | Public Render/Vercel preview from `web` | Exact final CI, complete independent diff review, deployed commit verification and acceptance evidence before `web-v1.0` |
+
+The owner confirmed the pictured password was fake; that screenshot is not an
+outstanding credential-rotation requirement. No scientific boundary changed.

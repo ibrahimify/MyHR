@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { EmployeeForm } from "@/components/employee-form";
+import { EmployeePerformance } from "@/components/employee-performance";
+import { EmployeeHistory } from "@/components/employee-history";
 import { RequireAuth, useAuth } from "@/components/auth-provider";
 import {
   ApiError,
@@ -371,6 +373,7 @@ function EmployeeDirectory() {
               )}
               {!detailLoading && !detailError && selected && (
                 <EmployeeDetail
+                  key={selected.id}
                   employee={selected}
                   onEdit={() => setFormEmployee(selected)}
                 />
@@ -418,6 +421,9 @@ function EmployeeDetail({
   employee: Employee;
   onEdit: () => void;
 }) {
+  const [profileTab, setProfileTab] = useState("personal");
+  const profileTabs = [["personal", "Personal details"], ["performance", "Performance"],
+    ["promotions", "Promotion history"], ["commendations", "Commendations"], ["sanctions", "Sanctions"]] as const;
   return (
     <article className="employee-detail">
       <header className="profile-header">
@@ -436,6 +442,19 @@ function EmployeeDetail({
           Edit
         </button>
       </header>
+      <div role="tablist" aria-label="Employee profile" className="employee-profile-tabs">
+        {profileTabs.map(([value, label], index) => <button key={value} type="button" role="tab"
+          id={`profile-tab-${value}`} aria-controls="employee-profile-panel" aria-selected={profileTab === value}
+          tabIndex={profileTab === value ? 0 : -1} onClick={() => setProfileTab(value)}
+          onKeyDown={event => {
+            const next = event.key === "ArrowRight" ? (index + 1) % profileTabs.length : event.key === "ArrowLeft" ? (index + profileTabs.length - 1) % profileTabs.length : event.key === "Home" ? 0 : event.key === "End" ? profileTabs.length - 1 : -1;
+            if (next < 0) return;
+            event.preventDefault(); setProfileTab(profileTabs[next][0]);
+            document.getElementById(`profile-tab-${profileTabs[next][0]}`)?.focus();
+          }}>{label}</button>)}
+      </div>
+      <div id="employee-profile-panel" role="tabpanel" aria-labelledby={`profile-tab-${profileTab}`} tabIndex={0}>
+      {profileTab === "personal" && <>
       <div className="profile-facts">
         <Fact label="Status">
           <StatusBadge status={employee.status} />
@@ -460,7 +479,7 @@ function EmployeeDetail({
           {formatCurrency(employee.base_salary, employee.title_currency)}
         </Fact>
       </div>
-      <section className="contact-section">
+      <section className="contact-section work-contact">
         <h3>Work contact</h3>
         <div>
           <span>
@@ -473,8 +492,19 @@ function EmployeeDetail({
           </span>
         </div>
       </section>
+      {employee.degree !== undefined && <section className="contact-section" aria-label="Personal details">
+        <h3>Personal details</h3>
+        <dl className="personal-details">
+          <div><dt>Degree</dt><dd>{employee.degree}</dd></div>
+          <div><dt>Date of birth</dt><dd>{formatDate(employee.date_of_birth ?? undefined)}</dd></div>
+          <div><dt>Personal email</dt><dd>{employee.personal_email || "Not recorded"}</dd></div>
+          <div><dt>Phone</dt><dd>{employee.phone || "Not recorded"}</dd></div>
+          <div><dt>Address</dt><dd>{employee.address || "Not recorded"}</dd></div>
+        </dl>
+      </section>}
+      </>}
       {employee.race && (
-        <section className="contact-section" aria-label="Promotion race">
+        <section className="contact-section race-section" aria-label="Promotion race">
           <h3>Promotion race</h3>
           <div className="profile-facts">
             <Fact label="Status">
@@ -496,6 +526,10 @@ function EmployeeDetail({
           </div>
         </section>
       )}
+      {profileTab === "performance" && <EmployeePerformance key={employee.id} employeeId={employee.id} />}
+      {(profileTab === "promotions" || profileTab === "commendations" || profileTab === "sanctions") &&
+        <EmployeeHistory key={`${employee.id}-${profileTab}`} employeeId={employee.id} kind={profileTab} />}
+      </div>
     </article>
   );
 }

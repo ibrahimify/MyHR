@@ -1,5 +1,17 @@
 # Current MyHR overnight checkpoint — 2026-12-01
 
+## Active release continuation — December 2, 2026
+
+Continue autonomously with at most two agents total and focused token use.
+Existing login changes were preserved. Performance history/add/edit now exists
+on `feature/public-release-completion`; see `WEB_EMPLOYEE_PERFORMANCE.md` for
+test evidence, hosted cleanup and review limits. Full backend 141 and browser 47
+passed; production build passed. The score-band and five-tab follow-up passed
+29 employee API tests, nine affected browser tests and lint; three auth/login
+tests passed too. Exact CI, full diff review and remaining graphics/language/
+visual parity are still gates. The pictured password was fake according to the owner; no rotation is
+required because of that screenshot. No holdout or scientific decision changed.
+
 ## Latest dashboard and release checkpoint
 
 PR70 merged at `44bf24bee138e168f5ccba8dd68c789c8b7a1ef9`; exact-head CI
@@ -12,8 +24,9 @@ Issue 50 was closed after checking its implementation and evidence. Issue 49
 was reopened after a parity audit found title-management endpoints lacked the
 desktop administrator-only restriction; the release branch adds that gate.
 The Windows installer is an unsigned prerelease. Interruption recovery remains
-inconclusive, idle-sleep recovery is unverified, and the previously exposed
-database credential still requires rotation. See `WEB_PREVIEW_DEPLOYMENT.md`.
+inconclusive and idle-sleep recovery is unverified. On December 2 the owner
+confirmed that the pictured password was fake; that screenshot is not an
+outstanding credential-rotation blocker. See `WEB_PREVIEW_DEPLOYMENT.md`.
 
 Render preview API is at https://myhr-backend.onrender.com; Vercel built
 feature/preview-deployment 6c65507 and authenticated dashboard access succeeded.

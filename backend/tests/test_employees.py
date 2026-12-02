@@ -19,6 +19,8 @@ from src.database.models import (
     AuditLog, Base, Employee, Organization, OrgUnit, PromotionRule, ReferenceCounter, SystemUser, Title
 )
 from src.services.employee_service import list_employees
+from src.database.models import PerformanceScore
+from src.database.models import Commendation, CommendationEmployee, Sanction, PromotionHistory
 
 
 @pytest.fixture()
@@ -116,6 +118,122 @@ def employee_payload(**overrides):
     }
     payload.update(overrides)
     return payload
+
+
+def review_payload(**overrides):
+    return dict(score=80, max_score=100, evaluation_date="2026-12-02",
+                review_type="annual", review_period="2026", notes="Reviewed evidence", **overrides)
+
+
+def test_performance_weighted_history_correction_and_atomic_audit(api):
+    client, factory = api
+    employee_id = client.post("/api/employees", json=employee_payload()).json()["id"]
+    url = f"/api/employees/{employee_id}/performance"
+    result = client.post(url, json=review_payload(goal_score=90, competency_score=80, conduct_score=70, teamwork_score=60))
+    assert result.status_code == 201, result.text
+    review = result.json()
+    assert review["score"] == 80
+    assert "evaluator_id" not in review
+    duplicate = client.post(url, json=review_payload())
+    assert duplicate.status_code == 409
+    updated = client.put(f"{url}/{review['id']}", json={**review_payload(), "score": 95})
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["percentage"] == 95
+    assert client.get(url).json() == {"total": 1, "items": [updated.json()]}
+    with factory() as session:
+        row = session.query(PerformanceScore).one()
+        assert row.organization_id == 1 and row.evaluator_id == 1
+        logs = session.query(AuditLog).filter_by(target_table="performance_score").all()
+        assert [log.action for log in logs] == ["performance_review.record", "performance_review.update"]
+        import json
+        assert json.loads(logs[1].before_value)["score"] == 80
+        assert json.loads(logs[1].after_value)["score"] == 95
+
+
+def test_performance_foreign_employee_review_and_actor_are_denied(api):
+    client, factory = api
+    own_id = client.post("/api/employees", json=employee_payload()).json()["id"]
+    with factory() as session:
+        session.add(PerformanceScore(id=50, organization_id=2, employee_id=20, evaluator_id=2,
+            score=10, max_score=100, review_type="annual", review_period="2026"))
+        session.commit()
+    assert client.get("/api/employees/20/performance").status_code == 404
+    assert client.post("/api/employees/20/performance", json=review_payload()).status_code == 404
+    assert client.put(f"/api/employees/{own_id}/performance/50", json=review_payload()).status_code == 404
+    assert client.get(f"/api/employees/{own_id}/performance").json() == {"total": 0, "items": []}
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 2, "admin")
+    assert client.post(f"/api/employees/{own_id}/performance", json=review_payload()).status_code == 403
+    with factory() as session:
+        assert session.query(PerformanceScore).count() == 1
+        assert session.query(AuditLog).filter_by(target_table="performance_score").count() == 0
+
+
+@pytest.mark.parametrize("patch", [
+    {"score": 101}, {"max_score": 0}, {"goal_score": 50}, {"score": "NaN"},
+    {"review_period": "  "}, {"evaluator_id": 2}, {"organization_id": 2},
+    {"goal_score": 101, "competency_score": 80, "conduct_score": 70, "teamwork_score": 60},
+])
+def test_performance_invalid_input_never_writes(api, patch):
+    client, factory = api
+    employee_id = client.post("/api/employees", json=employee_payload()).json()["id"]
+    assert client.post(f"/api/employees/{employee_id}/performance", json={**review_payload(), **patch}).status_code == 422
+    with factory() as session:
+        assert session.query(PerformanceScore).count() == 0
+
+
+def test_performance_legacy_history_is_paginated_and_hr_can_review(api):
+    client, factory = api
+    employee_id = client.post("/api/employees", json=employee_payload()).json()["id"]
+    with factory() as session:
+        session.add_all([PerformanceScore(organization_id=1, employee_id=employee_id, evaluator_id=1,
+            score=75, max_score=100, review_type="legacy", review_period=None, goal_score=70)
+            for _ in range(3)])
+        session.add(SystemUser(id=3, organization_id=1, username="reviewer", role="hr_officer",
+            password_hash="not-used", full_name="Synthetic Reviewer"))
+        session.commit()
+    url = f"/api/employees/{employee_id}/performance"
+    first = client.get(url, params={"page_size": 2}).json()
+    second = client.get(url, params={"page_size": 2, "page": 2}).json()
+    assert first["total"] == second["total"] == 3
+    assert len(first["items"]) == 2 and len(second["items"]) == 1
+    assert not ({row["id"] for row in first["items"]} & {row["id"] for row in second["items"]})
+    assert client.get(url, params={"page_size": 101}).status_code == 422
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 3, "hr_officer")
+    assert client.post(url, json=review_payload()).status_code == 201
+    with factory() as session:
+        session.query(SystemUser).filter_by(id=3).one().is_active = False
+        session.commit()
+    assert client.post(url, json={**review_payload(), "review_period": "2027"}).status_code == 403
+
+
+def test_employee_history_filters_employee_tenant_and_relationships(api):
+    client, factory = api
+    employee_id = client.post("/api/employees", json=employee_payload()).json()["id"]
+    other_id = client.post("/api/employees", json=employee_payload(first_name="Other")).json()["id"]
+    with factory() as session:
+        # A foreign title reference and cross-tenant commendation junction must
+        # not expose that title or award through an otherwise local employee.
+        session.add_all([
+            PromotionHistory(organization_id=1, employee_id=employee_id, from_title_id=1, to_title_id=2, approved_by_id=1, basis="time_based", notes="Own promotion"),
+            PromotionHistory(organization_id=1, employee_id=other_id, from_title_id=1, to_title_id=1, approved_by_id=1, basis="time_based", notes="Other employee"),
+            Sanction(organization_id=1, sanction_ref="OWN", employee_id=employee_id, sanction_type="verbal_warning", reason="Own reason", delay_months=1, issued_by_id=1),
+            Sanction(organization_id=2, sanction_ref="FOREIGN", employee_id=employee_id, sanction_type="verbal_warning", reason="Foreign reason", delay_months=1, issued_by_id=2),
+        ])
+        awards = [Commendation(organization_id=t, commendation_ref=f"AWARD-{t}", title=f"Award-{t}", description="Synthetic", category=1, months_impact=1, issued_by_id=t) for t in (1, 2)]
+        session.add_all(awards); session.flush()
+        session.add_all([CommendationEmployee(commendation_id=a.id, employee_id=employee_id) for a in awards])
+        session.commit()
+    for kind in ("promotions", "commendations", "sanctions"):
+        url = f"/api/employees/{employee_id}/history/{kind}"
+        result = client.get(url)
+        assert result.status_code == 200, result.text
+        assert result.json()["total"] == 1
+        assert "Foreign" not in result.text and "Other employee" not in result.text
+        assert client.get(f"/api/employees/20/history/{kind}").status_code == 404
+        assert client.get(url, params={"page": 2, "page_size": 1}).json()["items"] == []
+    promotion = client.get(f"/api/employees/{employee_id}/history/promotions").json()["items"][0]
+    assert promotion["heading"] == "L7 → Unavailable title"
+    assert client.get(f"/api/employees/{employee_id}/history/unknown").status_code == 422
 
 
 def test_create_list_and_detail_are_scoped_to_server_context(api):

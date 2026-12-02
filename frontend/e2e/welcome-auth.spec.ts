@@ -15,7 +15,17 @@ test("the login screen opens in light mode even with a stored dark workspace the
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByRole("button", { name: "Show password" })).toBeVisible();
+  const passwordInput = await page.locator('input[name="password"]').boundingBox();
+  const passwordToggle = await page.getByRole("button", { name: "Show password" }).boundingBox();
+  expect(passwordInput).not.toBeNull();
+  expect(passwordToggle).not.toBeNull();
+  expect(Math.abs(passwordInput!.y + passwordInput!.height / 2 - passwordToggle!.y - passwordToggle!.height / 2)).toBeLessThan(3);
+  expect(passwordToggle!.x).toBeGreaterThan(passwordInput!.x);
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(page.locator('input[name="password"]')).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Hide password" }).click();
