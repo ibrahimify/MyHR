@@ -3,6 +3,7 @@
   "Saving": {"hu":"Mentés","ar":"جارٍ الحفظ"},
   "Title": {"hu":"Beosztás","ar":"المسمى الوظيفي"},
   "Employee record": {"hu":"Munkavállalói nyilvántartás","ar":"سجل الموظف"},
+  "Edit employee": {"hu":"Munkavállaló szerkesztése","ar":"تعديل الموظف"},
   "Required fields are marked with an asterisk.": {"hu":"A kötelező mezőket csillag jelöli.","ar":"الحقول المطلوبة مميزة بعلامة النجمة."},
   "Identity": {"hu":"Személyazonosság","ar":"الهوية"},
   "Employment": {"hu":"Foglalkoztatás","ar":"التوظيف"},
