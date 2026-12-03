@@ -35,6 +35,7 @@ retained separately. No business fixture was recreated.
 - Live fixture manifest: `.scratch/parity-2026-12-03/live-manifest.json`; it contains IDs and outcomes, no passwords or access tokens. Evidence stays local and is excluded from Git.
 - Clickable local screenshot/export index: `.scratch/parity-2026-12-03/INDEX.md`. Follow-up proof: `theme-release-proof.json`, `theme-{dark,light}-reloaded.png` and `synthetic-evidence-populated.png`. The populated drill-down reads an existing saved development result; it starts no new run and changes no stored result.
 - Additional hosted dialog audit on `dda2fe3`: `web-deployed-form-cancels/manifest.json` records 24 create/edit Escape-cancel checks in all 12 target combinations, zero employee mutation requests and an unchanged existing synthetic record. It exposed an English edit heading in HU/AR. The single missing key is now translated; the existing language-switching integration test verifies both corrected headings. Deployed correction evidence is kept separately from that before-correction capture set.
+- Hosted invitation state proof on `58e35ad`: `invitation-hosted-state-proof.json` verifies the saved accepted invitation's secret matches, recipient/profile match, accepted-before-expiry state and still-future expiry; the actual verified HR identity receives 404 on replay. A DB-seeded disposable invitation with the same verified recipient first reaches the existing-account guard (409), then receives 404 after only its expiry changes. This proves the expired/replay rejection cases without sending email or creating an account; it is not a fresh-signup acceptance test. Separate cleanup process: zero invitation/audit residue and organization profile count/hash unchanged.
 
 ## Page/action matrix
 
@@ -44,7 +45,7 @@ retained separately. No business fixture was recreated.
 | Surface / action | Desktop reference | Expected behavior | Observed result / priority | Evidence / status |
 |---|---|---|---|---|
 | Login / account | Local desktop auth; web uses hosted identity | Separate admin and HR sessions authenticate | Both real authorized sessions work | Public Playwright login; PASS (live before release) |
-| Signup / invitation | Web-only onboarding | Return to invitation, retain secret locally, reject unavailable tokens | Same-tab recovery and safe redirect tested; cross-device requires reopening original link; saved consumed invitation returns 404, so hosted duplicate-versus-expired distinction remains unproven | `welcome-auth.spec.ts` (6 passed); PASS local; hosted lifecycle distinction BLOCKED |
+| Signup / invitation | Web-only onboarding | Return to invitation, retain secret locally, reject expired/consumed tokens | Same-tab recovery and safe redirect tested; cross-device requires reopening original link. Actual HR replay of confirmed accepted/unexpired invitation returned 404. Matching-recipient control reached 409 existing-account guard; changing only expiry yielded 404 | `welcome-auth.spec.ts` (6 passed), `invitation-hosted-state-proof.json`; recovery PASS local, replay/expiry PASS live; fresh hosted signup/confirmation BLOCKED |
 | Role navigation / errors | Desktop settings visibility | Resolve role server-side, hide privileged entries from HR, retry failures | Final public admin and HR sessions resolve correctly; HR hides Settings/Audit/Import; private,no-store and Vary Authorization verified | `workspace-shell.spec.ts`, `test_session.py`, `deployed-release-proof.json`; PASS local/live |
 | Dashboard | `*-dashboard.png` | Usable metrics, charts and filters in supported layouts | 12 desktop combinations fit; HR endpoint 200 | `desktop-parity.spec.ts`, dashboard browser tests; PASS local/live reads |
 | Theme preference | Desktop QSettings theme preference | Keep selected light/dark theme through navigation and reload | Validated browser preference; unavailable storage retains a working session toggle. Keyboard navigation and both theme reload directions pass locally; both directions also passed on public c7f529a | `workspace-shell.spec.ts`, `theme-release-proof.json`; PASS local/live |
@@ -90,12 +91,18 @@ were preserved. Starting-title mapping returned to all-null; original demo title
 was retained. Evidence: `cleanup-committed.json`, `cleanup-independent-verification.json`,
 `api-cleanup-actions.json`. No real employee record was edited.
 
+The later invitation-only fixture was deleted in a guarded transaction and
+verified from another process/session. `invitation-cleanup-independent-proof.json`
+records zero fixture invitation/audit residue and unchanged organization profile
+count and full-row checksum. Neither the accepted owner-authorized HR invitation
+nor any existing user was changed; no new Auth user or email was created.
+
 Four acceptance gaps remain **BLOCKED**, not failed implementation tests:
 
 1. Interactive native desktop acceptance: native pipe unavailable; Qt offscreen captures are the explicitly labelled fallback.
 2. Hosted forced worker termination and idle-sleep: no isolated hosted worker available; browser reconnect and local restart tests cannot establish this.
 3. Configured platform operator positive path: tenant admin and HR are correctly denied; no operator credential was available and none was manufactured.
-4. Full hosted invitation expiry/replay lifecycle: the already accepted invitation returns unavailable (404); local recovery/auth tests pass, but accepted-versus-expired distinction was not established live. No new invitation email was sent.
+4. Fresh hosted signup/email confirmation: local recovery/auth tests and hosted existing-recipient replay/expiry controls pass, but a new recipient's actual confirmation-email flow was not exercised. No new invitation or confirmation email was sent.
 
 Professor delivery: **suitable for a supervised demonstration of the verified workflows**,
 with these four gaps disclosed. It is not a fully accepted parity release; do not
