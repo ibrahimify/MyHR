@@ -12,6 +12,15 @@ revision, and dark/light reload persistence plus read-only saved demonstration
 evidence drill-down passed. Earlier export/action checks below retain their exact
 `db85bed` provenance; the only subsequent application change is theme preference.
 
+Later dialog audit PR [#76](https://github.com/ibrahimify/MyHR/pull/76) added the
+missing Hungarian/Arabic edit-heading translation and regression assertions.
+Its deployed application revision `609ecec7e507a2b9327e080b39dd8f3a99720684`
+matched both public markers. All 24 create/edit dialog checks passed on that
+revision, including exact translated headings and Escape cancellation, with
+zero employee mutation requests and an unchanged selected synthetic record.
+Evidence: `web-deployed-form-final/manifest.json`; before-correction evidence is
+retained separately. No business fixture was recreated.
+
 ## Environments and evidence
 
 - Desktop baseline: sibling `MyHR`, thesis commit `21eed90579a789b61b7c3919d31ced474e35305e`.
@@ -41,7 +50,7 @@ evidence drill-down passed. Earlier export/action checks below retain their exac
 | Theme preference | Desktop QSettings theme preference | Keep selected light/dark theme through navigation and reload | Validated browser preference; unavailable storage retains a working session toggle. Keyboard navigation and both theme reload directions pass locally; both directions also passed on public c7f529a | `workspace-shell.spec.ts`, `theme-release-proof.json`; PASS local/live |
 | Directory / five profile tabs | `*-employees.png`, `*-profile-{0..4}.png` | Search, paginate, keyboard tabs, persist work details | All five tabs captured on authorized HR synthetic employee; tenant IDs and names preserved | employee browser tests; HR live captures and manifest; PASS |
 | Employee creation / degree-derived title | Add employee / profile | HR can create work record; selected degree chooses configured title | Initial unconfigured tenant correctly rejected creation; temporary synthetic L7 title enabled degree-derived creation | Live manifest; PASS (live before release) |
-| Create/edit dialog cancel and headings | Desktop create/edit forms | Form controls fit supported layouts; cancel saves nothing; translated headings | 24 hosted read-only open/cancel checks passed on dda2fe3 with zero mutation requests. Missing HU/AR edit heading corrected and verified by local language integration test | `web-deployed-form-cancels/manifest.json`, `language.spec.ts`; cancel PASS live, corrected headings PASS local |
+| Create/edit dialog cancel and headings | Desktop create/edit forms | Form controls fit supported layouts; cancel saves nothing; translated headings | Missing HU/AR edit heading corrected; 24 final hosted checks on 609ecec verified exact translated headings, Escape cancellation and zero employee mutation requests | `web-deployed-form-final/manifest.json`, `language.spec.ts`; PASS local/live |
 | Work edit / private data / deletion | Profile actions | HR work edits allowed; private writes and deletion denied; admin typed deletion | HR update persisted; private create/update and deletion returned 403. Final admin empty confirmation disabled; cancel retained record; typed EMP-0007 deletion returned subsequent 404 | Live manifest, `admin-delete-guard.png`, `api-cleanup-actions.json`; PASS |
 | Hierarchy / validation | `*-hierarchy.png` | Enforce parent levels; create/edit/delete disposable tree | Missing division returned 422; HR root/division/department create, edit and delete passed | Live manifest; PASS (live before release) |
 | Titles / promotion rules | Settings salary/rules tabs | Admin configuration only; valid bounds and stable shared target effects | Admin created disposable L7/L6 rule; HR titles endpoint denied | title/rule backend/browser tests and manifest; PASS |
@@ -62,6 +71,7 @@ evidence drill-down passed. Earlier export/action checks below retain their exac
 - Desktop regression: `python -m pytest tests -q` - **333 passed**.
 - Exact candidate [CI 47061486482](https://github.com/ibrahimify/MyHR/actions/runs/47061486482) and merged [CI 47062717923](https://github.com/ibrahimify/MyHR/actions/runs/47062717923) are green: **333 desktop, 216 backend, 79 browser and 6 authentication checks**, plus frontend build, lint, TypeScript, dependency audit and catalog guards.
 - Theme follow-up exact candidate [CI 47066584603](https://github.com/ibrahimify/MyHR/actions/runs/47066584603) and merged [CI 47067309203](https://github.com/ibrahimify/MyHR/actions/runs/47067309203) are also green. Focused theme browser check, lint and TypeScript passed locally. The saved preference is read only after mounting; initial server/client state both remain light. Excerpt review found no concrete blocker.
+- Edit-heading exact candidate [CI 47071080298](https://github.com/ibrahimify/MyHR/actions/runs/47071080298) and merged [CI 47071936007](https://github.com/ibrahimify/MyHR/actions/runs/47071936007) passed. Focused language integration, lint and desktop catalog guard passed. A bounded AST audit found zero missing catalog keys for literal/conditional-literal `t()` arguments; dynamic labels are excluded. Excerpt review found both translations accurate and no concrete blocker.
 - Vercel initially rejected the candidate because its branch lacked public Preview configuration. Only the four existing public production settings were copied to that Preview branch; production settings were unchanged. Deployment `dpl_5qboPRKH5tofeKZ4N5EC8ZnTx7iH` then passed before merge.
 - Render `/health` and Vercel `myhr-source-revision` both returned `db85bed95bcf20180f15aa9e782d44b26ef1c984` during the production checks above. The later theme-preference follow-up is separately identified; those earlier smoke results do not prove its hosted behavior.
 - Both markers subsequently returned `c7f529a5e87fae293838c54ce8b6d767eb13b11d` for the completed theme smoke. Later documentation-only revisions require matching marker/CI checks but do not require recreating cleaned business fixtures.

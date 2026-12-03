@@ -2,6 +2,15 @@
 
 # Web release and Kiro handoff — 2026-12-03
 
+Latest application follow-up: PR [#76](https://github.com/ibrahimify/MyHR/pull/76),
+`609ecec7e507a2b9327e080b39dd8f3a99720684`, corrected the HU/AR edit-dialog heading.
+Candidate and merged CI passed; both public markers matched, and all 24 final
+dialog/localization/cancel checks passed without an employee mutation request.
+See the acceptance matrix and local `web-deployed-form-final/manifest.json`.
+Subsequent documentation-only source revisions keep their final CI/marker proof
+in `.scratch/parity-2026-12-03/final-release-proof.json`; no application code or
+business fixture needs changing to update this handoff. The four blocked gaps remain.
+
 ## Verified outcome
 
 PR #71 merged to `web` at `6321b7a8a3339be481aaf7e6c583adc1e39d2ce7`.
