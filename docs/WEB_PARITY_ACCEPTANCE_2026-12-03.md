@@ -1,10 +1,16 @@
 # Desktop/web parity acceptance - 2026-12-03
 
-PR [#73](https://github.com/ibrahimify/MyHR/pull/73) is merged. Application revision
+PR [#73](https://github.com/ibrahimify/MyHR/pull/73) is merged. Main parity revision
 `db85bed95bcf20180f15aa9e782d44b26ef1c984` was verified on both public services.
 It adds identity-bound navigation, invitation confirmation recovery and localized
 exports. Supported engineering checks passed; four external acceptance gaps remain.
 This is not a claim of 100% completion.
+
+Theme follow-up PR [#74](https://github.com/ibrahimify/MyHR/pull/74) is also merged
+at `c7f529a5e87fae293838c54ce8b6d767eb13b11d`. Both public services matched this
+revision, and dark/light reload persistence plus read-only saved demonstration
+evidence drill-down passed. Earlier export/action checks below retain their exact
+`db85bed` provenance; the only subsequent application change is theme preference.
 
 ## Environments and evidence
 
@@ -18,6 +24,7 @@ This is not a claim of 100% completion.
 - Exact deployed exports: `deployed-exports/` contains **9 PDFs, 12 CSVs and 3 JSON previews**. `verified.json` records PDF pages/fonts. Arabic report, audit and Hungarian synthetic output were visually inspected; all PDFs parsed with fonts and no links. Zeros, EUR amounts, canonical import statuses and employee references were checked. The first export batch exceeded the browser kernel timeout after writing 22 files; the remaining two were fetched successfully in a bounded retry. The completed file set, not an uninterrupted batch, is the evidence.
 - PDF proofs: `report-{en,hu,ar}.pdf`, `audit-{en,hu,ar}.pdf` and rendered PNG pages under the evidence root. Unsupported codepoints are explicitly represented, not silently dropped.
 - Live fixture manifest: `.scratch/parity-2026-12-03/live-manifest.json`; it contains IDs and outcomes, no passwords or access tokens. Evidence stays local and is excluded from Git.
+- Clickable local screenshot/export index: `.scratch/parity-2026-12-03/INDEX.md`. Follow-up proof: `theme-release-proof.json`, `theme-{dark,light}-reloaded.png` and `synthetic-evidence-populated.png`. The populated drill-down reads an existing saved development result; it starts no new run and changes no stored result.
 
 ## Page/action matrix
 
@@ -30,7 +37,7 @@ This is not a claim of 100% completion.
 | Signup / invitation | Web-only onboarding | Return to invitation, retain secret locally, reject unavailable tokens | Same-tab recovery and safe redirect tested; cross-device requires reopening original link; saved consumed invitation returns 404, so hosted duplicate-versus-expired distinction remains unproven | `welcome-auth.spec.ts` (6 passed); PASS local; hosted lifecycle distinction BLOCKED |
 | Role navigation / errors | Desktop settings visibility | Resolve role server-side, hide privileged entries from HR, retry failures | Final public admin and HR sessions resolve correctly; HR hides Settings/Audit/Import; private,no-store and Vary Authorization verified | `workspace-shell.spec.ts`, `test_session.py`, `deployed-release-proof.json`; PASS local/live |
 | Dashboard | `*-dashboard.png` | Usable metrics, charts and filters in supported layouts | 12 desktop combinations fit; HR endpoint 200 | `desktop-parity.spec.ts`, dashboard browser tests; PASS local/live reads |
-| Theme preference | Desktop QSettings theme preference | Keep selected light/dark theme through navigation and reload | Follow-up persists a validated browser preference; unavailable storage retains a working session toggle. Keyboard navigation and both theme reload directions pass locally | `workspace-shell.spec.ts`; PASS local; hosted follow-up pending |
+| Theme preference | Desktop QSettings theme preference | Keep selected light/dark theme through navigation and reload | Validated browser preference; unavailable storage retains a working session toggle. Keyboard navigation and both theme reload directions pass locally; both directions also passed on public c7f529a | `workspace-shell.spec.ts`, `theme-release-proof.json`; PASS local/live |
 | Directory / five profile tabs | `*-employees.png`, `*-profile-{0..4}.png` | Search, paginate, keyboard tabs, persist work details | All five tabs captured on authorized HR synthetic employee; tenant IDs and names preserved | employee browser tests; HR live captures and manifest; PASS |
 | Employee creation / degree-derived title | Add employee / profile | HR can create work record; selected degree chooses configured title | Initial unconfigured tenant correctly rejected creation; temporary synthetic L7 title enabled degree-derived creation | Live manifest; PASS (live before release) |
 | Work edit / private data / deletion | Profile actions | HR work edits allowed; private writes and deletion denied; admin typed deletion | HR update persisted; private create/update and deletion returned 403. Final admin empty confirmation disabled; cancel retained record; typed EMP-0007 deletion returned subsequent 404 | Live manifest, `admin-delete-guard.png`, `api-cleanup-actions.json`; PASS |
@@ -52,8 +59,10 @@ This is not a claim of 100% completion.
 
 - Desktop regression: `python -m pytest tests -q` - **333 passed**.
 - Exact candidate [CI 47061486482](https://github.com/ibrahimify/MyHR/actions/runs/47061486482) and merged [CI 47062717923](https://github.com/ibrahimify/MyHR/actions/runs/47062717923) are green: **333 desktop, 216 backend, 79 browser and 6 authentication checks**, plus frontend build, lint, TypeScript, dependency audit and catalog guards.
+- Theme follow-up exact candidate [CI 47066584603](https://github.com/ibrahimify/MyHR/actions/runs/47066584603) and merged [CI 47067309203](https://github.com/ibrahimify/MyHR/actions/runs/47067309203) are also green. Focused theme browser check, lint and TypeScript passed locally. The saved preference is read only after mounting; initial server/client state both remain light. Excerpt review found no concrete blocker.
 - Vercel initially rejected the candidate because its branch lacked public Preview configuration. Only the four existing public production settings were copied to that Preview branch; production settings were unchanged. Deployment `dpl_5qboPRKH5tofeKZ4N5EC8ZnTx7iH` then passed before merge.
 - Render `/health` and Vercel `myhr-source-revision` both returned `db85bed95bcf20180f15aa9e782d44b26ef1c984` during the production checks above. The later theme-preference follow-up is separately identified; those earlier smoke results do not prove its hosted behavior.
+- Both markers subsequently returned `c7f529a5e87fae293838c54ce8b6d767eb13b11d` for the completed theme smoke. Later documentation-only revisions require matching marker/CI checks but do not require recreating cleaned business fixtures.
 - Independent helper reviewed supplied actual session/invitation/export excerpts, found no concrete blocker, and suggested avoiding an empty RTL split continuation; implemented. It had no filesystem/tools, so this is not an independent test execution or a whole-repository audit.
 - No research holdout was inspected, no protocol frozen, no research PR merged, and no scientific experiment or personnel decision was performed.
 
