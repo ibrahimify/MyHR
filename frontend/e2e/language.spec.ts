@@ -27,7 +27,11 @@ test("navigation switches language and retains tenant names and employee data", 
   expect(Math.abs(formBounds!.width - actionsBounds!.width)).toBeLessThan(2);
   if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("employee-form-arabic.png") });
   await form.locator(".dialog-header button").click();
+  await page.locator(".profile-actions button").first().click();
+  await expect(page.getByRole("dialog").locator("h2")).toHaveText("تعديل الموظف");
   await select.selectOption("hu");
+  await expect(page.getByRole("dialog").locator("h2")).toHaveText("Munkavállaló szerkesztése");
+  await page.getByRole("dialog").locator(".dialog-header button").click();
   await expect(page.getByRole("tab", { name: "Személyes adatok", exact: true })).toBeVisible();
   await page.reload();
   await expect(select).toHaveValue("hu");
