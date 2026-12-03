@@ -1,4 +1,4 @@
-> Current continuation: see [WEB_PARITY_ACCEPTANCE_2026-12-03.md](WEB_PARITY_ACCEPTANCE_2026-12-03.md) for this timeboxed execution, synthetic screenshots, functional acceptance and explicit blocked gates. The historical verified release below predates the new candidate.
+> Current result: PR [#73](https://github.com/ibrahimify/MyHR/pull/73) merged at `db85bed95bcf20180f15aa9e782d44b26ef1c984`; candidate and merged CI passed, both public revision markers matched, final translated exports and role checks passed, and independent cleanup found zero run-owned residue with 60 pre-existing employee rows unchanged. See [WEB_PARITY_ACCEPTANCE_2026-12-03.md](WEB_PARITY_ACCEPTANCE_2026-12-03.md) for the screenshot index and four BLOCKED acceptance gaps. The rest of this handoff is historical context; its approximate completion score is not a current measured result.
 
 # Web release and Kiro handoff — 2026-12-03
 
