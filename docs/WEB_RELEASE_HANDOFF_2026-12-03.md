@@ -11,6 +11,15 @@ Subsequent documentation-only source revisions keep their final CI/marker proof
 in `.scratch/parity-2026-12-03/final-release-proof.json`; no application code or
 business fixture needs changing to update this handoff. The four blocked gaps remain.
 
+Invitation follow-up on `58e35ad` now proves consumed-token replay and expiry
+rejection using the actual verified HR identity and a guarded, directly seeded
+invitation-only control. The control changed from 409 (already-linked account) to
+404 after expiry alone changed; it was independently cleaned with all organization
+profiles unchanged. No email or new account was created. The remaining onboarding
+gap is specifically fresh hosted signup/email confirmation, not those rejection
+cases. Evidence and limits are in the acceptance matrix and local
+`invitation-hosted-state-proof.json`.
+
 ## Verified outcome
 
 PR #71 merged to `web` at `6321b7a8a3339be481aaf7e6c583adc1e39d2ce7`.
