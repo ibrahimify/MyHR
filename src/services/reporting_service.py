@@ -10,7 +10,7 @@ from src.core.time import utc_now
 
 from sqlalchemy import func
 
-from src.core.i18n import is_rtl, t
+from src.core.i18n import get_language, is_rtl, t
 from src.database.connection import get_session, OTHER_TITLE_NAME
 from src.database.models import (
     AuditLog,
@@ -484,7 +484,7 @@ def _level_rows(session, employee_ids=None) -> list[list[str]]:
     titles = session.query(Title).all()
     titles.sort(key=lambda title: _level_sort_key(title.name))
     for title in titles:
-        salary = f"{title.base_salary_min:,.0f}-{title.base_salary_max:,.0f} {title.currency or 'EUR'}"
+        salary = f"{_number(title.base_salary_min, 0)}-{_number(title.base_salary_max, 0)} {title.currency or 'EUR'}"
         rows.append([title.name, title.label, str(counts.get(title.id, 0)), salary])
     return rows
 
@@ -627,7 +627,16 @@ def _data_table(headers: list[str], rows: list[list[str]]) -> str:
 
 
 def _money(value: float, currency: str) -> str:
-    return f"{value:,.2f} {currency or 'EUR'}"
+    return f"{_number(value, 2)} {currency or 'EUR'}"
+
+
+def _number(value: float, decimals: int) -> str:
+    formatted = f"{value:,.{decimals}f}"
+    if get_language() == "hu":
+        return formatted.translate(str.maketrans({",": "\u00a0", ".": ","}))
+    if get_language() == "ar":
+        return formatted.translate(str.maketrans({",": "\u066c", ".": "\u066b"}))
+    return formatted
 
 
 def _primary_currency(employees: list[Employee]) -> str:

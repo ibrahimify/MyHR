@@ -1,3 +1,5 @@
+> Current continuation: see [WEB_PARITY_ACCEPTANCE_2026-12-03.md](WEB_PARITY_ACCEPTANCE_2026-12-03.md) for this timeboxed execution, synthetic screenshots, functional acceptance and explicit blocked gates. The historical verified release below predates the new candidate.
+
 # Web release and Kiro handoff — 2026-12-03
 
 ## Verified outcome

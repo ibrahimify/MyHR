@@ -17,7 +17,7 @@ type Policy = { upload_retention_days: number; result_retention_days: number; au
 export default function ImportsPage() { return <RequireAuth><ImportsWorkspace /></RequireAuth>; }
 
 function ImportsWorkspace() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [options, setOptions] = useState<Options | null>(null);
   const [selectedId, setSelectedId] = useState("");
@@ -131,7 +131,7 @@ function ImportsWorkspace() {
 
   async function downloadResults() {
     if (!job) return;
-    try { const blob = await apiDownload(`/api/imports/${job.id}/results`); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `myhr-import-${job.id}-results.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    try { const blob = await apiDownload(`/api/imports/${job.id}/results?language=${language}`); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `myhr-import-${job.id}-results.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Results could not be downloaded."); }
   }
 

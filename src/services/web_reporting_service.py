@@ -9,13 +9,14 @@ from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Flowable
 
+from src.core.i18n import t, is_rtl
 from src.core.time import utc_now
 from src.database.connection import calculate_months_remaining_batch, get_increment_due_employees
 from src.database.models import Organization, Employee, OrgUnit, Title, PromotionHistory, Commendation, Sanction, AuditLog
 from src.services.reporting_service import ReportFilters, available_report_years, build_yearly_report
-from src.services.audit_pdf import fonts, runs, visible_text, visual_line
+from src.services.audit_pdf import fonts, runs, visible_text, visual_line, lines, line_width
 from src.services.tenant_scope import tenant_scope
 
 SCOPE_NOTE = ("Headcount and salary reflect current employee records; activity reflects the selected year. "
@@ -23,6 +24,43 @@ SCOPE_NOTE = ("Headcount and salary reflect current employee records; activity r
 
 class ReportError(Exception):
     pass
+
+
+class RTLText(Flowable):
+    """Wrap logical text first, then shape each line for the embedded fonts."""
+    def __init__(self, value, style, prepared=None):
+        super().__init__()
+        self.value, self.style, self.prepared = str(value), style, prepared
+        self.keepWithNext = getattr(style, "keepWithNext", False)
+        self.spaceBefore = getattr(style, "spaceBefore", 0)
+        self.spaceAfter = getattr(style, "spaceAfter", 0)
+
+    def wrap(self, available_width, available_height):
+        self.width = available_width
+        self.shaped_lines = self.prepared if self.prepared is not None else list(lines(self.value, available_width, self.style.fontSize))
+        self.height = len(self.shaped_lines) * self.style.leading
+        return self.width, self.height
+
+    def split(self, available_width, available_height):
+        self.wrap(available_width, available_height)
+        count = int(available_height // self.style.leading)
+        if count <= 0:
+            return []
+        if count >= len(self.shaped_lines):
+            return [self]
+        return [RTLText(self.value, self.style, self.shaped_lines[:count]),
+                RTLText(self.value, self.style, self.shaped_lines[count:])]
+
+    def draw(self):
+        self.canv.setFillColor(self.style.textColor)
+        for index, line in enumerate(self.shaped_lines):
+            x = max(0, self.width - line_width(line, self.style.fontSize))
+            y = self.height - (index + 1) * self.style.leading + self.style.leading - self.style.fontSize
+            for name, value in runs(line):
+                self.canv.setFont(name, self.style.fontSize)
+                self.canv.drawString(x, y, value)
+                from reportlab.pdfbase.pdfmetrics import stringWidth
+                x += stringWidth(value, name, self.style.fontSize)
 
 
 def dashboard(session, organization_id):
@@ -74,26 +112,30 @@ def report(session, organization_id, year, report_type, org_unit_id=None, title_
 
 
 def sections(data):
+    audit = (t("audit_summary"), [t("category"), t("events"), t("most_recent_action")], data["audit_rows"])
     if data["report_type"] == "audit":
-        return [("Audit summary", ["Category", "Events", "Most recent action"], data["audit_rows"])]
-    result = [("Workforce highlights", ["Metric", "Value", "Detail"], [[x["label"], x["value"], x["detail"]] for x in data["metrics"]]),
-              ("Salary and compliance", ["Metric", "Value", "Detail"], [[x["label"], x["value"], x["detail"]] for x in data["salary_summary"]])]
+        return [audit]
+    result = [(t("workforce_highlights"), [t("report_header_metric"), t("report_header_value"), t("report_header_detail")], [[x["label"], x["value"], x["detail"]] for x in data["metrics"]]),
+              (t("salary_and_compliance"), [t("report_header_metric"), t("report_header_value"), t("report_header_detail")], [[x["label"], x["value"], x["detail"]] for x in data["salary_summary"]])]
     if data["report_type"] == "full":
-        result += [("Department breakdown", ["Department", "Employees", "Active", "Average salary"], data["department_rows"]),
-                   ("Level breakdown", ["Level", "Name", "Employees", "Salary range"], data["level_rows"]),
-                   ("Monthly activity", ["Month", "Promotions", "Increments", "Commendations", "Sanctions"], data["monthly_rows"]),
-                   ("Audit summary", ["Category", "Events", "Most recent action"], data["audit_rows"])]
+        result += [(t("department_breakdown"), [t("department"), t("report_header_employees"), t("active"), t("report_metric_average_salary")], data["department_rows"]),
+                   (t("level_breakdown"), [t("level"), t("name"), t("report_header_employees"), t("salary_range")], data["level_rows"]),
+                   (t("monthly_activity"), [t("filter_month"), t("promotions"), t("report_metric_increments"), t("report_metric_commendations"), t("report_metric_sanctions")], data["monthly_rows"]), audit]
     return result
+
+
+def scope_note():
+    return t("web_report_scope_note")
 
 
 def csv_export(data):
     output = StringIO(newline="")
     writer = csv.writer(output)
     def safe(value):
-        value = str(value or "")
+        value = str("" if value is None else value)
         return "'" + value if value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@")) else value
     writer.writerow([safe(data["company"]), data["year"], safe(data["filter_summary"])])
-    writer.writerow([SCOPE_NOTE])
+    writer.writerow([scope_note()])
     for title, headers, rows in sections(data):
         writer.writerow([]); writer.writerow([safe(title)]); writer.writerow(headers)
         writer.writerows([[safe(value) for value in row] for row in rows])
@@ -108,8 +150,12 @@ def pdf_export(data):
     for style in styles.byName.values():
         style.fontName = "AuditLatin"
         style.wordWrap = "CJK"
+        if is_rtl():
+            style.alignment = 2
 
     def paragraph(value, style):
+        if is_rtl():
+            return RTLText(value, style)
         # Shape literal text before assigning fonts; never interpret user markup.
         # Replace unsupported glyphs both before and after shaping.
         shaped = [visible_text(visual_line(line)) for line in visible_text(value).split("\n")]
@@ -119,16 +165,18 @@ def pdf_export(data):
         return Paragraph(markup, style)
 
     story = [paragraph(data["company"], styles["Title"]),
-             paragraph(f"{data['year']} {data['report_type'].title()} report", styles["Heading2"]),
+             paragraph(f"{data['year']} {t({'full': 'yearly_workforce_report', 'executive': 'executive_report', 'audit': 'audit_report'}[data['report_type']])}", styles["Heading2"]),
              paragraph(data["filter_summary"], styles["Normal"]),
-             paragraph(SCOPE_NOTE, styles["Normal"]), Spacer(1, 14)]
+             paragraph(scope_note(), styles["Normal"]), Spacer(1, 14)]
     if data["report_type"] != "audit":
         story.extend([paragraph(data["executive_summary"], styles["Normal"]), Spacer(1, 12)])
     for title, headers, rows in sections(data):
         heading = paragraph(title, styles["Heading2"])
         heading.keepWithNext = True
         story.append(heading)
-        cells = [[paragraph(str(value or ""), styles["BodyText"]) for value in row] for row in [headers, *rows]]
+        cells = [[paragraph(str("" if value is None else value), styles["BodyText"]) for value in row] for row in [headers, *rows]]
+        if is_rtl():
+            cells = [list(reversed(row)) for row in cells]
         table = Table(cells, repeatRows=1, hAlign="LEFT", colWidths=[(A4[0] - 76) / len(headers)] * len(headers))
         table.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8eee9")),
             ("VALIGN", (0, 0), (-1, -1), "TOP"), ("GRID", (0, 0), (-1, -1), .3, colors.HexColor("#d4dbd5")),

@@ -12,7 +12,7 @@
     "ar": "نشط"
   },
   "Active employees": {
-    "hu": "Aktiv dolgozok",
+    "hu": "Aktív munkavállalók",
     "ar": "الموظفون النشطون"
   },
   "Active sanctions": {
@@ -64,7 +64,7 @@
     "ar": "سجل المراجعة"
   },
   "Audit summary": {
-    "hu": "Audit osszefoglalo",
+    "hu": "Naplóösszesítő",
     "ar": "ملخص التدقيق"
   },
   "Authorized personnel only": {
@@ -160,7 +160,7 @@
     "ar": "القسم"
   },
   "Department breakdown": {
-    "hu": "Szervezeti bontas",
+    "hu": "Szervezeti bontás",
     "ar": "تفصيل الأقسام"
   },
   "Details": {
@@ -296,7 +296,7 @@
     "ar": "المستوى"
   },
   "Level breakdown": {
-    "hu": "Szint szerinti bontas",
+    "hu": "Szint szerinti bontás",
     "ar": "تفصيل المستويات"
   },
   "Maximum salary": {
@@ -312,7 +312,7 @@
     "ar": "الحد الأدنى للراتب"
   },
   "Monthly activity": {
-    "hu": "Havi tevekenyseg",
+    "hu": "Havi tevékenység",
     "ar": "النشاط الشهري"
   },
   "Months elapsed": {
@@ -480,7 +480,7 @@
     "ar": "تشغيل التحليل"
   },
   "Salary increments": {
-    "hu": "Beremelesek",
+    "hu": "Béremelések",
     "ar": "زيادات الرواتب"
   },
   "Salary ranges": {

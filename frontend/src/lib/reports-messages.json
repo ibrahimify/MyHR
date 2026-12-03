@@ -41,7 +41,7 @@
   },
   "Title": {
     "ar": "المسمى الوظيفي",
-    "hu": "Beosztás"
+    "hu": "Cím"
   },
   "All titles": {
     "ar": "جميع المسميات الوظيفية",
@@ -81,7 +81,7 @@
   },
   "Department": {
     "ar": "القسم",
-    "hu": "Részleg"
+    "hu": "Osztály"
   },
   "Employees": {
     "ar": "الموظفون",
@@ -97,7 +97,7 @@
   },
   "Level": {
     "ar": "المستوى",
-    "hu": "Beosztási szint"
+    "hu": "Szint"
   },
   "Name": {
     "ar": "الاسم",
@@ -137,7 +137,7 @@
   },
   "Events": {
     "ar": "الأحداث",
-    "hu": "Események"
+    "hu": "Esemenyek"
   },
   "Most recent action": {
     "ar": "أحدث إجراء",
@@ -157,7 +157,7 @@
   },
   "Other Track": {
     "ar": "مسار آخر",
-    "hu": "Egyéb előmeneteli út"
+    "hu": "Egyéb besorolás"
   },
   "Audit Events": {
     "ar": "أحداث التدقيق",
@@ -165,7 +165,7 @@
   },
   "Base Payroll": {
     "ar": "إجمالي الرواتب الأساسية",
-    "hu": "Alapbérköltség"
+    "hu": "Alapbérek összesen"
   },
   "Salary Increase Added": {
     "ar": "الزيادة المضافة للرواتب",
@@ -181,31 +181,31 @@
   },
   "Joined during year": {
     "ar": "انضم خلال السنة",
-    "hu": "Az év során belépett"
+    "hu": "Ev kozben csatlakozott"
   },
   "Approved in year": {
     "ar": "اعتُمد خلال السنة",
-    "hu": "Az év során jóváhagyva"
+    "hu": "Ev kozben jovahagyva"
   },
   "Issued in year": {
     "ar": "صدر خلال السنة",
-    "hu": "Az év során kiadva"
+    "hu": "Ev kozben kiadva"
   },
   "Annual increment only": {
     "ar": "زيادة سنوية فقط",
-    "hu": "Csak éves béremelés"
+    "hu": "Csak eves emeles"
   },
   "Immutable activity records": {
     "ar": "سجلات نشاط غير قابلة للتعديل",
-    "hu": "Nem módosítható tevékenységi rekordok"
+    "hu": "Valtoztathatatlan tevekenysegi rekordok"
   },
   "Active base salary total": {
     "ar": "إجمالي الرواتب الأساسية للموظفين النشطين",
-    "hu": "Aktív munkavállalók teljes alapbére"
+    "hu": "Aktiv alapberek osszesen"
   },
   "Active employee average": {
     "ar": "متوسط الموظفين النشطين",
-    "hu": "Aktív munkavállalók átlaga"
+    "hu": "Aktiv alkalmazotti atlag"
   },
   "Increase added this year": {
     "ar": "الزيادة المضافة هذا العام",

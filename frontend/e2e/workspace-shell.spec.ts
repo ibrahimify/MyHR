@@ -6,6 +6,25 @@ test.beforeEach(async ({ page }) => {
 
 const ADMIN_ONLY_LINKS = ["Settings", "Audit log", "Import data"] as const;
 
+test("keeps privileged navigation hidden on session failure and recovers after retry", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/session", route => {
+    attempts += 1;
+    return attempts === 1
+      ? route.fulfill({ status: 503, json: { detail: "Temporarily unavailable" } })
+      : route.fulfill({ json: { organization_id: 1, role: "admin" } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("alert").filter({ hasText: "Navigation permissions could not be loaded." })).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  for (const label of ADMIN_ONLY_LINKS) {
+    await expect(navigation.getByRole("link", { name: label, exact: true })).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(navigation.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
+  await expect(page.getByText("Navigation permissions could not be loaded.")).toHaveCount(0);
+});
+
 test("shows admin-only navigation to an administrator", async ({ page }) => {
   await mockSession(page, "admin");
   await page.setViewportSize({ width: 1440, height: 900 });

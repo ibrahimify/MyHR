@@ -1,9 +1,11 @@
+> Current implementation note (2026-12-03): item 5 was implemented locally in `15487f5` using trusted `/api/session` role data. The historical remaining-work text below predates that commit. Exact-head CI, merge and deployed verification are still required; see `WEB_FINISH_PLAN_2026-12-03.md`.
+
 # Web vs Desktop control & permission parity (DESKTOP scope)
 
 Scope: laptop/monitor desktop app (`origin/thesis:src/ui/pages/*.py`) vs the web app
 (`frontend/src/app`, `frontend/src/components`, `backend/app/routers`, `src/services`).
-Mobile is out of scope. Reports/exports and the tenant-admin-vs-operator 403 boundary are
-already verified PASS on live production and are not re-audited here.
+Mobile is out of scope. This historical source comparison is not final functional acceptance.
+Current tests, deployment evidence and remaining gates are recorded in `WEB_PARITY_ACCEPTANCE_2026-12-03.md`.
 
 ## How permissions are modelled on each side
 
@@ -108,7 +110,7 @@ desktop would require granting hr_officer bulk-write; documented, not changed.
 ### Settings
 | Control | Desktop | Web | Verdict |
 |---|---|---|---|
-| Settings page visibility | admin-only (`ADMIN_ONLY_PAGES = {"settings"}` hides the nav entry from hr_officer) | nav link shown to all; backend `tenant_admin` + `titles` + `reporting` endpoints are admin-only (403) | GAP (b) — see note |
+| Settings page visibility | admin-only (`ADMIN_ONLY_PAGES = {"settings"}` hides the nav entry from hr_officer) | trusted server role hides this link from HR; backend `tenant_admin` + `titles` + `reporting` endpoints are admin-only (403) | GAP (b) — see note |
 | Manage job titles / levels (add/edit/delete) | admin-only | admin-only (`titles` router fully `Depends(title_admin)`) | MATCH |
 | Manage HR user accounts (add/edit/deactivate/invite) | admin-only | admin-only (`tenant_admin` router, `admin` dependency) | MATCH |
 | Change own password / account | all users (desktop password card) | `/account` page for all authenticated users | MATCH |
@@ -130,7 +132,7 @@ still refuses), so it is left as **remaining UX polish**, described exactly belo
   web-only identity and multi-tenant onboarding. Desktop is single-user local auth. (b) by design.
 - **Anomaly review / synthetic reviews (`/anomaly-review`, `synthetic_reviews` router)**:
   web-only research feature, admin-only on the backend. Out of the desktop parity surface;
-  the research PR stays unmerged and its protocol frozen per standing instruction.
+  the research PR stays unmerged, the protocol remains DRAFT, and the holdout remains locked.
 
 ## Summary of GAPs and dispositions
 
@@ -140,7 +142,7 @@ still refuses), so it is left as **remaining UX polish**, described exactly belo
 | 2 | Audit log | desktop shows to hr_officer; web admin-only | (b) web stricter | Documented, not changed |
 | 3 | Import data | desktop shows to hr_officer; web admin-only | (b) web stricter | Documented, not changed |
 | 4 | Settings | web `titles` GET admin-only vs desktop hr_officer read | (b) web stricter | Documented, not changed |
-| 5 | Settings nav | web shows Settings/Audit/Import nav links to hr_officer; pages 403 instead of hiding the link | (a) UX only (no privilege leak) | Documented as remaining UX polish |
+| 5 | Settings nav | server-resolved role now hides Settings/Audit/Import from HR, with failure/retry handling | (a) UX | Implemented; final deployment acceptance in current matrix |
 
 No GAP was found where the web grants an hr_officer a control that the desktop restricts to
 admin. Every desktop admin-only mutation (PII view/edit, employee delete, title management,
@@ -149,16 +151,13 @@ covered by existing backend tests with hr_officer → 403 assertions
 (`tests/test_employees.py`, `tests/test_audit.py`, `tests/test_titles.py`,
 `tests/test_imports.py`, `tests/test_reporting.py`, `tests/test_tenant_admin.py`).
 
-## Remaining work (exact description, not rushed)
+## Current release validation
 
-- **Item 5 — hide admin-only nav links from hr_officer on web.** The frontend shell
-  (`frontend/src/components/app-shell.tsx`) renders a static `navigationGroups` list with no
-  role input. To mirror desktop's `ADMIN_ONLY_PAGES`, the shell would need the caller's role
-  (e.g. fetch `/api/employees/options` → `can_edit_admin_fields`, or add a dedicated
-  `/api/me` returning `role`) and then conditionally render the Settings, Audit log, and
-  Import data entries. Scope: one new/role-aware data fetch in the shell, a boolean guard per
-  nav item, and a small test. Not done here because it is a cross-cutting frontend change
-  that adds a new data dependency to the shell (out of this bounded sweep's low-risk remit),
-  and it closes a UX edge only — the backend already denies the actions, so no privilege is
-  currently exposed. Theme (light-on-load / dark-during-use) and localization are unaffected
-  by this change when implemented.
+The former item 5 implementation is present through `/api/session`. Navigation is
+bound to the authenticated identity, fails closed, and supports retry. The server
+continues to enforce every role boundary. Historical UX observations above
+predate this implementation and do not describe the final sidebar.
+
+English, Hungarian and Arabic yearly/audit export support is now implemented.
+Use `WEB_PARITY_ACCEPTANCE_2026-12-03.md` for the actual PASS/FAIL/BLOCKED gates;
+source similarity and stricter permissions alone do not prove workflow parity.

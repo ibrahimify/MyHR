@@ -47,6 +47,12 @@ def test_async_job_partial_results_and_idempotency(jobs):
     assert detail['processed'] == 6 and detail['succeeded'] == 2 and detail['failed'] == 4
     assert [x['row'] for x in detail['results']] == list(range(1, 7))
     assert all('errors' in row for row in detail['results'])
+    for language, header in [('en', 'Employee reference'), ('hu', 'Munkavállalói hivatkozás'), ('ar', 'مرجع الموظف')]:
+        exported = client.get(f'/api/imports/{job_id}/results?language={language}')
+        assert exported.status_code == 200
+        assert header in exported.content.decode('utf-8-sig').splitlines()[0]
+        assert len(list(csv.reader(StringIO(exported.content.decode('utf-8-sig'))))) == 7
+    assert client.get(f'/api/imports/{job_id}/results?language=invalid').status_code == 422
     with factory() as s:
         assert s.query(Employee).filter_by(organization_id=1).count() == 2
         assert s.query(AuditLog).filter_by(organization_id=1, action='employee.create').count() == 2

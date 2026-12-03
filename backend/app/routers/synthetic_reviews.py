@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
+from src.core.i18n import language_context
 from app.context import get_authorized_session, get_organization_context
 from app.config import get_settings
 from app.synthetic_reviews import create_job, get_job, job_data, start, purge, local_lock
@@ -87,11 +88,12 @@ def remove(job_id: UUID, response: Response, context=Depends(admin), session: Se
 
 
 @router.get("/{job_id}/export")
-def export(job_id: UUID, format: Literal["csv", "pdf"] = "csv", context=Depends(admin), session: Session=Depends(get_authorized_session)):
+def export(job_id: UUID, format: Literal["csv", "pdf"] = "csv", language: Literal["en", "hu", "ar"] = "en", context=Depends(admin), session: Session=Depends(get_authorized_session)):
     job = get_job(session, context.organization_id, str(job_id))
     if job.state != "completed" or not job.result_json:
         raise HTTPException(404, "Completed synthetic review not found.")
     result = job_data(job, True)["result"]
-    content = csv_report(result) if format == "csv" else pdf_report(result)
+    with language_context(language):
+        content = csv_report(result) if format == "csv" else pdf_report(result)
     media = "text/csv" if format == "csv" else "application/pdf"
     return Response(content, media_type=media, headers={"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff", "Content-Disposition":f'attachment; filename="myhr-synthetic-review.{format}"'})

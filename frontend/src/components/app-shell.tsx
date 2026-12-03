@@ -71,7 +71,11 @@ export function AppShell({
   const { user, signOut } = useAuth();
   const { t } = useLanguage();
   const [branding, setBranding] = useState({ name: "MyHR", subtitle: "Employee Management" });
-  const [role, setRole] = useState<string | null>(null);
+  const identity = user?.id ?? "local";
+  const [sessionRole, setSessionRole] = useState<{ identity: string; role: string } | null>(null);
+  const [sessionFailure, setSessionFailure] = useState<string | null>(null);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+  const role = sessionRole?.identity === identity ? sessionRole.role : null;
   const [navigationOpen, setNavigationOpen] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarBodyRef = useRef<HTMLDivElement>(null);
@@ -85,11 +89,21 @@ export function AppShell({
 
   useEffect(() => {
     const controller = new AbortController();
-    void apiRequest<{ organization_id: number; role: string }>("/api/session", { signal: controller.signal })
-      .then((value) => { if (!controller.signal.aborted) setRole(value.role); })
-      .catch(() => {});
+    void apiRequest<{ organization_id: number; role: string }>("/api/session", { signal: controller.signal, cache: "no-store" })
+      .then((value) => {
+        if (!controller.signal.aborted) {
+          setSessionRole({ identity, role: value.role });
+          setSessionFailure(null);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setSessionRole(null);
+          setSessionFailure(identity);
+        }
+      });
     return () => { controller.abort(); };
-  }, []);
+  }, [identity, sessionAttempt]);
 
   useEffect(() => {
     if (!navigationOpen) return;
@@ -191,6 +205,10 @@ export function AppShell({
             })}
           </nav>
           <div className="sidebar-footer">
+            {sessionFailure === identity && <div role="alert">
+              <p>{t("Navigation permissions could not be loaded.")}</p>
+              <button className="button button-secondary" type="button" onClick={() => setSessionAttempt(value => value + 1)}>{t("Retry")}</button>
+            </div>}
             <div className="identity-card">
               <span className="avatar">{initials(user?.email ?? "Local operator")}</span>
               <span>

@@ -90,6 +90,8 @@ def test_session_returns_admin_role(session_api):
 
     assert response.status_code == 200
     assert response.json() == {"organization_id": 1, "role": "admin"}
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["vary"] == "Authorization"
 
 
 def test_session_returns_hr_officer_role(session_api):

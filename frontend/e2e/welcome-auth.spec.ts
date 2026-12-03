@@ -1,5 +1,26 @@
 import { expect, test } from "@playwright/test";
 
+test("signup confirmation returns to invitation without sending its secret to the auth service", async ({ page }) => {
+  let redirect = "";
+  await page.route("https://auth.invalid/auth/v1/signup**", async route => {
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    redirect = new URL(route.request().url()).searchParams.get("redirect_to") ?? "";
+    expect(route.request().url()).not.toContain("synthetic-token");
+    expect(route.request().postData()).not.toContain("synthetic-token");
+    await route.fulfill({ headers, json: { user: { id: "synthetic-user", email: "synthetic@example.test", identities: [] }, session: null } });
+  });
+  await page.goto("/accept-invitation#synthetic-id.synthetic-token");
+  await page.getByRole("button", { name: "Create a sign-in account" }).click();
+  await page.locator('input[name="email"]').fill("synthetic@example.test");
+  await page.locator('input[name="password"]').fill("fake-local-test-value");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("check your email");
+  expect(redirect).toBe("http://127.0.0.1:3101/accept-invitation");
+  await page.goto("/accept-invitation");
+  await expect(page).toHaveURL(/#synthetic-id.synthetic-token$/);
+});
+
 test("invitation language switching preserves credentials and account mode", async ({ page }) => {
   await page.goto("/accept-invitation#synthetic-id.synthetic-token");
   await page.locator('input[name="email"]').fill("synthetic@example.test");

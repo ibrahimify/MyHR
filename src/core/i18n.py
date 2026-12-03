@@ -6,7 +6,23 @@ audit action codes, and import/export column names intentionally stay stable
 and untranslated because application logic depends on them.
 """
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 _current_language = "en"
+_request_language = ContextVar("myhr_request_language", default=None)
+
+
+@contextmanager
+def language_context(language: str):
+    """Temporarily translate one request without changing the desktop preference."""
+    if language not in TRANSLATIONS:
+        raise ValueError("Unsupported language")
+    token = _request_language.set(language)
+    try:
+        yield
+    finally:
+        _request_language.reset(token)
 
 
 TRANSLATIONS = {
@@ -3538,6 +3554,41 @@ TRANSLATIONS["ar"].update({
     "anomaly_demo_fp_legend": "إيجابي خاطئ (لا يوجد خطأ مدرج)",
 })
 
+# Export labels use the same catalog as desktop reporting.
+TRANSLATIONS["en"].update({"export_row": "Row", "export_employee_reference": "Employee reference", "export_errors": "Errors"})
+TRANSLATIONS["hu"].update({"export_row": "Sor", "export_employee_reference": "Munkavállalói hivatkozás", "export_errors": "Hibák"})
+TRANSLATIONS["ar"].update({"export_row": "الصف", "export_employee_reference": "مرجع الموظف", "export_errors": "الأخطاء"})
+TRANSLATIONS["hu"].update({
+    "yearly_workforce_report": "Éves munkaerő-jelentés", "executive_report": "Vezetői munkaerő-jelentés", "audit_report": "Éves auditjelentés",
+    "yearly_report_summary_text": "A {year}. évi jelentés {headcount} aktív munkavállalót, {promotions} jóváhagyott előléptetést, {increments} éves béremelést és {sanctions} szankciót rögzít.",
+    "report_type_full": "Teljes éves jelentés", "report_type_executive": "Vezetői összefoglaló", "report_type_audit": "Naplóösszesítő",
+    "workforce_highlights": "Munkaerő-összefoglaló", "salary_and_compliance": "Bérek és megfelelőség", "department_breakdown": "Szervezeti bontás",
+    "level_breakdown": "Szint szerinti bontás", "monthly_activity": "Havi tevékenység", "audit_summary": "Naplóösszesítő",
+    "report_header_employees": "Munkavállalók", "salary_range": "Bértartomány", "most_recent_action": "Legutóbbi művelet",
+    "report_metric_headcount": "Létszám", "report_metric_hires": "Új belépők", "report_metric_promotions": "Előléptetések", "report_metric_increments": "Béremelések",
+    "report_metric_commendations": "Dicséretek", "report_metric_sanctions": "Szankciók", "report_metric_other_track": "Egyéb besorolás", "report_metric_audit_events": "Naplóesemények",
+    "report_metric_payroll": "Alapbérek összesen", "report_metric_average_salary": "Átlagbér", "report_metric_increment_spend": "Hozzáadott béremelés", "report_metric_active_sanctions": "Aktív szankciók",
+    "active_employees": "Aktív munkavállalók", "all_employees": "Minden munkavállaló", "yearly_increment_delta": "Az idei hozzáadott béremelés",
+    "report_month_01": "jan.", "report_month_02": "febr.", "report_month_03": "márc.", "report_month_04": "ápr.", "report_month_05": "máj.", "report_month_06": "jún.",
+    "report_month_07": "júl.", "report_month_08": "aug.", "report_month_09": "szept.", "report_month_10": "okt.", "report_month_11": "nov.", "report_month_12": "dec.",
+})
+TRANSLATIONS["en"].update({"export_audit_title": "MyHR audit log", "export_audit_footer": "MyHR audit log | UTC | Page {page}", "export_font_note": "Embedded Latin, Arabic and CJK fonts. Unsupported characters appear as [U+XXXX].", "export_no_events": "No matching events."})
+TRANSLATIONS["hu"].update({"export_audit_title": "MyHR eseménynapló", "export_audit_footer": "MyHR eseménynapló | UTC | {page}. oldal", "export_font_note": "Beágyazott latin, arab és CJK betűkészletek. A nem támogatott karakterek jelölése: [U+XXXX].", "export_no_events": "Nincsenek egyező események."})
+TRANSLATIONS["ar"].update({"export_audit_title": "سجل تدقيق MyHR", "export_audit_footer": "سجل تدقيق MyHR | UTC | الصفحة {page}", "export_font_note": "خطوط لاتينية وعربية وCJK مضمنة. تظهر الأحرف غير المدعومة بالصيغة [U+XXXX].", "export_no_events": "لا توجد أحداث مطابقة."})
+TRANSLATIONS["en"].update({
+    "report_header_metric": "Metric", "report_header_value": "Value", "report_header_detail": "Detail",
+    "web_report_scope_note": "Headcount and salary reflect current employee records; activity reflects the selected year. Employee filters do not restrict organization-wide audit totals.",
+})
+TRANSLATIONS["hu"].update({
+    "report_header_metric": "Mutató", "report_header_value": "Érték", "report_header_detail": "Részlet",
+    "web_report_scope_note": "A létszám és a fizetés az aktuális munkavállalói adatokon alapul; a tevékenység a kiválasztott évre vonatkozik. A munkavállalói szűrők nem korlátozzák a szervezet egészére vonatkozó naplóösszesítéseket.",
+})
+TRANSLATIONS["ar"].update({
+    "report_header_metric": "المؤشر", "report_header_value": "القيمة", "report_header_detail": "التفاصيل",
+    "web_report_scope_note": "يعكس عدد الموظفين والرواتب السجلات الحالية، بينما تعكس الأنشطة السنة المحددة. لا تقيد عوامل تصفية الموظفين إجماليات التدقيق على مستوى المؤسسة.",
+})
+
+
 def set_language(lang_code: str):
     """Set the active session language."""
     global _current_language
@@ -3546,7 +3597,7 @@ def set_language(lang_code: str):
 
 
 def get_language() -> str:
-    return _current_language
+    return _request_language.get() or _current_language
 
 
 def available_languages():
@@ -3555,7 +3606,7 @@ def available_languages():
 
 def t(key: str, **kwargs) -> str:
     """Translate a key and fall back to English, then the key itself."""
-    lang = TRANSLATIONS.get(_current_language, TRANSLATIONS["en"])
+    lang = TRANSLATIONS.get(get_language(), TRANSLATIONS["en"])
     text = lang.get(key) or TRANSLATIONS["en"].get(key, key)
     if kwargs:
         try:
@@ -3566,4 +3617,4 @@ def t(key: str, **kwargs) -> str:
 
 
 def is_rtl() -> bool:
-    return _current_language == "ar"
+    return get_language() == "ar"

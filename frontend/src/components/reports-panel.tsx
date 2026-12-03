@@ -9,11 +9,22 @@ type Options = { years: number[]; units: { id: number; name: string }[]; titles:
 type Report = { company: string; year: number; filter_summary: string; report_type: string; executive_summary: string; metrics: { label: string; value: string; detail: string }[]; salary_summary: { label: string; value: string; detail: string }[]; department_rows: string[][]; level_rows: string[][]; monthly_rows: string[][]; audit_rows: string[][] };
 
 export function ReportsPanel({ standalone = false }: { standalone?: boolean }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [options, setOptions] = useState<Options | null>(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(false); const [report, setReport] = useState<Report | null>(null); const [params, setParams] = useState(""); const [downloading, setDownloading] = useState("");
   useEffect(() => { const controller = new AbortController(); apiRequest<Options>("/api/reports/options", { signal: controller.signal }).then(setOptions).catch((reason) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Report options could not be loaded."); }); return () => controller.abort(); }, []);
-  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (loading) return; const form = new FormData(event.currentTarget); const query = new URLSearchParams(); for (const key of ["year", "report_type", "org_unit_id", "title_id", "status"]) { const value = String(form.get(key) || ""); if (value) query.set(key, value); } setLoading(true); setError(""); setReport(null); try { setReport(await apiRequest<Report>(`/api/reports/yearly?${query}`)); setParams(query.toString()); } catch (reason) { setError(reason instanceof Error ? reason.message : "Report could not be loaded."); } finally { setLoading(false); } }
-  async function download(format: "pdf" | "csv") { if (!report || downloading) return; setDownloading(format); setError(""); try { const blob = await apiDownload(`/api/reports/yearly?${params}&format=${format}`); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `myhr-${report.year}-${report.report_type}.${format}`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); } catch (reason) { setError(reason instanceof Error ? reason.message : "Download failed."); } finally { setDownloading(""); } }
+  useEffect(() => {
+    if (!params) return;
+    const query = new URLSearchParams(params);
+    if (query.get("language") === language) return;
+    query.set("language", language);
+    const controller = new AbortController();
+    void apiRequest<Report>(`/api/reports/yearly?${query}`, { signal: controller.signal })
+      .then(value => { if (!controller.signal.aborted) { setReport(value); setParams(query.toString()); } })
+      .catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Report could not be loaded."); });
+    return () => controller.abort();
+  }, [language, params]);
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (loading) return; const form = new FormData(event.currentTarget); const query = new URLSearchParams({ language }); for (const key of ["year", "report_type", "org_unit_id", "title_id", "status"]) { const value = String(form.get(key) || ""); if (value) query.set(key, value); } setLoading(true); setError(""); setReport(null); try { setReport(await apiRequest<Report>(`/api/reports/yearly?${query}`)); setParams(query.toString()); } catch (reason) { setError(reason instanceof Error ? reason.message : "Report could not be loaded."); } finally { setLoading(false); } }
+  async function download(format: "pdf" | "csv") { if (!report || downloading) return; setDownloading(format); setError(""); try { const query = new URLSearchParams(params); query.set("language", language); query.set("format", format); const blob = await apiDownload(`/api/reports/yearly?${query}`); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `myhr-${report.year}-${report.report_type}.${format}`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); } catch (reason) { setError(reason instanceof Error ? reason.message : "Download failed."); } finally { setDownloading(""); } }
   return <>
     <header className="page-header"><div>{standalone && <p className="breadcrumb">{t("Settings / Reports")}</p>}<h1>{t("Yearly reports")}</h1><p>{t("Review workforce activity and export an administrator report.")}</p></div><FileText size={26} /></header>
     {error && <p role="alert">{t(error)}</p>}
