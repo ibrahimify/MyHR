@@ -11,6 +11,35 @@ from src.database.models import Employee, SyntheticReviewJob, SystemUser
 from tests.test_employees import api
 
 
+@pytest.mark.parametrize('language,title', [('en', 'MyHR synthetic anomaly-review report'), ('hu', 'MyHR szintetikus anomáliajelentés'), ('ar', 'تقرير MyHR الاصطناعي لمراجعة الشذوذ')])
+def test_export_localization_preserves_synthetic_identifiers_without_running_model(review_api, language, title):
+    import json
+    from io import BytesIO
+    from pypdf import PdfReader
+    from src.services.audit_pdf import visual_line
+    client, factory = review_api
+    identifier = client.post('/api/synthetic-reviews', json={'scenario_index': 0}).json()['id']
+    data = dict(scenario=dict(scenario_id='SYNTH-ONLY', population='synthetic', mechanism='synthetic', rare_pattern='synthetic', dataset_seed=1, split_seed=2, model_seed=3),
+                model_estimators=1, review_budget_fraction=.1, comparisons=[],
+                queue=[dict(employee_id='SYNTH-REF-001', source='synthetic', employment_track='synthetic', reason_code='literal <b>safe</b>', anomaly_score=0, priority='synthetic')],
+                truth_cases=[])
+    with factory() as session:
+        job = session.get(SyntheticReviewJob, identifier)
+        job.state = 'completed'; job.result_json = json.dumps(data)
+        session.commit()
+    csv = client.get(f'/api/synthetic-reviews/{identifier}/export?language={language}')
+    assert csv.status_code == 200 and title in csv.text
+    assert 'SYNTH-REF-001' in csv.text and 'literal <b>safe</b>' in csv.text
+    pdf = client.get(f'/api/synthetic-reviews/{identifier}/export?format=pdf&language={language}')
+    assert pdf.status_code == 200
+    reader = PdfReader(BytesIO(pdf.content))
+    text = ''.join(page.extract_text() for page in reader.pages)
+    assert all(char in text for char in visual_line(title))
+    assert 'SYNTH-REF-001' in text and 'literal <b>safe</b>' in text
+    assert all('/Annots' not in page for page in reader.pages)
+    assert client.get(f'/api/synthetic-reviews/{identifier}/export?language=invalid').status_code == 422
+
+
 @pytest.fixture()
 def review_api(api, monkeypatch):
     monkeypatch.setenv('MYHR_AUTH_MODE','local')

@@ -28,6 +28,7 @@ import employeeReviewMessages from "@/lib/employee-review-messages.json";
 type Language = "en" | "hu" | "ar";
 type Messages = Record<string, { hu: string; ar: string }>;
 const messages: Messages = {
+  "Navigation permissions could not be loaded.": { hu: "A navigációs jogosultságok nem tölthetők be.", ar: "تعذر تحميل أذونات التنقل." },
   ...desktopMessages,
   ...dashboardMessages,
   ...employeeStartingTitleMessages,
@@ -50,6 +51,7 @@ const messages: Messages = {
   ...rulesMessages,
   ...titlesMessages,
   ...employeeReviewMessages,
+  "Reports": { hu: "Jelentések", ar: "التقارير" },
   "My account": { hu: "Saját fiók", ar: "حسابي" },
   "Sign out": { hu: "Kijelentkezés", ar: "تسجيل الخروج" },
   "Use light theme": { hu: "Világos téma használata", ar: "استخدام المظهر الفاتح" },

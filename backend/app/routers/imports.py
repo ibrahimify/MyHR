@@ -18,6 +18,7 @@ from app.schemas.employees import EmployeeCreate
 from app.import_files import parse_xlsx, xlsx_template
 from src.services.import_format import TEMPLATE_HEADERS
 from src.database.models import ImportJob
+from src.core.i18n import language_context, t
 
 router = APIRouter(prefix="/api/imports", tags=["employee import jobs"])
 
@@ -118,10 +119,11 @@ def purge(job_id: UUID, response: Response, context=Depends(admin), session: Ses
 
 
 @router.get("/{job_id}/results")
-def results(job_id: UUID, context=Depends(admin), session: Session = Depends(get_authorized_session)):
+def results(job_id: UUID, language: Literal["en", "hu", "ar"] = "en", context=Depends(admin), session: Session = Depends(get_authorized_session)):
     job = get_job(session, context.organization_id, str(job_id))
     output = StringIO(); writer = csv.writer(output)
-    writer.writerow(["Row", "Status", "Employee reference", "Errors"])
+    with language_context(language):
+        writer.writerow([t("export_row"), t("status"), t("export_employee_reference"), t("export_errors")])
     for row in job_data(job).get("results", []):
         def safe(value):
             value = str(value)

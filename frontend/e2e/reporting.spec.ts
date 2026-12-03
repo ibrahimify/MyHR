@@ -1,5 +1,23 @@
 import { expect, test } from "@playwright/test";
 
+test("prepared reports and downloads follow the selected language", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/reports");
+  await page.getByRole("button", { name: "Prepare report" }).click();
+  await expect(page.locator(".report-preview")).toContainText("Jan");
+  for (const language of ["hu", "ar"]) {
+    const response = page.waitForResponse(r => r.url().includes("/api/reports/yearly?") && new URL(r.url()).searchParams.get("language") === language);
+    await page.locator(".language-select select").selectOption(language);
+    const data = await (await response).json();
+    await expect(page.locator(".report-preview")).toContainText(data.executive_summary);
+    const exported = page.waitForResponse(r => r.url().includes("/api/reports/yearly?") && new URL(r.url()).searchParams.get("format") === "csv");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV", exact: true }).click()]);
+    expect(download.suggestedFilename()).toMatch(/\.csv$/);
+    expect(new URL((await exported).url()).searchParams.get("language")).toBe(language);
+    if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath(`prepared-report-${language}.png`) });
+  }
+});
+
 test("shows the dashboard and generates filtered PDF and CSV reports", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard");

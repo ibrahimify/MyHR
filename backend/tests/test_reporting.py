@@ -1,10 +1,77 @@
 """Reporting isolation, filter semantics and export authorization."""
 from datetime import datetime
 from io import BytesIO
+import csv
+import pytest
 from pypdf import PdfReader
 from tests.test_employees import api, employee_payload
 from app.context import OrganizationContext, get_organization_context
 from src.database.models import AuditLog, Employee, OrgUnit
+from src.core.i18n import TRANSLATIONS, get_language, language_context
+
+
+@pytest.mark.parametrize('language', ['en', 'hu', 'ar'])
+def test_report_language_covers_preview_csv_and_pdf_without_changing_names(api, language):
+    client, factory = api
+    name = 'Synthetic = literal name'
+    with factory() as session:
+        unit = OrgUnit(organization_id=1, name=name, unit_type='department')
+        session.add(unit)
+        session.commit()
+        unit_id = unit.id
+    assert client.post('/api/employees', json=employee_payload(org_unit_id=unit_id)).status_code == 201
+    url = f'/api/reports/yearly?year=2024&language={language}'
+    data = client.get(url).json()
+    assert data['metrics'][0]['label'] == TRANSLATIONS[language]['report_metric_headcount']
+    assert data['monthly_rows'][0][0] == TRANSLATIONS[language]['report_month_01']
+    assert any(row[0] == name for row in data['department_rows'])
+    exported = client.get(url + '&format=csv')
+    assert exported.status_code == 200
+    text = exported.content.decode('utf-8-sig')
+    assert TRANSLATIONS[language]['workforce_highlights'] in text
+    assert TRANSLATIONS[language]['web_report_scope_note'] in text
+    assert name in text
+    rows = list(csv.reader(text.splitlines()))
+    assert any('0' in row for row in rows)
+    pdf = client.get(url + '&format=pdf')
+    assert pdf.status_code == 200
+    reader = PdfReader(BytesIO(pdf.content))
+    from src.services.audit_pdf import visual_line
+    extracted = ''.join(page.extract_text() for page in reader.pages).replace('\n', '')
+    expected = visual_line(TRANSLATIONS[language]['workforce_highlights'])
+    if language == 'ar':
+        # Extractors may return RTL glyph runs in logical or visual order.
+        assert all(char in extracted for char in expected)
+    else:
+        assert expected in extracted
+    assert client.get('/api/reports/yearly?year=2024').json()['metrics'][0]['label'] == TRANSLATIONS['en']['report_metric_headcount']
+    assert client.get('/api/reports/yearly?year=2024&language=invalid').status_code == 422
+
+
+def test_request_language_is_nested_isolated_and_restored():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    previous = get_language()
+    barrier = Barrier(3)
+    def translate(language):
+        with language_context(language):
+            barrier.wait(timeout=5)
+            assert get_language() == language
+            with language_context('en'):
+                assert get_language() == 'en'
+            assert get_language() == language
+        return get_language()
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        assert list(pool.map(translate, ['en', 'hu', 'ar'])) == [previous] * 3
+    assert get_language() == previous
+
+
+@pytest.mark.parametrize('value', ['مرحبابالعالم' * 50, 'https://example.test/' + 'a' * 1000, 'Árvíztűrőtükörfúrógép' * 50])
+def test_export_wraps_long_identifiers_inside_drawn_column_width(value):
+    from src.services.audit_pdf import lines, line_width
+    rendered = list(lines(value, 80, 10))
+    assert len(rendered) > 1
+    assert all(line_width(line, 10) <= 80 for line in rendered)
 
 
 def test_dashboard_and_yearly_exports_hide_foreign_records(api):

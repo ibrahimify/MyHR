@@ -4,6 +4,50 @@ test.beforeEach(async ({ page }) => {
   await mockEmptyDirectory(page);
 });
 
+const ADMIN_ONLY_LINKS = ["Settings", "Audit log", "Import data"] as const;
+
+test("keeps privileged navigation hidden on session failure and recovers after retry", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/session", route => {
+    attempts += 1;
+    return attempts === 1
+      ? route.fulfill({ status: 503, json: { detail: "Temporarily unavailable" } })
+      : route.fulfill({ json: { organization_id: 1, role: "admin" } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("alert").filter({ hasText: "Navigation permissions could not be loaded." })).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  for (const label of ADMIN_ONLY_LINKS) {
+    await expect(navigation.getByRole("link", { name: label, exact: true })).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(navigation.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
+  await expect(page.getByText("Navigation permissions could not be loaded.")).toHaveCount(0);
+});
+
+test("shows admin-only navigation to an administrator", async ({ page }) => {
+  await mockSession(page, "admin");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  for (const label of ADMIN_ONLY_LINKS) {
+    await expect(navigation.getByRole("link", { name: label, exact: true })).toBeVisible();
+  }
+});
+
+test("hides admin-only navigation from an HR officer", async ({ page }) => {
+  await mockSession(page, "hr_officer");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(navigation.getByRole("link", { name: "Employees", exact: true })).toBeVisible();
+  for (const label of ADMIN_ONLY_LINKS) {
+    await expect(navigation.getByRole("link", { name: label, exact: true })).toHaveCount(0);
+  }
+});
+
 test("presents the MyHR workspace hierarchy on desktop", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -103,6 +147,12 @@ test("honors reduced motion preferences", async ({ page }) => {
     .evaluate((element) => getComputedStyle(element).transitionDuration);
   expect(Number.parseFloat(transitionDuration)).toBeLessThanOrEqual(0.001);
 });
+
+async function mockSession(page: Page, role: "admin" | "hr_officer") {
+  await page.route("**/api/session", (route) =>
+    route.fulfill({ json: { organization_id: 1, role } }),
+  );
+}
 
 async function mockEmptyDirectory(page: Page) {
   await page.route("**/api/employees?*", (route) =>

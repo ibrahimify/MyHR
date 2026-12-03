@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
+from src.core.i18n import language_context
 from app.context import OrganizationContext, get_authorized_session, get_organization_context
 from app.routers.recognition import _actor
 from src.database.connection import log_action
@@ -45,7 +46,7 @@ def events(response: Response, page: int = Query(default=1, ge=1, le=100000), pa
 
 
 @router.get("/export")
-def export(format: Literal["csv", "pdf"] = "csv", values: dict = Depends(filters), context=Depends(admin),
+def export(format: Literal["csv", "pdf"] = "csv", language: Literal["en", "hu", "ar"] = "en", values: dict = Depends(filters), context=Depends(admin),
            session: Session = Depends(get_authorized_session)):
     query = query_events(session, context.organization_id, **values)
     # One SELECT/cursor provides a consistent statement snapshot, excludes the
@@ -54,12 +55,13 @@ def export(format: Literal["csv", "pdf"] = "csv", values: dict = Depends(filters
     stream = SpooledTemporaryFile(max_size=1_000_000, mode="w+b")
     try:
         rows = query.yield_per(200)
-        count = write_csv(rows, stream) if format == "csv" else write_pdf(rows, stream, serialize)
+        with language_context(language):
+            count = write_csv(rows, stream) if format == "csv" else write_pdf(rows, stream, serialize)
         actor = _actor(session, context)
         log_action(session, action="audit.export" if format == "csv" else "audit.export_pdf",
                    organization_id=context.organization_id, performed_by_id=actor.user_id, target_table="audit_log",
                    description=f"Audit log exported to {format.upper()}: {count} events",
-                   after_value=json.dumps({"filters": values, "count": count, "format": format}, default=str))
+                   after_value=json.dumps({"filters": values, "count": count, "format": format, "language": language}, default=str))
         session.commit(); stream.seek(0)
     except BaseException:
         stream.close(); raise

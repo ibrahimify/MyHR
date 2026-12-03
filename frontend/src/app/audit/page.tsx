@@ -13,7 +13,7 @@ type Overview = { total: number; today: number; last_7: number; most_active: str
 export default function AuditPage() { return <RequireAuth><AuditWorkspace /></RequireAuth>; }
 
 function AuditWorkspace() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [params, setParams] = useState("");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Events | null>(null);
@@ -67,7 +67,7 @@ function AuditWorkspace() {
     if (downloading) return;
     setDownloading(true); setError("");
     try {
-      const blob = await apiDownload(`/api/audit/export?${params}&format=${format}`);
+      const blob = await apiDownload(`/api/audit/export?${params}&format=${format}&language=${language}`);
       const url = URL.createObjectURL(blob); const link = document.createElement("a");
       link.href = url; link.download = `myhr-audit.${format}`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Export failed."); }

@@ -105,9 +105,11 @@ def metadata(session, organization_id):
 
 
 def write_csv(rows, output):
+    from src.core.i18n import get_language, t
     stream = TextIOWrapper(output, encoding="utf-8-sig", newline="", write_through=True)
     writer = csv.writer(stream)
-    writer.writerow(["Timestamp", "User", "Action Code", "Target", "Details", "Category", "Before", "After"])
+    writer.writerow(["Timestamp", "User", "Action Code", "Target", "Details", "Category", "Before", "After"] if get_language() == "en" else
+                    [t(key) for key in ("timestamp", "user", "action", "target", "details", "category", "before", "after")])
     def safe(value):
         text = str(value or "")
         return "'" + text if text.startswith(("\t", "\r", "\n")) or text.lstrip().startswith(("=", "+", "-", "@")) else text

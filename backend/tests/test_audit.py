@@ -1,5 +1,6 @@
 """Audit boundary tests intentionally run without PostgreSQL RLS."""
 import json
+import pytest
 from datetime import datetime, timedelta
 from io import BytesIO
 
@@ -8,6 +9,27 @@ from tests.test_employees import api
 from app.context import OrganizationContext, get_organization_context
 from src.database.models import AuditLog
 from src.services.audit_service import snapshot
+from src.core.i18n import TRANSLATIONS
+
+
+@pytest.mark.parametrize('language', ['en', 'hu', 'ar'])
+def test_localized_audit_exports_preserve_codes_redaction_and_role_boundary(api, language):
+    client, factory = api
+    seed(factory)
+    csv = client.get(f'/api/audit/export?search=unsafe&language={language}')
+    assert csv.status_code == 200
+    assert TRANSLATIONS[language]['timestamp'] in csv.content.decode('utf-8-sig').splitlines()[0]
+    assert 'promotion_rule.update' in csv.text
+    assert 'SECRET' not in csv.text and 'FOREIGN-SECRET' not in csv.text
+    pdf = client.get(f'/api/audit/export?search=unsafe&format=pdf&language={language}')
+    assert pdf.status_code == 200
+    text = ''.join(p.extract_text() for p in PdfReader(BytesIO(pdf.content)).pages)
+    from src.services.audit_pdf import visual_line
+    assert all(char in text for char in visual_line(TRANSLATIONS[language]['export_audit_title']))
+    assert 'promotion_rule.update' in text and 'SECRET' not in text
+    assert client.get('/api/audit/export?language=invalid').status_code == 422
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 1, 'hr_officer')
+    assert client.get(f'/api/audit/export?language={language}&format=pdf').status_code == 403
 
 
 def seed(factory):

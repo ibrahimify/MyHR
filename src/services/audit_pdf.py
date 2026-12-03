@@ -7,6 +7,7 @@ from threading import Lock
 
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from src.core.i18n import t, is_rtl
 
 _font_lock = Lock()
 
@@ -67,14 +68,26 @@ def line_width(text, size):
 
 
 def lines(text, width, size):
-    # Bound layout work per line, including unbroken JSON/URLs. Shape after wrapping.
+    # Wrap logical words before shaping; bound even unbroken JSON/URLs to 100 chars.
     for paragraph in visible_text(text).split("\n"):
-        current = ""; used = 0
-        for char in paragraph:
-            char_width = pdfmetrics.stringWidth(char, font_for(char), size)
-            if current and (len(current) >= 100 or used + char_width > width):
-                yield visual_line(current); current = ""; used = 0
-            current += char; used += char_width
+        current = ""
+        for word in paragraph.split(" "):
+            candidate = f"{current} {word}" if current else word
+            if len(candidate) <= 100 and line_width(visual_line(candidate), size) <= width:
+                current = candidate
+                continue
+            if current:
+                yield visual_line(current)
+                current = ""
+            used = 0
+            for char in word:
+                char_width = pdfmetrics.stringWidth(char, font_for(char), size)
+                if current and (len(current) >= 100 or used + char_width > width):
+                    yield visual_line(current)
+                    current = ""
+                    used = 0
+                current += char
+                used += char_width
         yield visual_line(current)
 
 
@@ -87,29 +100,33 @@ def write_pdf(rows, stream, serialize):
 
     def footer():
         canvas.setFont("AuditLatin", 8)
-        canvas.drawString(margin, 24, f"MyHR audit log | UTC | Page {page}")
+        text = visual_line(t("export_audit_footer", page=page))
+        x = width-margin-line_width(text, 8) if is_rtl() else margin
+        for name, value in runs(text):
+            canvas.setFont(name, 8); canvas.drawString(x, 24, value)
+            x += pdfmetrics.stringWidth(value, name, 8)
 
     def draw(text, size=9):
         nonlocal y, page
         for line in lines(text, width-2*margin, size):
             if y < margin+16:
                 footer(); canvas.showPage(); page += 1; y = height-margin
-            x = margin
+            x = width-margin-line_width(line, size) if is_rtl() else margin
             for name, value in runs(line):
                 canvas.setFont(name, size); canvas.drawString(x, y, value)
                 x += pdfmetrics.stringWidth(value, name, size)
             y -= size*1.6
 
-    fonts(); draw("MyHR audit log", 17)
-    draw("Embedded Latin, Arabic and CJK fonts. Unsupported characters appear as [U+XXXX].", 8)
+    fonts(); draw(t("export_audit_title"), 17)
+    draw(t("export_font_note"), 8)
     for row in rows:
         item = serialize(row, True); count += 1; y -= 8
         draw(f'{item["timestamp"]} | {item["actor"]} | {item["action"]}', 10)
-        for label, value in (("Target", f'{item["target_table"]} #{item["target_id"]}'),
-                             ("Details", item["description"]),
-                             ("Before", json.dumps(item["before"], ensure_ascii=False)),
-                             ("After", json.dumps(item["after"], ensure_ascii=False))):
+        for label, value in ((t("target"), f'{item["target_table"]} #{item["target_id"]}'),
+                             (t("details"), item["description"]),
+                             (t("before"), json.dumps(item["before"], ensure_ascii=False)),
+                             (t("after"), json.dumps(item["after"], ensure_ascii=False))):
             draw(f"{label}: {value}")
-    if not count: draw("No matching events.")
+    if not count: draw(t("export_no_events"))
     footer(); canvas.save()
     return count
