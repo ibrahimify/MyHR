@@ -8,6 +8,10 @@ type Theme = "light" | "dark";
 
 function initialTheme(): Theme {
   if (typeof window === "undefined") return "light";
+  try {
+    const saved = window.localStorage.getItem("myhr-theme");
+    if (saved === "light" || saved === "dark") return saved;
+  } catch { /* The toggle still works when browser storage is unavailable. */ }
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
@@ -25,6 +29,7 @@ export function ThemeToggle() {
   function selectTheme(nextTheme: Theme) {
     setTheme(nextTheme);
     document.documentElement.dataset.theme = nextTheme;
+    try { window.localStorage.setItem("myhr-theme", nextTheme); } catch { /* Session-only fallback. */ }
   }
 
   return (
