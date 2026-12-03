@@ -45,17 +45,17 @@ const navigationGroups = [
     label: "Compliance",
     items: [
       { label: "Sanctions", icon: TriangleAlert, href: "/sanctions" },
-      { label: "Audit log", icon: ClipboardList, href: "/audit" },
+      { label: "Audit log", icon: ClipboardList, href: "/audit", adminOnly: true },
     ],
   },
   {
     label: "Data",
-    items: [{ label: "Import data", icon: CloudUpload, href: "/imports" }],
+    items: [{ label: "Import data", icon: CloudUpload, href: "/imports", adminOnly: true }],
   },
   {
     label: "System",
     items: [
-      { label: "Settings", icon: Settings, href: "/settings" },
+      { label: "Settings", icon: Settings, href: "/settings", adminOnly: true },
       { label: "My account", icon: UsersRound, href: "/account" },
     ],
   },
@@ -71,6 +71,7 @@ export function AppShell({
   const { user, signOut } = useAuth();
   const { t } = useLanguage();
   const [branding, setBranding] = useState({ name: "MyHR", subtitle: "Employee Management" });
+  const [role, setRole] = useState<string | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarBodyRef = useRef<HTMLDivElement>(null);
@@ -80,6 +81,14 @@ export function AppShell({
     const refresh = () => { void apiRequest<{ name: string; subtitle: string }>("/api/settings/branding", { signal: controller.signal }).then(value => { if (!controller.signal.aborted) setBranding(value); }).catch(() => {}); };
     refresh(); window.addEventListener("myhr-branding-changed", refresh);
     return () => { controller.abort(); window.removeEventListener("myhr-branding-changed", refresh); };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void apiRequest<{ organization_id: number; role: string }>("/api/session", { signal: controller.signal })
+      .then((value) => { if (!controller.signal.aborted) setRole(value.role); })
+      .catch(() => {});
+    return () => { controller.abort(); };
   }, []);
 
   useEffect(() => {
@@ -147,10 +156,13 @@ export function AppShell({
           ref={sidebarBodyRef}
         >
           <nav aria-label={t("Main navigation")}>
-            {navigationGroups.map((group) => (
+            {navigationGroups.map((group) => {
+              const items = group.items.filter((item) => !("adminOnly" in item && item.adminOnly) || role === "admin");
+              if (items.length === 0) return null;
+              return (
               <div className="nav-group" key={group.label}>
                 <div className="nav-section-heading"><span>{t(group.label)}</span><i /></div>
-                {group.items.map((item) => {
+                {items.map((item) => {
                   const Icon = item.icon;
                   return "href" in item && item.href ? (
                     <Link
@@ -175,7 +187,8 @@ export function AppShell({
                   );
                 })}
               </div>
-            ))}
+              );
+            })}
           </nav>
           <div className="sidebar-footer">
             <div className="identity-card">
