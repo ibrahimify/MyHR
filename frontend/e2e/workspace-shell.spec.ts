@@ -72,7 +72,7 @@ test("presents the MyHR workspace hierarchy on desktop", async ({ page }, testIn
   }
 });
 
-test("starts light, switches theme and resets to light on reload", async ({ page }, testInfo) => {
+test("starts light and preserves the selected theme through navigation and reload", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -91,10 +91,13 @@ test("starts light, switches theme and resets to light on reload", async ({ page
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Dashboard" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await page.getByRole("button", { name: "Use light theme" }).focus();
   await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Use light theme" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
