@@ -137,7 +137,14 @@ supports light and dark themes plus English, Hungarian, and Arabic interfaces.
 | `master` | Project Laboratory submission |
 | `thesis` | Verified standalone HR application |
 | `research` | Research pipeline, working application, and final experiment |
-| `web` | Paused web-port scaffold |
+| `web` | Hosted Next.js/FastAPI web platform sharing the Python business services |
+
+The hosted web platform is available at its
+[welcome page](https://project-lw3ef.vercel.app/welcome) and
+[dashboard](https://project-lw3ef.vercel.app/dashboard). Hosted preview data is
+synthetic and signing in requires an existing authorized MyHR account email and
+password; no credentials are published. The hosted platform is a separate
+application interface and does not run or expose the frozen research holdout.
 
 Academic project, 2025-2026. Licensing status is documented in
 [docs/LICENSING_AND_IP.md](docs/LICENSING_AND_IP.md). Citation metadata is in
