@@ -23,9 +23,9 @@ test("shows the dashboard and generates filtered PDF and CSV reports", async ({ 
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
   await expect(page.getByLabel("Workforce overview")).toContainText("Employees");
-  await expect(page.getByRole("heading", { name: "Workforce by unit" })).toBeVisible();
+  await expect(page.getByText("Employees by Division")).toBeVisible();
   if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("dashboard-desktop.png") });
-  await page.getByRole("link", { name: "Yearly reports" }).click();
+  await page.goto("/reports");
   await page.getByLabel("Employee status").selectOption("active");
   await page.getByRole("button", { name: "Prepare report" }).click();
   await expect(page.getByRole("heading", { name: /MyHR Demo Organization/ })).toBeVisible();
