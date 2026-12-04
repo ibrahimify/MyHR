@@ -1,217 +1,163 @@
-# MyHR Web Platform
+# MyHR
 
 [![Web CI](https://github.com/ibrahimify/MyHR/actions/workflows/web-ci.yml/badge.svg?branch=web)](https://github.com/ibrahimify/MyHR/actions/workflows/web-ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688.svg)](https://fastapi.tiangolo.com/)
 
-This is the `web` development branch of MyHR. It is extending the verified
-PySide6 desktop application into a tenant-ready web platform without replacing
-or weakening the existing desktop product.
+MyHR is a human resources application developed at the Budapest University of
+Technology and Economics. Its PySide6 desktop application and Next.js/FastAPI
+web platform share Python business services and SQLAlchemy models.
 
-The web platform uses a Next.js frontend, a FastAPI backend, shared SQLAlchemy
-models and business services, and Supabase Postgres. The desktop application
-continues to use local SQLite and remains independently runnable.
+[Web preview](https://project-lw3ef.vercel.app/welcome) ·
+[Windows preview](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01) ·
+[Acceptance matrix](docs/WEB_PARITY_ACCEPTANCE_2026-12-03.md)
 
-> **Public preview:** [Open MyHR](https://project-lw3ef.vercel.app/welcome).
-> The demonstration organization contains clearly labelled synthetic employees.
-> The Windows download is an [unsigned preview installer](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01).
-> The free backend can sleep; import recovery after interruption remains unverified.
+The public demonstration uses synthetic employees. Hosted access requires an
+authorized account. The Windows preview installer is unsigned.
 
-## Project status
+## Release status
 
-| Area | Status | Evidence |
-| --- | --- | --- |
-| Desktop application | Working baseline | `python main.py` and the desktop test suite |
-| FastAPI backend | Public preview | Tenant-scoped APIs, validation, audit logging and tests |
-| Next.js frontend | Public preview | Responsive employee, reporting, administration and other workspaces |
-| Tenant-ready schema | Deployed | Organization scope, tenant uniqueness and hosted PostgreSQL migration head verified |
-| Database migrations | Verified | SQLite migration tests, PostgreSQL rendering and hosted migration completed |
-| Supabase deployment | Auth/database verified | Signed-in mutations, tenant isolation, audit entries and synthetic cleanup passed |
-| Web authentication and RLS | Implemented and linked | JWT verification, administrator profile mapping, login UI and 14 RLS policies |
-| Public hosting | Preview | Vercel frontend and Render free backend deploy from `web` |
+Implemented workflows include employee records and five profile tabs,
+organization hierarchy, titles and progression rules, promotions and increments,
+performance reviews, commendations and sanctions, reporting, imports, audit,
+settings and user administration. English, Hungarian and Arabic are supported,
+including localized CSV/PDF exports and Arabic direction/font handling.
+Light and dark theme preferences persist across browser reloads.
 
-Authenticated access was verified against the hosted frontend and backend.
-This preview is not a production reliability or security certification; see
-[deployment verification and limits](docs/WEB_PREVIEW_DEPLOYMENT.md).
+Application checkpoint `958f17bf5bd287b91ce6646530b526e59a315fc1` matched both
+public services. Its [merged CI](https://github.com/ibrahimify/MyHR/actions/runs/47076223824)
+passed **333 desktop, 216 backend, 79 browser and 6 authentication checks**,
+plus build, lint, dependency audit and translation-catalog checks. The acceptance
+matrix identifies each live test's exact revision and environment.
 
-## Architecture
+Four acceptance gates remain open: native desktop interaction, isolated hosted
+worker termination/idle-sleep recovery, configured operator access, and fresh
+hosted signup/email confirmation. Local recovery and hosted browser reconnect
+pass but do not establish hosted process recovery. The preview supports a
+supervised demonstration of verified workflows; full parity and `web-v1.0`
+remain pending. See the [current handoff](docs/WEB_RELEASE_READINESS_2026-12-04.md).
 
-```text
-                         MyHR monorepo
+## Architecture and layout
 
-  Desktop client                               Web client
-  PySide6                                      Next.js + TypeScript
-      |                                              |
-      |                                              v
-      |                                        FastAPI backend
-      |                                              |
-      +---------- shared models and services --------+
-                         |
-              +----------+----------+
-              |                     |
-          SQLite local         Supabase Postgres
-          desktop data         tenant-ready web data
-```
+Desktop widgets and web components are separate interfaces. Shared services
+implement business rules. Desktop data uses local SQLite; hosted data uses
+PostgreSQL and Supabase Auth. FastAPI resolves organization and permissions;
+hiding a control is not an authorization boundary.
 
-The web backend imports the existing `src/database` and `src/services`
-packages. Business rules are not being copied into a second implementation.
-Desktop UI code under `src/ui` remains separate from the Next.js frontend.
+| Directory | Purpose |
+| --- | --- |
+| `src/ui/` | PySide6 desktop interface |
+| `src/database/`, `src/services/` | Shared models and business services |
+| `backend/` | FastAPI, Alembic migrations and API tests |
+| `frontend/` | Next.js, TypeScript and Playwright tests |
+| `tests/`, `docs/` | Shared regression tests and engineering evidence |
 
-## Repository layout
+## Local development
 
-```text
-backend/                  FastAPI application, Alembic and backend tests
-frontend/                 Next.js App Router application
-src/database/             Shared SQLAlchemy models and desktop database logic
-src/services/             Shared policy, reporting and research services
-src/ui/                   Existing PySide6 desktop interface
-tests/                    Desktop and shared-service regression tests
-docs/WEB_PORT_HANDOVER.md Current engineering checkpoint and roadmap
-```
+Use Python 3.12 and Node.js 20, matching CI. Start at the repository root.
+Keep private environment files and databases untracked. Never run web migrations
+against desktop `myhr.db`.
 
-## Quick start
-
-### Desktop application
+### Desktop
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python main.py
 ```
 
-The local demonstration accounts are only for the offline SQLite application:
-
-- Admin: `admin` / `admin123`
-- HR officer: `hr_officer` / `hr123`
-
-These credentials must never be deployed to the web platform.
+Offline demonstration accounts are `admin` / `admin123` and
+`hr_officer` / `hr123`. They do not authenticate to the hosted platform.
 
 ### Backend
 
+Use the activated Python environment in a separate terminal:
+
 ```powershell
-cd backend
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r backend/requirements.txt
+New-Item -ItemType Directory -Force .scratch | Out-Null
+Set-Location backend
 $env:MYHR_DATABASE_URL = "sqlite:///../.scratch/web-local.db"
 $env:MYHR_AUTH_MODE = "local"
 alembic upgrade head
 python -m scripts.seed_local_demo --database-url sqlite:///../.scratch/web-local.db
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/health`. The isolated `.scratch/web-local.db`
-database keeps web migration work away from the desktop application's data.
-Do not run Alembic against the repository `myhr.db`.
-
-For Postgres, create an untracked `backend/.env` file:
-
-```dotenv
-MYHR_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/postgres
-MYHR_AUTH_MODE=supabase
-MYHR_SUPABASE_URL=https://your-project.supabase.co
-```
-
-Never commit that file or paste credentials into issues or pull requests.
+The seed command creates synthetic records in a disposable SQLite database.
+Health endpoint: `http://127.0.0.1:8000/health`.
 
 ### Frontend
 
+In another terminal, starting from the repository root:
+
 ```powershell
-cd frontend
+Set-Location frontend
 npm ci
+$env:NEXT_PUBLIC_API_URL = "http://127.0.0.1:8000"
 $env:NEXT_PUBLIC_AUTH_MODE = "local"
 npm run dev
 ```
 
-Copy `frontend/.env.example` to an untracked `.env.local` and set the project
-URL and publishable key. Local mode remains available for disposable browser
-tests; hosted mode requires an Auth user linked to an active MyHR profile.
+Open `http://localhost:3000`. Never enable local authentication on public hosting.
+For hosted settings, use [backend/.env.example](backend/.env.example) and
+[frontend/.env.example](frontend/.env.example). Hosted operation requires an Auth
+user linked to an active MyHR profile. Only the publishable key belongs in the
+browser. See [deployment guidance](docs/WEB_PREVIEW_DEPLOYMENT.md).
 
 ## Verification
 
-Run checks from their documented working directories:
+The [CI workflow](.github/workflows/web-ci.yml) defines required checks.
+In an activated Python environment:
 
 ```powershell
-# Repository root: desktop and shared services
+# Repository root
+python -m pip install -r requirements.txt -r requirements-research.txt -r backend/requirements.txt
 python -m pytest tests -q
+python scripts/export_web_desktop_messages.py --check
 
-# Backend
-cd backend
+Set-Location backend
 python -m pytest -q
 
-# Frontend
-cd ..\frontend
+Set-Location ../frontend
+npm ci
+npm audit --omit=dev
+node --test scripts/verify-preview.test.mjs
+npm run lint
 npm run build
 npm run test:e2e
+npx playwright test --config playwright.welcome-auth.config.ts
 ```
 
-Verified at the authenticated hosted checkpoint:
+Install Chromium with `npx playwright install chromium` before the first browser
+run. Browser tests start their own frontend/API and disposable database. On
+headless Linux, set `QT_QPA_PLATFORM=offscreen` for Qt tests. Installing research
+dependencies for shared tests does not authorize research experiments.
+Local checks alone are not hosted acceptance.
 
-- Desktop and shared suite: 332 tests passed (453.20 seconds).
-- Backend suite: 50 tests passed.
-- Frontend lint and production build: passed.
-- Browser suite: 16 tests passed; 2 focused employee-choice regression checks
-  passed. The suite covers employee, organization structure
-  and job-title workflows, loading and failure states, request races, shared
-  navigation, theme persistence, keyboard behavior and mobile layout against
-  a disposable migrated database.
-- Hosted integration: signed-in employee, organization and title mutations,
-  tenant isolation, eight committed audit entries and zero-residue synthetic
-  cleanup passed. See [verification evidence](docs/WEB_HOSTED_VERIFICATION.md).
-- GitHub Web CI: checked on the milestone pull request before merge.
+## Security and research boundaries
 
-## Tenancy and security
+- FastAPI verifies identity and resolves organization and role from a server-owned
+  profile. Tenant-scoped queries and PostgreSQL RLS protect organization data.
+- HR work details and administrator-only private fields/actions have API permissions.
+  Platform operators use a separate access gate.
+- Employee reference counters are monotonic. Test cleanup preserves existing
+  employees and counters.
+- Anomaly results support human review and never trigger personnel decisions.
+  The research holdout and protocol remain outside release engineering.
 
-- Every tenant-owned business table has an `organization_id` foreign key.
-- Human-readable employee, commendation and sanction references use atomic,
-  organization-scoped counters.
-- Usernames and configurable titles are unique within an organization.
-- `superadmin` is reserved for the future platform administration surface.
-- Supabase Auth owns web identity; desktop SHA-256 seed credentials are not
-  valid web authentication.
-- FastAPI resolves organization and role from a server-owned profile after JWT
-  verification. Client-supplied tenant identifiers are ignored.
-- Tenant transactions assume a restricted PostgreSQL role. Fourteen RLS
-  policies were verified with a rollback-only cross-tenant probe.
-- Anomaly results remain advisory and cannot trigger personnel changes.
-- The research holdout remains locked and is outside the web-port workflow.
+Read [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
+[Licensing and IP](docs/LICENSING_AND_IP.md). No open-source license is selected.
 
-See [SECURITY.md](SECURITY.md) for reporting guidance. No open-source license
-has been selected; see [Licensing and IP](docs/LICENSING_AND_IP.md).
-
-## Roadmap
-
-1. Extend shared services and API endpoints to commendations and sanctions.
-2. Add promotions, audit, import, settings and advisory anomaly workflows.
-3. Add the public product page and deployment configuration.
-4. Package the desktop application as a Windows installer.
-5. Complete parity, security and accessibility verification.
-
-Milestones:
-
-- `web-v0.1`: monorepo and CI scaffold, complete.
-- `web-v0.2`: signed-in hosted Supabase integration verified; tag gated on green
-  merged Web CI.
-- `web-v1.0`: feature parity, public entry point and deployable releases.
-
-## Branches
+## Branches and evidence
 
 | Branch | Purpose |
 | --- | --- |
 | `master` | Preserved Project Laboratory submission |
-| `thesis` | Verified standalone desktop application |
-| `research` | TDK research implementation and submitted evidence |
-| `web` | Web platform development, this branch |
+| `thesis` | Standalone desktop baseline |
+| `research` | Research implementation and submitted evidence |
+| `web` | Hosted platform and parity work |
 
-The research manuscript and evidence remain available on `research` and at the
-immutable `tdk-2026-submission` tag. Web work must not rewrite those records.
-
-## Contribution boundaries
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. Keep commits
-small, preserve the desktop test suite, add migration tests for schema changes,
-and never commit environment files, local planning files, generated databases
-or credentials.
-
-MyHR is an academic software project by Muhammad Ibrahim Shoeb at the Budapest
-University of Technology and Economics.
+The immutable `tdk-2026-submission` tag preserves submitted research evidence.
+The acceptance matrix records workflow status, test provenance and cleanup.
+Private screenshots and export proofs are excluded from Git; their release
+checkout index is `.scratch/parity-2026-12-03/INDEX.md`.
