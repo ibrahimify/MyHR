@@ -1,0 +1,80 @@
+/* Full-width employee directory and profile layouts. */
+
+/* When a profile is open, the directory becomes a single full-width column. */
+.directory-layout.profile-open {
+  grid-template-columns: 1fr;
+}
+.directory-layout { grid-template-columns: minmax(0, 1fr); }
+.directory-layout.profile-open .detail-region {
+  width: 100%;
+}
+
+.back-to-employees {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* Full-width 8-column employee table. */
+.employee-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+.employee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.employee-table thead th {
+  text-align: start;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.employee-table tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+.employee-table tbody tr:hover {
+  background: var(--surface-muted, rgba(127, 127, 127, 0.06));
+}
+.employee-table tbody tr.selected {
+  background: var(--surface-muted, rgba(127, 127, 127, 0.1));
+}
+.employee-actions-col {
+  text-align: end;
+  white-space: nowrap;
+}
+.employee-row-actions {
+  display: inline-flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.level-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+:root[data-theme="dark"] .level-badge {
+  background: rgba(96, 165, 250, 0.16);
+  color: #60a5fa;
+}
+
+/* Keep numeric/ID/email columns left-to-right even in RTL. */
+[dir="rtl"] .employee-table tbody td:first-child,
+[dir="rtl"] .employee-table tbody td:nth-child(3) {
+  direction: ltr;
+  text-align: right;
+}

@@ -56,6 +56,10 @@ const messages: Messages = {
   "Reports": { hu: "Jelentések", ar: "التقارير" },
   "My account": { hu: "Saját fiók", ar: "حسابي" },
   "Sign out": { hu: "Kijelentkezés", ar: "تسجيل الخروج" },
+  "Logout": { hu: "Kijelentkezés", ar: "تسجيل الخروج" },
+  "Employee Management": { hu: "Munkavállalói nyilvántartás", ar: "إدارة الموظفين" },
+  "Username": { hu: "Felhasználónév", ar: "اسم المستخدم" },
+  "Enter your username": { hu: "Adja meg a felhasználónevet", ar: "أدخل اسم المستخدم" },
   "Use light theme": { hu: "Világos téma használata", ar: "استخدام المظهر الفاتح" },
   "Use dark theme": { hu: "Sötét téma használata", ar: "استخدام المظهر الداكن" },
   "Color theme": { hu: "Színtéma", ar: "مظهر الألوان" },
@@ -125,10 +129,10 @@ export function useLanguage() {
   return context;
 }
 
-export function LanguageSelect() {
+export function LanguageSelect({ compact = false }: { compact?: boolean }) {
   const { language, selectLanguage, t } = useLanguage();
-  return <div className="language-select"><label>{t("Language")}
-    <select value={language} onChange={event => selectLanguage(event.target.value as Language)}>
+  return <div className={`language-select${compact ? " language-select-compact" : ""}`}><label><span>{t("Language")}</span>
+    <select aria-label={t("Language")} value={language} onChange={event => selectLanguage(event.target.value as Language)}>
       <option value="en" lang="en">English</option><option value="hu" lang="hu">Magyar</option><option value="ar" lang="ar">العربية</option>
-    </select></label>{language !== "en" && <small>{t("Some content remains in English.")}</small>}</div>;
+    </select></label>{!compact && language !== "en" && <small>{t("Some content remains in English.")}</small>}</div>;
 }

@@ -1,51 +1,226 @@
 {
-  "Other": {"hu":"Egyéb","ar":"أخرى"},
-  "Saving": {"hu":"Mentés","ar":"جارٍ الحفظ"},
-  "Title": {"hu":"Beosztás","ar":"المسمى الوظيفي"},
-  "Employee record": {"hu":"Munkavállalói nyilvántartás","ar":"سجل الموظف"},
-  "Edit employee": {"hu":"Munkavállaló szerkesztése","ar":"تعديل الموظف"},
-  "Required fields are marked with an asterisk.": {"hu":"A kötelező mezőket csillag jelöli.","ar":"الحقول المطلوبة مميزة بعلامة النجمة."},
-  "Identity": {"hu":"Személyazonosság","ar":"الهوية"},
-  "Employment": {"hu":"Foglalkoztatás","ar":"التوظيف"},
-  "Close form": {"hu":"Űrlap bezárása","ar":"إغلاق النموذج"},
-  "Reference choices could not be loaded.": {"hu":"A választható értékek nem tölthetők be.","ar":"تعذر تحميل الخيارات المرجعية."},
-  "The employee could not be saved.": {"hu":"A munkavállaló mentése nem sikerült.","ar":"تعذر حفظ الموظف."},
-  "Loading choices": {"hu":"Választási lehetőségek betöltése","ar":"جارٍ تحميل الخيارات"},
-  "Select a value": {"hu":"Válasszon egy értéket","ar":"اختر قيمة"},
-  "People": {"hu":"Személyek","ar":"الأفراد"},
-  "Manage employee records, assignments, and work details.": {"hu":"Munkavállalói adatok, hozzárendelések és munkaadatok kezelése.","ar":"إدارة سجلات الموظفين وتكليفاتهم وتفاصيل العمل."},
-  "Your organization is resolved from the signed-in account": {"hu":"A szervezetet a bejelentkezett fiók határozza meg","ar":"تُحدد مؤسستك من الحساب المسجل"},
-  "Secure workspace": {"hu":"Biztonságos munkaterület","ar":"مساحة عمل آمنة"},
-  "Employee directory": {"hu":"Munkavállalói névjegyzék","ar":"دليل الموظفين"},
-  "Search the organization and inspect one record at a time.": {"hu":"Keresés a szervezetben és az egyes nyilvántartások megtekintése.","ar":"ابحث في المؤسسة واستعرض سجلًا واحدًا في كل مرة."},
-  "{count} records": {"hu":"{count} rekord","ar":"عدد السجلات: {count}"},
-  "Search employees": {"hu":"Munkavállalók keresése","ar":"البحث عن الموظفين"},
-  "Search name, ID or position": {"hu":"Keresés név, azonosító vagy munkakör szerint","ar":"ابحث بالاسم أو المعرّف أو الوظيفة"},
-  "All statuses": {"hu":"Minden állapot","ar":"جميع الحالات"},
-  "Directory": {"hu":"Névjegyzék","ar":"الدليل"},
-  "Loading records": {"hu":"Rekordok betöltése","ar":"جارٍ تحميل السجلات"},
-  "{count} employee": {"hu":"{count} munkavállaló","ar":"عدد الموظفين: {count}"},
-  "{count} employees": {"hu":"{count} munkavállaló","ar":"عدد الموظفين: {count}"},
-  "Refresh employees": {"hu":"Munkavállalók frissítése","ar":"تحديث الموظفين"},
-  "Directory unavailable": {"hu":"A névjegyzék nem érhető el","ar":"الدليل غير متاح"},
-  "No matching employees": {"hu":"Nincs megfelelő munkavállaló","ar":"لا يوجد موظفون مطابقون"},
-  "No employees yet": {"hu":"Még nincsenek munkavállalók","ar":"لا يوجد موظفون بعد"},
-  "Adjust the search or status filter.": {"hu":"Módosítsa a keresést vagy az állapotszűrőt.","ar":"عدّل البحث أو عامل تصفية الحالة."},
-  "Add the first employee to this organization.": {"hu":"Adja hozzá a szervezet első munkavállalóját.","ar":"أضف أول موظف إلى هذه المؤسسة."},
-  "Clear filters": {"hu":"Szűrők törlése","ar":"مسح عوامل التصفية"},
-  "Position not set": {"hu":"Nincs megadott munkakör","ar":"الوظيفة غير محددة"},
-  "Page {page} of {pages}": {"hu":"{page}. oldal, összesen {pages}","ar":"الصفحة {page} من {pages}"},
-  "Previous page": {"hu":"Előző oldal","ar":"الصفحة السابقة"},
-  "Next page": {"hu":"Következő oldal","ar":"الصفحة التالية"},
-  "Record unavailable": {"hu":"A rekord nem érhető el","ar":"السجل غير متاح"},
-  "Select an employee": {"hu":"Válasszon munkavállalót","ar":"اختر موظفًا"},
-  "Choose a record from the directory to inspect its work details.": {"hu":"Válasszon rekordot a névjegyzékből a munkaadatok megtekintéséhez.","ar":"اختر سجلًا من الدليل لعرض تفاصيل العمل."},
-  "Organization access is resolved from your verified account.": {"hu":"A szervezeti hozzáférést az ellenőrzött fiókja határozza meg.","ar":"يُحدد الوصول إلى المؤسسة من حسابك الموثّق."},
-  "Local development uses isolated demonstration data.": {"hu":"A helyi fejlesztés elkülönített bemutatóadatokat használ.","ar":"يستخدم التطوير المحلي بيانات توضيحية معزولة."},
-  "{name} was added.": {"hu":"{name} hozzáadva.","ar":"تمت إضافة {name}."},
-  "{name} was updated.": {"hu":"{name} frissítve.","ar":"تم تحديث {name}."},
-  "Loading employees": {"hu":"Munkavállalók betöltése","ar":"جارٍ تحميل الموظفين"},
-  "Loading employee details": {"hu":"Munkavállalói adatok betöltése","ar":"جارٍ تحميل تفاصيل الموظف"},
-  "Employees could not be loaded.": {"hu":"A munkavállalók betöltése nem sikerült.","ar":"تعذر تحميل الموظفين."},
-  "Employee details could not be loaded.": {"hu":"A munkavállaló adatainak betöltése nem sikerült.","ar":"تعذر تحميل تفاصيل الموظف."}
+  "Other": {
+    "hu": "Egyéb",
+    "ar": "أخرى"
+  },
+  "Saving": {
+    "hu": "Mentés",
+    "ar": "جارٍ الحفظ"
+  },
+  "Title": {
+    "hu": "Beosztás",
+    "ar": "المسمى الوظيفي"
+  },
+  "Employee record": {
+    "hu": "Munkavállalói nyilvántartás",
+    "ar": "سجل الموظف"
+  },
+  "Edit employee": {
+    "hu": "Munkavállaló szerkesztése",
+    "ar": "تعديل الموظف"
+  },
+  "Required fields are marked with an asterisk.": {
+    "hu": "A kötelező mezőket csillag jelöli.",
+    "ar": "الحقول المطلوبة مميزة بعلامة النجمة."
+  },
+  "Identity": {
+    "hu": "Személyazonosság",
+    "ar": "الهوية"
+  },
+  "Employment": {
+    "hu": "Foglalkoztatás",
+    "ar": "التوظيف"
+  },
+  "Close form": {
+    "hu": "Űrlap bezárása",
+    "ar": "إغلاق النموذج"
+  },
+  "Reference choices could not be loaded.": {
+    "hu": "A választható értékek nem tölthetők be.",
+    "ar": "تعذر تحميل الخيارات المرجعية."
+  },
+  "The employee could not be saved.": {
+    "hu": "A munkavállaló mentése nem sikerült.",
+    "ar": "تعذر حفظ الموظف."
+  },
+  "Loading choices": {
+    "hu": "Választási lehetőségek betöltése",
+    "ar": "جارٍ تحميل الخيارات"
+  },
+  "Select a value": {
+    "hu": "Válasszon egy értéket",
+    "ar": "اختر قيمة"
+  },
+  "People": {
+    "hu": "Személyek",
+    "ar": "الأفراد"
+  },
+  "Manage employee records, assignments, and work details.": {
+    "hu": "Munkavállalói adatok, hozzárendelések és munkaadatok kezelése.",
+    "ar": "إدارة سجلات الموظفين وتكليفاتهم وتفاصيل العمل."
+  },
+  "Your organization is resolved from the signed-in account": {
+    "hu": "A szervezetet a bejelentkezett fiók határozza meg",
+    "ar": "تُحدد مؤسستك من الحساب المسجل"
+  },
+  "Secure workspace": {
+    "hu": "Biztonságos munkaterület",
+    "ar": "مساحة عمل آمنة"
+  },
+  "Employee directory": {
+    "hu": "Munkavállalói névjegyzék",
+    "ar": "دليل الموظفين"
+  },
+  "Search the organization and inspect one record at a time.": {
+    "hu": "Keresés a szervezetben és az egyes nyilvántartások megtekintése.",
+    "ar": "ابحث في المؤسسة واستعرض سجلًا واحدًا في كل مرة."
+  },
+  "{count} records": {
+    "hu": "{count} rekord",
+    "ar": "عدد السجلات: {count}"
+  },
+  "Search employees": {
+    "hu": "Munkavállalók keresése",
+    "ar": "البحث عن الموظفين"
+  },
+  "Search name, ID or position": {
+    "hu": "Keresés név, azonosító vagy munkakör szerint",
+    "ar": "ابحث بالاسم أو المعرّف أو الوظيفة"
+  },
+  "All statuses": {
+    "hu": "Minden állapot",
+    "ar": "جميع الحالات"
+  },
+  "Directory": {
+    "hu": "Névjegyzék",
+    "ar": "الدليل"
+  },
+  "Loading records": {
+    "hu": "Rekordok betöltése",
+    "ar": "جارٍ تحميل السجلات"
+  },
+  "{count} employee": {
+    "hu": "{count} munkavállaló",
+    "ar": "عدد الموظفين: {count}"
+  },
+  "{count} employees": {
+    "hu": "{count} munkavállaló",
+    "ar": "عدد الموظفين: {count}"
+  },
+  "Refresh employees": {
+    "hu": "Munkavállalók frissítése",
+    "ar": "تحديث الموظفين"
+  },
+  "Directory unavailable": {
+    "hu": "A névjegyzék nem érhető el",
+    "ar": "الدليل غير متاح"
+  },
+  "No matching employees": {
+    "hu": "Nincs megfelelő munkavállaló",
+    "ar": "لا يوجد موظفون مطابقون"
+  },
+  "No employees yet": {
+    "hu": "Még nincsenek munkavállalók",
+    "ar": "لا يوجد موظفون بعد"
+  },
+  "Adjust the search or status filter.": {
+    "hu": "Módosítsa a keresést vagy az állapotszűrőt.",
+    "ar": "عدّل البحث أو عامل تصفية الحالة."
+  },
+  "Add the first employee to this organization.": {
+    "hu": "Adja hozzá a szervezet első munkavállalóját.",
+    "ar": "أضف أول موظف إلى هذه المؤسسة."
+  },
+  "Clear filters": {
+    "hu": "Szűrők törlése",
+    "ar": "مسح عوامل التصفية"
+  },
+  "Position not set": {
+    "hu": "Nincs megadott munkakör",
+    "ar": "الوظيفة غير محددة"
+  },
+  "Page {page} of {pages}": {
+    "hu": "{page}. oldal, összesen {pages}",
+    "ar": "الصفحة {page} من {pages}"
+  },
+  "Previous page": {
+    "hu": "Előző oldal",
+    "ar": "الصفحة السابقة"
+  },
+  "Next page": {
+    "hu": "Következő oldal",
+    "ar": "الصفحة التالية"
+  },
+  "Record unavailable": {
+    "hu": "A rekord nem érhető el",
+    "ar": "السجل غير متاح"
+  },
+  "Select an employee": {
+    "hu": "Válasszon munkavállalót",
+    "ar": "اختر موظفًا"
+  },
+  "Choose a record from the directory to inspect its work details.": {
+    "hu": "Válasszon rekordot a névjegyzékből a munkaadatok megtekintéséhez.",
+    "ar": "اختر سجلًا من الدليل لعرض تفاصيل العمل."
+  },
+  "Organization access is resolved from your verified account.": {
+    "hu": "A szervezeti hozzáférést az ellenőrzött fiókja határozza meg.",
+    "ar": "يُحدد الوصول إلى المؤسسة من حسابك الموثّق."
+  },
+  "Local development uses isolated demonstration data.": {
+    "hu": "A helyi fejlesztés elkülönített bemutatóadatokat használ.",
+    "ar": "يستخدم التطوير المحلي بيانات توضيحية معزولة."
+  },
+  "{name} was added.": {
+    "hu": "{name} hozzáadva.",
+    "ar": "تمت إضافة {name}."
+  },
+  "{name} was updated.": {
+    "hu": "{name} frissítve.",
+    "ar": "تم تحديث {name}."
+  },
+  "Loading employees": {
+    "hu": "Munkavállalók betöltése",
+    "ar": "جارٍ تحميل الموظفين"
+  },
+  "Loading employee details": {
+    "hu": "Munkavállalói adatok betöltése",
+    "ar": "جارٍ تحميل تفاصيل الموظف"
+  },
+  "Employees could not be loaded.": {
+    "hu": "A munkavállalók betöltése nem sikerült.",
+    "ar": "تعذر تحميل الموظفين."
+  },
+  "Employee details could not be loaded.": {
+    "hu": "A munkavállaló adatainak betöltése nem sikerült.",
+    "ar": "تعذر تحميل تفاصيل الموظف."
+  },
+  "Employee Management": {
+    "hu": "Munkavállalók kezelése",
+    "ar": "إدارة الموظفين"
+  },
+  "Manage and view all employee records": {
+    "hu": "Az összes munkavállalói adat kezelése és megtekintése",
+    "ar": "إدارة وعرض جميع سجلات الموظفين"
+  },
+  "Showing {start}-{end} of {total} employees": {
+    "hu": "{start}–{end}. munkavállaló, összesen {total}",
+    "ar": "عرض {start}-{end} من أصل {total} موظف"
+  },
+  "View {name}": {
+    "hu": "{name} megtekintése",
+    "ar": "عرض {name}"
+  },
+  "Edit {name}": {
+    "hu": "{name} szerkesztése",
+    "ar": "تعديل {name}"
+  },
+  "Delete {name}": {
+    "hu": "{name} törlése",
+    "ar": "حذف {name}"
+  },
+  "Back to Employees": {
+    "hu": "Vissza a munkavállalókhoz",
+    "ar": "العودة إلى الموظفين"
+  }
 }

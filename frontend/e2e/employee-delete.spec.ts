@@ -10,6 +10,7 @@ test("deletes only a typed-confirmed synthetic employee and blocks dismissal dur
   await page.goto("/");
   await page.getByLabel("Search employees").fill(employee.employee_id);
   await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "View Synthetic Deletion", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Synthetic Deletion" })).toBeVisible();
   const avatar = await page.locator(".profile-avatar").boundingBox();
   const deleteAction = await page.getByRole("button", { name: "Delete employee", exact: true }).boundingBox();
@@ -45,7 +46,7 @@ test("deletes only a typed-confirmed synthetic employee and blocks dismissal dur
 
 test("retains confirmation on server conflict and preserves the employee", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
   await page.getByRole("button", { name: "Delete employee", exact: true }).click();
   const dialog = page.getByRole("alertdialog");
@@ -62,7 +63,7 @@ test("retains confirmation on server conflict and preserves the employee", async
 
 test("keeps Arabic mobile confirmation readable with an unchanged LTR reference", async ({ page }, testInfo) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await page.getByLabel("Language").selectOption("ar");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "حذف الموظف", exact: true }).click();

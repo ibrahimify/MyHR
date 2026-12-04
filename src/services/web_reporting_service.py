@@ -117,10 +117,24 @@ def dashboard(session, organization_id):
                 increment_queue["next_60"] += 1
             elif 60 < days_until <= 90:
                 increment_queue["next_90"] += 1
-        upcoming = sorted((dict(name=e.full_name, current_title=e.title.name if e.title else "-",
-            months_remaining=races[e.id]["months_remaining"]) for e in active
-            if races.get(e.id, {}).get("has_next_level") and races[e.id]["months_remaining"] <= 12),
-            key=lambda row: (row["months_remaining"], row["name"]))[:5]
+        titles_by_id = {title.id: title.name for title in session.query(Title).filter_by(organization_id=organization_id)}
+        upcoming = sorted(
+            (
+                dict(
+                    name=e.full_name,
+                    current_title=e.title.name if e.title else "-",
+                    next_title=titles_by_id.get(races[e.id].get("next_title_id"), "-"),
+                    months_remaining=races[e.id]["months_remaining"],
+                    eligible=bool(races[e.id].get("eligible", races[e.id]["months_remaining"] == 0)),
+                    progress_pct=int(races[e.id].get("progress_pct", 0) or 0),
+                )
+                for e in active
+                if races.get(e.id, {}).get("has_next_level")
+                and races[e.id].get("months_remaining") is not None
+                and races[e.id]["months_remaining"] <= 12
+            ),
+            key=lambda row: (0 if row["eligible"] else 1, row["months_remaining"]),
+        )[:3]
         departments = Counter(e.org_unit.name if e.org_unit else "Unassigned" for e in active)
         activity = session.query(AuditLog).filter(AuditLog.organization_id == organization_id,
             AuditLog.performed_at <= now).order_by(AuditLog.performed_at.desc(), AuditLog.id.desc()).limit(5).all()

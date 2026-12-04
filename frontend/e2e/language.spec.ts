@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("navigation switches language and retains tenant names and employee data", async ({ page }, testInfo) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
   const select = page.locator(".language-select select");
   await select.selectOption("hu");
@@ -35,7 +35,7 @@ test("navigation switches language and retains tenant names and employee data", 
   await expect(page.getByRole("tab", { name: "Személyes adatok", exact: true })).toBeVisible();
   await page.reload();
   await expect(select).toHaveValue("hu");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await select.selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const personalTab = page.getByRole("tab").first();
@@ -57,7 +57,7 @@ test("history translates structured descriptions and preserves references and no
       sanction_type: "verbal_warning", reference: "SYNTH-REF", delay_months: 2, is_resolved: false }],
   } }));
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await page.getByRole("tab", { name: "Sanctions", exact: true }).click();
   const history = page.locator(".employee-history-list");
   await expect(history).toContainText("2 months delay");

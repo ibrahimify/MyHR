@@ -1,11 +1,13 @@
 "use client";
 
+import "./employee-parity.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
   CircleCheck,
+  Eye,
   Mail,
   Pencil,
   Phone,
@@ -37,7 +39,7 @@ import {
   deleteEmployee,
 } from "@/lib/employees";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 50;
 const emptyPage: EmployeePage = {
   items: [],
   total: 0,
@@ -116,7 +118,7 @@ function EmployeeDirectory() {
         .then((result) => {
           if (requestSequence !== listRequestSequence.current) return;
           setEmployees(result);
-          setSelectedId(linkedEmployee.current ?? result.items[0]?.id ?? null);
+          setSelectedId(linkedEmployee.current);
           linkedEmployee.current = null;
         })
         .catch((reason) => {
@@ -208,18 +210,10 @@ function EmployeeDirectory() {
     <AppShell activePath="/">
         <header className="page-header">
           <div>
-            <p className="breadcrumb">{t("People")} <ChevronRight size={13} /> {t("Employees")}</p>
-            <h1 id="employees">{t("Employees")}</h1>
-            <p>{t("Manage employee records, assignments, and work details.")}</p>
+            <h1 id="employees">{t("Employee Management")}</h1>
+            <p>{t("Manage and view all employee records")}</p>
           </div>
           <div className="header-actions">
-            <div
-              className="environment-badge"
-              title={t("Your organization is resolved from the signed-in account")}
-            >
-              <ShieldCheck size={16} />
-              {t(user ? "Secure workspace" : "Local development")}
-            </div>
             <button
               className="button button-primary"
               type="button"
@@ -240,7 +234,15 @@ function EmployeeDirectory() {
               </div>
             </div>
             <span className="record-count">
-              {loading ? t("Loading") : t("{count} records", { count: employees.total })}
+              {loading
+                ? t("Loading")
+                : employees.total === 0
+                  ? t("{count} employees", { count: 0 })
+                  : t("Showing {start}-{end} of {total} employees", {
+                      start: (page - 1) * PAGE_SIZE + 1,
+                      end: Math.min(page * PAGE_SIZE, employees.total),
+                      total: employees.total,
+                    })}
             </span>
           </div>
           <div className="toolbar">
@@ -288,11 +290,12 @@ function EmployeeDirectory() {
           </div>
           {unitChoicesError && <p role="alert">{t(unitChoicesError)} <button className="button button-secondary" onClick={() => setUnitChoicesRevision(value => value + 1)}>{t("Retry organization unit choices")}</button></p>}
       {canDelete && <div className="diagram-tools"><button type="button" className="button button-secondary" disabled={exporting} onClick={() => void exportDirectory()}>{t("Export all employees CSV")}</button></div>}
-      <div className="directory-layout">
+      <div className={`directory-layout ${selected ? "profile-open" : ""}`}>
             <section
               className="list-region"
               aria-busy={loading}
               aria-label={t("Employees")}
+              hidden={!!selected}
             >
               <div className="section-heading">
                 <div>
@@ -351,30 +354,75 @@ function EmployeeDirectory() {
                 />
               )}
               {!loading && !error && !!employees.items.length && (
-                <div className="employee-list">
-                  {employees.items.map((employee) => (
-                    <button
-                      className={`employee-row ${selectedId === employee.id ? "selected" : ""}`}
-                      key={employee.id}
-                      onClick={() => setSelectedId(employee.id)}
-                      type="button"
-                    >
-                      <span className="employee-initials">
-                        {initials(employee.full_name)}
-                      </span>
-                      <span className="employee-summary">
-                        <span>
-                          <b>{employee.full_name}</b>
-                          <StatusBadge status={employee.status} />
-                        </span>
-                        <small>
-                          {employee.employee_id} ·{" "}
-                          {employee.position || t("Position not set")}
-                        </small>
-                      </span>
-                      <ChevronRight size={17} aria-hidden="true" />
-                    </button>
-                  ))}
+                <div className="employee-table-scroll">
+                  <table className="employee-table">
+                    <thead>
+                      <tr>
+                        <th>{t("Employee ID")}</th>
+                        <th>{t("Name")}</th>
+                        <th>{t("Email")}</th>
+                        <th>{t("Department")}</th>
+                        <th>{t("Position")}</th>
+                        <th>{t("Level")}</th>
+                        <th>{t("Status")}</th>
+                        <th className="employee-actions-col">{t("Actions")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {employees.items.map((employee) => (
+                        <tr
+                          key={employee.id}
+                          className={selectedId === employee.id ? "selected" : ""}
+                        >
+                          <td>{employee.employee_id}</td>
+                          <td><b>{employee.full_name}</b></td>
+                          <td>{employee.work_email || "—"}</td>
+                          <td>{employee.org_unit_name || "—"}</td>
+                          <td>{employee.position || "—"}</td>
+                          <td>
+                            {employee.title_name
+                              ? <span className="level-badge">{employee.title_name}</span>
+                              : "—"}
+                          </td>
+                          <td><StatusBadge status={employee.status} /></td>
+                          <td className="employee-actions-col">
+                            <div className="employee-row-actions">
+                              <button
+                                className="icon-button"
+                                type="button"
+                                data-testid={`view-employee-${employee.id}`}
+                                aria-label={t("View {name}", { name: employee.full_name })}
+                                title={t("View")}
+                                onClick={() => setSelectedId(employee.id)}
+                              >
+                                <Eye size={16} />
+                              </button>
+                              <button
+                                className="icon-button"
+                                type="button"
+                                aria-label={t("Edit {name}", { name: employee.full_name })}
+                                title={t("Edit")}
+                                onClick={() => setFormEmployee(employee)}
+                              >
+                                <Pencil size={16} />
+                              </button>
+                              {canDelete && (
+                                <button
+                                  className="icon-button"
+                                  type="button"
+                                  aria-label={t("Delete {name}", { name: employee.full_name })}
+                                  title={t("Delete")}
+                                  onClick={() => setDeleteTarget(employee)}
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
               {!loading && !error && employees.total > 0 && (
@@ -407,7 +455,18 @@ function EmployeeDirectory() {
               className="detail-region"
               aria-busy={detailLoading}
               aria-live="polite"
+              hidden={!selected && !detailLoading && !detailError}
             >
+              {selected && (
+                <button
+                  className="button button-secondary back-to-employees"
+                  type="button"
+                  onClick={() => { setSelectedId(null); setSelected(null); }}
+                >
+                  <ChevronLeft size={16} />
+                  {t("Back to Employees")}
+                </button>
+              )}
               {detailLoading && <DetailSkeleton />}
               {!detailLoading && detailError && (
                 <StateMessage
@@ -451,6 +510,7 @@ function EmployeeDirectory() {
             );
             setSelectedId(employee.id);
             setSelected(employee);
+            linkedEmployee.current = employee.id;
             loadEmployees();
           }}
         />

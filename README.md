@@ -17,6 +17,12 @@ installer is unsigned.
 
 ## Release status
 
+The desktop-faithful visual update on this branch is in progress. Login,
+navigation, dashboard charts and the employee table have been revised against
+the desktop reference. Full settings, hierarchy, profile/add-edit layout and
+hosted data reconciliation still require acceptance. The public deployment and
+recording below describe the previously released version, not these unmerged changes.
+
 Implemented workflows include employee records and five profile tabs,
 organization hierarchy, titles and progression rules, promotions and increments,
 performance reviews, commendations and sanctions, reporting, imports, audit,

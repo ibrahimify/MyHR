@@ -97,3 +97,23 @@ def test_leap_day_previous_ytd_and_zero_baseline_are_defined(api, monkeypatch):
     response = client.get("/api/dashboard")
     assert response.status_code == 200
     assert response.json()["comparative_ytd"]["employees"] == {"current": 1, "previous": 0, "delta": "+1"}
+
+
+def test_upcoming_matches_desktop_stable_order_target_and_progress(api, monkeypatch):
+    client, factory = api
+    with factory() as session:
+        target = Title(organization_id=1, name="L3", label="Target level", degree_requirement="BSc", base_salary_min=3000, base_salary_max=5000)
+        session.add(target)
+        session.flush()
+        rows = [add_employee(session, name) for name in ["Z-FIRST", "A-SECOND", "M-THIRD", "B-FOURTH"]]
+        ids, target_id = [row.id for row in rows], target.id
+        session.commit()
+    races = {employee_id: {"has_next_level": True, "eligible": i < 2, "months_remaining": 0 if i < 2 else i,
+        "next_title_id": target_id, "progress_pct": 100 if i < 2 else 75} for i, employee_id in enumerate(ids)}
+    monkeypatch.setattr("src.services.web_reporting_service.calculate_months_remaining_batch", lambda employees, session: races)
+    response = client.get("/api/dashboard")
+    assert response.status_code == 200
+    upcoming = response.json()["upcoming"]
+    assert [row["name"] for row in upcoming] == ["Z-FIRST Synthetic", "A-SECOND Synthetic", "M-THIRD Synthetic"]
+    assert [row["next_title"] for row in upcoming] == ["L3"] * 3
+    assert [row["progress_pct"] for row in upcoming] == [100, 100, 75]

@@ -4,19 +4,23 @@ import { AppShell } from "@/components/app-shell";
 import { RequireAuth } from "@/components/auth-provider";
 import { PromotionRulesPanel } from "@/components/promotion-rules-panel";
 import { ReportsPanel } from "@/components/reports-panel";
-import { TitlesPanel } from "@/components/titles-panel";
+import { SettingsPolicyPanel } from "@/components/settings-policy-panel";
 import { useLanguage } from "@/components/language-provider";
-import { apiRequest } from "@/lib/api";
+import { apiDownload, apiRequest } from "@/lib/api";
+import "./settings-parity.css";
 
 type Settings = { name: string; subtitle: string; address: string; fiscal_start: string; timezone: string; revision: number };
 type User = { id: number; username: string; full_name: string; role: "admin" | "hr_officer"; is_active: boolean; linked: boolean; revision: string };
-type Tab = "general" | "salary" | "rules" | "reports" | "users";
+type Tab = "general" | "summary" | "levels" | "salary" | "rules" | "increments" | "users" | "reports";
 const TABS: { id: Tab; label: string }[] = [
   { id: "general", label: "General" },
+  { id: "summary", label: "Policy Summary" },
+  { id: "levels", label: "Level Management" },
   { id: "salary", label: "Salary ranges" },
   { id: "rules", label: "Promotion rules" },
-  { id: "reports", label: "Reports" },
+  { id: "increments", label: "Annual Increment" },
   { id: "users", label: "Users" },
+  { id: "reports", label: "Database" },
 ];
 export default function SettingsPage() { return <RequireAuth><Workspace /></RequireAuth>; }
 function Workspace() {
@@ -61,7 +65,14 @@ function Workspace() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Invitation could not be created."); }
     finally { setBusy(false); }
   }
-  return <AppShell activePath="/settings"><header className="page-header"><div><p className="breadcrumb">{t("System / Settings")}</p><h1>{t("Organization settings")}</h1><p>{t("Manage your organization and its linked accounts.")}</p></div></header>
+  async function exportEmployees() {
+    if (busy) return;
+    setBusy(true); setError("");
+    try { const file = await apiDownload("/api/employees/export.csv"); const url = URL.createObjectURL(file); const link = document.createElement("a"); link.href = url; link.download = "myhr-employees.csv"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Export failed."); }
+    finally { setBusy(false); }
+  }
+  return <AppShell activePath="/settings"><div className="settings-page"><header className="page-header"><div><h1>{t("Settings")}</h1><p>{t("Manage your organization and its linked accounts.")}</p></div></header>
     <div className="progression-tabs" role="tablist" aria-label={t("Settings sections")}>{TABS.map(({ id, label }) => <button key={id} role="tab" aria-selected={tab === id} aria-controls="settings-panel" id={`settings-tab-${id}`} onClick={() => setTab(id)}>{t(label)}</button>)}</div>
     <section role="tabpanel" id="settings-panel" aria-labelledby={`settings-tab-${tab}`}>
       {tab === "general" && <>
@@ -70,9 +81,12 @@ function Workspace() {
           {([["name", "Organization name"], ["subtitle", "Subtitle"], ["address", "Address"], ["fiscal_start", "Fiscal year start (MM-DD)"], ["timezone", "Timezone"]] as const).map(([key, label]) => <label key={key}>{t(label)}<input required={key !== "address"} value={settings[key]} onChange={event => setSettings({ ...settings, [key]: event.target.value })} /></label>)}
           <button className="button button-primary" disabled={busy}>{t("Save organization settings")}</button></form>}
       </>}
-      {tab === "salary" && <TitlesPanel />}
+      {tab === "summary" && <SettingsPolicyPanel key="summary" mode="summary" />}
+      {tab === "levels" && <SettingsPolicyPanel key="levels" mode="levels" />}
+      {tab === "salary" && <SettingsPolicyPanel key="salary" mode="salary" />}
+      {tab === "increments" && <SettingsPolicyPanel key="increments" mode="increments" />}
       {tab === "rules" && settings && <PromotionRulesPanel />}
-      {tab === "reports" && <ReportsPanel />}
+      {tab === "reports" && <>{error && <p role="alert">{error}</p>}<section className="settings-card"><h2>{t("Export All Employees")}</h2><button className="button button-secondary" type="button" disabled={busy} onClick={() => void exportEmployees()}>{t("Export Employees CSV")}</button></section><ReportsPanel /></>}
       {tab === "users" && <>
         {error && <p role="alert">{t(error)}</p>}{message && <p role="status">{t(message)}</p>}
         {settings && <><section className="recognition-history"><h2>{t("Users")}</h2><p>{t("Sign-in accounts are managed through Supabase Auth. Invitees sign in with their verified email to join this organization.")}</p>
@@ -80,5 +94,5 @@ function Workspace() {
         <form className="recognition-history recognition-form" onSubmit={invite}><h2>{t("Invite a user")}</h2><p>{t("Create a single-use link and share it with the intended user. It expires in 48 hours.")}</p><label>{t("Email")}<input name="email" type="email" dir="ltr" required maxLength={255} /></label><label>{t("Full name")}<input name="full_name" required maxLength={255} /></label><label>{t("Role")}<select name="role"><option value="hr_officer">{t("HR officer")}</option><option value="admin">{t("Administrator")}</option></select></label><button className="button button-primary" disabled={busy}>{t("Create invitation")}</button>{invitation && <label>{t("Invitation link")}<input dir="ltr" readOnly value={invitation} onFocus={event => event.currentTarget.select()} /></label>}</form></>}
       </>}
     </section>
-  </AppShell>;
+  </div></AppShell>;
 }

@@ -56,7 +56,6 @@ const navigationGroups = [
     label: "System",
     items: [
       { label: "Settings", icon: Settings, href: "/settings", adminOnly: true },
-      { label: "My account", icon: UsersRound, href: "/account" },
     ],
   },
 ];
@@ -148,9 +147,9 @@ export function AppShell({
     <div className="app-shell">
       <aside className="sidebar">
         <div className="sidebar-heading">
-          <Link className="brand" href="/" aria-label="MyHR employees">
-            <span className="brand-mark"><Building2 size={21} /></span>
-            <span><b>{branding.name}</b><small>{branding.subtitle}</small></span>
+          <Link className="brand" href="/dashboard" aria-label="MyHR dashboard">
+            <span className="brand-mark"><Building2 size={22} /></span>
+            <span className="brand-copy"><b>{branding.name}</b><small>{t(branding.subtitle)}</small></span>
           </Link>
           <button
             className="mobile-menu-button"
@@ -210,17 +209,17 @@ export function AppShell({
               <button className="button button-secondary" type="button" onClick={() => setSessionAttempt(value => value + 1)}>{t("Retry")}</button>
             </div>}
             <div className="identity-card">
-              <span className="avatar">{initials(user?.email ?? "Local operator")}</span>
+              <span className="avatar"><UsersRound size={15} /></span>
               <span>
-                <b>{user?.email?.split("@")[0] ?? t("Local operator")}</b>
-                <small>{t(user ? "Authenticated user" : "Local development")}</small>
+                <b>{user?.email?.split("@")[0] ?? (role === "admin" ? "System Administrator" : t("HR Officer"))}</b>
+                <small>{user ? (role === "admin" ? "admin" : t("HR Officer")) : (role === "admin" ? "admin" : t("HR Officer"))}</small>
               </span>
             </div>
             <ThemeToggle />
-            <LanguageSelect />
+            <LanguageSelect compact />
             {user && (
               <button className="logout-button" onClick={() => void signOut()} type="button">
-                <LogOut size={17} />{t("Sign out")}
+                <LogOut size={17} />{t("Logout")}
               </button>
             )}
           </div>
@@ -236,13 +235,4 @@ export function AppShell({
       </main>
     </div>
   );
-}
-
-function initials(value: string) {
-  return value
-    .split(/[\s@._-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "MY";
 }

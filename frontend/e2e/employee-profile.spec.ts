@@ -7,7 +7,7 @@ test("profile tabs support keyboard navigation and scoped, safe history", async 
     return route.fulfill({ json: { total: 1, items: [{ id: 1, occurred_at: "2026-12-02T00:00:00", heading: `${kind} synthetic record`, detail: "Reviewed history", notes: "<script>window.historyInjected = true</script>" }] } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await page.getByRole("tab", { name: "Personal details", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Performance", exact: true })).toBeFocused();
@@ -20,7 +20,8 @@ test("profile tabs support keyboard navigation and scoped, safe history", async 
   await expect(page.getByRole("tabpanel")).toContainText("sanctions synthetic record");
   await expect(page.getByRole("tabpanel")).toContainText("<script>window.historyInjected = true</script>");
   expect(await page.evaluate(() => "historyInjected" in window)).toBe(false);
-  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await page.getByRole("button", { name: "Back to Employees", exact: true }).click();
+  await page.getByRole("button", { name: "View Grace Hopper", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Personal details", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
@@ -30,7 +31,7 @@ test("failed history stays recoverable and mobile tabs fit", async ({ page }) =>
   await page.route("**/api/employees/*/history/sanctions?*", route => route.fulfill(failed ?
     { status: 503, json: { detail: "Synthetic history outage" } } : { json: { total: 0, items: [] } }));
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await page.getByRole("tab", { name: "Sanctions", exact: true }).click();
   await expect(page.getByRole("tabpanel").getByRole("alert")).toContainText("Synthetic history outage");
   failed = false;
