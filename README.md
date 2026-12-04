@@ -38,6 +38,22 @@ reproducible:
 
 ---
 
+## Hosted web platform
+
+MyHR has since been extended with a Next.js/FastAPI web platform that shares the
+desktop Python business services and SQLAlchemy models. It is maintained on the
+[`web`](https://github.com/ibrahimify/MyHR/tree/web) branch.
+
+- [Web welcome](https://project-lw3ef.vercel.app/welcome)
+- [Hosted dashboard](https://project-lw3ef.vercel.app/dashboard)
+- [Windows preview installer](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01) (unsigned preview)
+
+Hosted preview data is synthetic. Signing in requires an existing authorized
+MyHR account email and password; no credentials are published, and the offline
+desktop accounts below do not authenticate to the hosted platform.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
