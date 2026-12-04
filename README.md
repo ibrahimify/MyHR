@@ -29,6 +29,21 @@ and both themes. Capture details and checksums are recorded in
 
 ---
 
+## Hosted Web Platform
+
+This `thesis` branch is the standalone desktop baseline. A Next.js/FastAPI web
+platform that shares the same Python business services and SQLAlchemy models is
+maintained on the [`web`](https://github.com/ibrahimify/MyHR/tree/web) branch.
+
+- [Web welcome](https://project-lw3ef.vercel.app/welcome)
+- [Hosted dashboard](https://project-lw3ef.vercel.app/dashboard)
+
+Hosted preview data is synthetic. Signing in requires an existing authorized
+MyHR account email and password; no credentials are published, and the offline
+desktop accounts below do not authenticate to the hosted platform.
+
+---
+
 ## Project Status
 
 Current checkpoint: application feature work and pre-packaging polish complete.
@@ -46,7 +61,10 @@ Completed:
 - Application icon asset ready for packaging
 
 Remaining:
-- Build/package the desktop app as a standalone Windows application or installer
+- Final packaging polish and signing
+
+An unsigned Windows preview installer is available:
+[windows-preview-2026.12.01](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01).
 
 ---
 
