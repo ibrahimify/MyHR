@@ -292,6 +292,29 @@ def test_employee_race_ignores_foreign_tenant_rule(api):
     response = client.get(f"/api/employees/{employee_id}")
     assert response.status_code == 200
     assert response.json()["race"]["months_remaining"] is None
+    assert response.json()["race"]["steps"] == []
+
+
+def test_profile_exposes_shared_race_dates_and_milestones_without_private_data(api):
+    client, factory = api
+    with factory() as session:
+        session.add(Title(id=3, organization_id=1, name="L6", label="Specialist", degree_requirement="any",
+                          base_salary_min=3000, base_salary_max=5000))
+        session.add(PromotionRule(organization_id=1, from_title_id=1, to_title_id=3, base_months=36, is_active=True))
+        session.commit()
+    employee_id = client.post("/api/employees", json=employee_payload(join_date="2024-02-01")).json()["id"]
+    client.app.dependency_overrides[get_organization_context] = lambda: OrganizationContext(1, 1, "hr_officer")
+    response = client.get(f"/api/employees/{employee_id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert "personal_email" not in data and "date_of_birth" not in data
+    race = data["race"]
+    assert race["race_start"].startswith("2024-02-01")
+    assert race["expected_promotion_date"].startswith("2027-02-01")
+    assert race["current_title"] == "L7" and race["next_title"] == "L6"
+    assert [step["label"] for step in race["steps"]] == ["L7.1", "L7.2", "L6"]
+    assert race["steps"][-1]["kind"] == "promotion"
+    assert 0 <= race["progress_pct"] <= 100
 
 
 def test_options_include_only_current_tenant_records(api):

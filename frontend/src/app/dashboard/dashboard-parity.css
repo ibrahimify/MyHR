@@ -1,0 +1,63 @@
+/* Desktop dashboard ordering and chart language, scoped to this route. */
+.dashboard-workspace .dashboard-shortcuts { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0 30px; }
+.dashboard-workspace .dashboard-increments { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid #c78d00; border-radius:9px; background:#fff4c4; color:#382b08; }
+.dashboard-workspace .dashboard-increments strong { flex:1; font-size:14px; }
+[data-theme="dark"] .dashboard-workspace .dashboard-increments { background:#32270d; color:#fff0bd; }
+.dashboard-workspace .dashboard-metric { position:relative; min-height:130px; flex-direction:row-reverse; justify-content:space-between; }
+.dashboard-workspace .dashboard-metric > span { display:grid; place-items:center; width:42px; height:42px; border-radius:9px; background:var(--surface-muted); }
+.dashboard-workspace .dashboard-metric div { flex:1; }
+.dashboard-workspace .dashboard-metric small:first-child { font-weight:650; }
+.dashboard-workspace .dashboard-metric b { font-size:30px; }
+.dashboard-workspace .dashboard-primary-charts { margin-bottom:24px; align-items:stretch; }
+.dashboard-workspace .dashboard-primary-charts > section { min-height:320px; }
+.dashboard-workspace .dashboard-distribution .dashboard-bars { padding-top:24px; }
+.dashboard-workspace .dashboard-distribution .dashboard-bars i { height:24px; }
+.dashboard-workspace .promotion-line-chart { height:190px; margin-top:20px; }
+.dashboard-workspace .promotion-line-chart circle { fill:var(--surface); stroke:var(--brand); stroke-width:2; vector-effect:non-scaling-stroke; }
+.dashboard-workspace .dashboard-primary-charts .timeline-note { font-size:12px; }
+@media (max-width:700px) { .dashboard-workspace .dashboard-increments { flex-wrap:wrap; } .dashboard-workspace .dashboard-increments .button { width:100%; } }
+
+.dashboard-workspace .timeline-series-headcount { stroke:var(--text-muted); color:var(--text-muted); }
+.dashboard-workspace .timeline-series-promotions { stroke:var(--brand); color:var(--brand); }
+.dashboard-workspace .timeline-series-increments { stroke:#bb861a; color:#bb861a; }
+.dashboard-workspace .timeline-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:18px; font-size:12px; }
+.dashboard-workspace .timeline-legend span::before { content:""; display:inline-block; width:15px; border-top:2px solid currentColor; margin-inline-end:6px; vertical-align:middle; }
+
+.dashboard-workspace .dashboard-insights { grid-template-columns:minmax(0,2fr) minmax(280px,1fr); margin-bottom:16px; }
+.dashboard-workspace .dashboard-insights .dashboard-timeline { margin-bottom:0; }
+.dashboard-workspace .dashboard-priority h2 { font-size:19px; margin:0 0 20px; }
+.dashboard-workspace .priority-block { border:1px solid var(--border); background:var(--surface-muted); padding:14px; border-radius:9px; margin-bottom:16px; }
+.dashboard-workspace .priority-block h3 { font-size:12px; color:var(--text-muted); margin:0 0 12px; }
+.dashboard-workspace .priority-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.dashboard-workspace .priority-metrics > div { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 5px; text-align:center; }
+.dashboard-workspace .priority-metrics b { display:block; font-size:22px; color:var(--brand); }
+.dashboard-workspace .priority-metrics small { display:block; font-size:11px; color:var(--text-muted); }
+.dashboard-workspace .dashboard-priority > a { color:var(--text); text-decoration:none; }
+@media (max-width:1100px) { .dashboard-workspace .dashboard-insights { grid-template-columns:1fr; } }
+.dashboard-workforce-list { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 8px; scrollbar-gutter: stable; }
+
+/* Match the desktop dashboard's useful chart density at laptop widths. */
+@media (min-width: 1101px) {
+  .dashboard-workspace .page-header { min-height: 72px; margin-bottom: 12px; }
+  .dashboard-workspace .dashboard-shortcuts { margin: 12px 0; gap: 10px; }
+  .dashboard-workspace .dashboard-shortcuts .button { min-height: 36px; padding: 8px 12px; }
+  .dashboard-workspace .dashboard-increments { padding: 10px 12px; }
+  .dashboard-workspace .dashboard-increments .button { min-height: 32px; padding: 6px 12px; }
+  .dashboard-workspace .dashboard-metrics { margin: 16px 0; }
+  .dashboard-workspace .dashboard-metric { min-height: 94px; padding: 14px; }
+  .dashboard-workspace .dashboard-primary-charts > section { padding: 16px; }
+  .dashboard-workspace .dashboard-primary-charts .dashboard-panel-heading { margin-bottom: 12px; gap: 8px; }
+  .dashboard-workspace .dashboard-primary-charts h2 { font-size: 15px; }
+  .dashboard-workspace .dashboard-primary-charts .timeline-controls { align-items: end; gap: 8px; }
+  .dashboard-workspace .dashboard-primary-charts .timeline-controls label { font-size: 11px; }
+  .dashboard-workspace .dashboard-primary-charts .timeline-controls select,
+  .dashboard-workspace .dashboard-primary-charts .timeline-controls input { min-height: 32px; min-width: 120px; }
+  .dashboard-workspace .dashboard-distribution .dashboard-bars { padding-top: 0; gap: 3px; }
+  .dashboard-workspace .dashboard-distribution .dashboard-bars > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 15px; }
+  .dashboard-workspace .dashboard-distribution .dashboard-bars > div > div { margin: 0; min-width: 0; font-size: 11px; line-height: 15px; }
+  .dashboard-workspace .dashboard-distribution .dashboard-bars > div > div > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .dashboard-workspace .dashboard-distribution .dashboard-bars i { height: 9px; }
+  .dashboard-workspace .promotion-line-chart { height: 160px; margin-top: 10px; }
+  .dashboard-workspace .dashboard-primary-charts .timeline-note { font-size: 11px; margin: 10px 0 0; }
+  .dashboard-workspace .dashboard-primary-charts .timeline-values { margin-top: 10px; }
+}

@@ -38,6 +38,13 @@ export type EmployeeRace = {
   commendation_reduction: number;
   sanction_addition: number;
   eligible: boolean;
+  progress_pct?: number;
+  race_start?: string | null;
+  expected_promotion_date?: string | null;
+  current_title?: string | null;
+  next_title?: string | null;
+  current_step_label?: string | null;
+  steps?: { label: string; kind: string; completed: boolean; due_date: string | null; increment: string }[];
 };
 
 export type Employee = EmployeeWire & {

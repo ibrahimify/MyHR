@@ -85,12 +85,27 @@ class EmployeeSummary(BaseModel):
     org_unit_id: int | None
 
 
+class EmployeeRaceStep(BaseModel):
+    label: str
+    kind: str
+    completed: bool
+    due_date: datetime | None = None
+    increment: str = ""
+
+
 class EmployeeRace(BaseModel):
     months_remaining: int | None = None
     months_elapsed: int | None = None
     commendation_reduction: int = 0
     sanction_addition: int = 0
     eligible: bool = False
+    progress_pct: float = 0
+    race_start: datetime | None = None
+    expected_promotion_date: datetime | None = None
+    current_title: str | None = None
+    next_title: str | None = None
+    current_step_label: str | None = None
+    steps: list[EmployeeRaceStep] = Field(default_factory=list)
 
 
 class EmployeeWorkDetail(EmployeeSummary):

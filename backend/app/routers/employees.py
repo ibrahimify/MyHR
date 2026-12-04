@@ -20,7 +20,7 @@ from app.schemas.employees import (
     EmployeeUpdate,
     EmployeeWorkDetail,
 )
-from src.database.connection import calculate_months_remaining
+from src.database.connection import calculate_months_remaining, calculate_sub_race
 from src.services.tenant_scope import tenant_scope
 from src.services.employee_service import (
     EmployeeActor,
@@ -39,11 +39,40 @@ from src.services.employee_service import (
 
 router = APIRouter(prefix="/api/employees", tags=["employees"])
 
-from app.schemas.performance import PerformanceInput, PerformanceOutput, PerformancePage
-from src.services.performance_service import list_performance, save_performance
+
+@router.get("/export.csv")
+def employee_csv(language: Literal["en", "hu", "ar"] = "en", session: Session = Depends(get_authorized_session),
+                 context: OrganizationContext = Depends(get_organization_context)):
+    if context.role != "admin":
+        raise HTTPException(403, "Only administrators can export the employee directory.")
+    from src.services.employee_export import directory_csv
+    from src.database.connection import log_action
+    import json
+    content, count = directory_csv(session, context.organization_id, language)
+    log_action(session, "settings.export_employees", performed_by_id=context.user_id, organization_id=context.organization_id,
+               target_table="employee", description="Employee directory CSV exported",
+               after_value=json.dumps({"rows": count, "language": language}))
+    session.commit()
+    return Response(content, media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="myhr-employees.csv"',
+                             "Cache-Control": "private, no-store", "Vary": "Authorization", "X-Content-Type-Options": "nosniff"})
+
+from app.schemas.performance import PerformanceInput, PerformanceOutput, PerformancePage, PerformanceTrendPoint
+from src.services.performance_service import list_performance, save_performance, performance_trend
 from src.services.employee_history_service import employee_history
 from pydantic import BaseModel
 from datetime import datetime
+
+
+@router.get("/{employee_id}/performance/trend", response_model=list[PerformanceTrendPoint])
+def employee_performance_trend(employee_id: int, response: Response, session: Session = Depends(get_authorized_session),
+                               context: OrganizationContext = Depends(get_organization_context)):
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Vary"] = "Authorization"
+    try:
+        return performance_trend(session, _actor(context), employee_id)
+    except EmployeeNotFoundError as exc:
+        _raise_http_error(exc)
 
 
 class EmployeeHistoryItem(BaseModel):
@@ -202,6 +231,7 @@ def employee_detail(
         with tenant_scope(session, context.organization_id):
             employee = get_employee(session, context.organization_id, employee_id)
             race = calculate_months_remaining(employee, session)
+            race.update(calculate_sub_race(employee, session))
             return _detail(employee, context, race=race)
     except (
         EmployeeNotFoundError,

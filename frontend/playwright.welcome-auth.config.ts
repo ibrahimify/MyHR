@@ -14,6 +14,8 @@ export default defineConfig({
       NEXT_PUBLIC_AUTH_MODE: "supabase",
       NEXT_PUBLIC_SUPABASE_URL: "https://auth.invalid",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "synthetic-test-key",
+      NEXT_PUBLIC_DEMO_ADMIN_EMAIL: "admin@demo.example.invalid",
+      NEXT_PUBLIC_DEMO_HR_EMAIL: "hr@demo.example.invalid",
       MYHR_WINDOWS_DOWNLOAD_URL: "https://downloads.invalid/MyHR-Setup.exe",
     },
   },

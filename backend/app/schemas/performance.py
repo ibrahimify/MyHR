@@ -54,3 +54,12 @@ class PerformanceOutput(BaseModel):
 class PerformancePage(BaseModel):
     total: int
     items: list[PerformanceOutput]
+
+
+class PerformanceTrendPoint(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    evaluation_date: datetime
+    review_type: str
+    review_period: str
+    percentage: float

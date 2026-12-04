@@ -2,6 +2,7 @@
 
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import dashboardMessages from "@/lib/dashboard-messages.json";
+import parityMessages from "@/lib/parity-messages.json";
 import employeeStartingTitleMessages from "@/lib/employee-starting-title-messages.json";
 import employeeDeleteMessages from "@/lib/employee-delete-messages.json";
 import progressionHistoryMessages from "@/lib/progression-history-messages.json";
@@ -31,6 +32,7 @@ const messages: Messages = {
   "Navigation permissions could not be loaded.": { hu: "A navigációs jogosultságok nem tölthetők be.", ar: "تعذر تحميل أذونات التنقل." },
   ...desktopMessages,
   ...dashboardMessages,
+  ...parityMessages,
   ...employeeStartingTitleMessages,
   ...employeeDeleteMessages,
   ...progressionHistoryMessages,

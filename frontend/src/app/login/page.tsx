@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const demoUsernames = Boolean(process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || process.env.NEXT_PUBLIC_DEMO_HR_EMAIL);
 
   // Signing out of a dark workspace must return to the light login screen.
   useEffect(() => {
@@ -30,8 +31,15 @@ export default function LoginPage() {
       return;
     }
     try {
+      const identifier = String(data.get("email") ?? "").trim();
+      const aliases: Record<string, string | undefined> = {
+        admin: process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL,
+        hr_officer: process.env.NEXT_PUBLIC_DEMO_HR_EMAIL,
+      };
+      const email = identifier.includes("@") ? identifier : aliases[identifier.toLowerCase()];
+      if (!email) { setError("The email or password is incorrect."); return; }
       const { error: signInError } = await client.auth.signInWithPassword({
-        email: String(data.get("email") ?? "").trim(),
+        email,
         password: String(data.get("password") ?? ""),
       });
       if (signInError) {
@@ -67,10 +75,10 @@ export default function LoginPage() {
         <form onSubmit={submit}>
           {error && <div className="form-alert" role="alert">{t(error)}</div>}
           <label className="field login-field">
-            <span>{t("Email")}</span>
+            <span>{t(demoUsernames ? "Email or username" : "Email")}</span>
             <span className="login-input">
               <Mail aria-hidden className="login-input-icon" size={18} />
-              <input name="email" type="email" dir="ltr" autoComplete="email" placeholder="you@organization.example" required />
+              <input name="email" type={demoUsernames ? "text" : "email"} dir="ltr" autoComplete="username" placeholder={demoUsernames ? "admin / hr_officer" : "you@organization.example"} required />
             </span>
           </label>
           <label className="field login-field">

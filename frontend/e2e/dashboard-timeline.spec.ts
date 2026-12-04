@@ -4,7 +4,7 @@ test("timeline changes period and exposes exact values", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Workforce timeline" })).toBeVisible();
   await page.getByRole("combobox", { name: "Period", exact: true }).selectOption("week");
-  await expect(page.getByRole("img", { name: /Headcount over the selected period/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Workforce overview over the selected period/ })).toBeVisible();
   await page.getByText("Show exact values").click();
   await expect(page.getByRole("table", { name: /Workforce timeline/ }).locator("tbody tr")).toHaveCount(7);
   await page.getByRole("combobox", { name: "Measure" }).selectOption("promotions");
@@ -31,12 +31,12 @@ test("an older response cannot replace the selected period", async ({ page }) =>
     await route.continue();
   });
   await page.goto("/dashboard");
-  await expect(page.getByRole("img", { name: /Headcount over the selected period/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Workforce overview over the selected period/ })).toBeVisible();
   const period = page.getByRole("combobox", { name: "Period", exact: true });
   await period.selectOption("week");
   await requested;
   await period.selectOption("year");
-  await expect(page.getByRole("img", { name: /Headcount over the selected period/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Workforce overview over the selected period/ })).toBeVisible();
   await page.getByText("Show exact values").click();
   const rows = page.getByRole("table", { name: /Workforce timeline/ }).locator("tbody tr");
   await expect(rows).toHaveCount(12);
