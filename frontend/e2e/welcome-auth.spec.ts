@@ -7,13 +7,13 @@ for (const [username, email] of [["admin", "admin@demo.example.invalid"], ["hr_o
       const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
       submittedEmail = route.request().postDataJSON().email;
-      await route.fulfill({ status: 400, headers, json: { code: "invalid_credentials", message: "Invalid login credentials" } });
+      await route.fulfill({ status: 400, headers, json: { error_code: "invalid_credentials", message: "Invalid login credentials" } });
     });
     await page.goto("/login");
     await page.getByLabel("Email or username").fill(username);
     await page.locator('input[name="password"]').fill("wrong-demo-password");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("alert")).toHaveText("The email or password is incorrect.");
+    await expect(page.locator(".form-alert")).toHaveText("The email or password is incorrect.");
     expect(submittedEmail).toBe(email);
     await expect(page).toHaveURL(/\/login$/);
   });
