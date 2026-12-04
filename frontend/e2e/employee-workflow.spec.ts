@@ -115,5 +115,5 @@ test("uses the real API for directory, search, filter, create, and edit", async 
   await editDialog.getByLabel("Position").fill("Senior Research Analyst");
   await editDialog.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toContainText("Katherine Johnson was updated");
-  await expect(page.getByText("Senior Research Analyst", { exact: true })).toBeVisible();
+  await expect(page.locator(".profile-header").getByText("Senior Research Analyst", { exact: true })).toBeVisible();
 });
