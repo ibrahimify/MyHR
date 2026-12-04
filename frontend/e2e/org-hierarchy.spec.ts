@@ -68,7 +68,7 @@ test("manages an organization unit through the shared workspace", async ({ page 
   await expect(page.getByRole("button", { name: /Platform Engineering/ })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Employees", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Employees", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Employee Management", level: 1 })).toBeVisible();
 
   if (process.env.CAPTURE_UI) {
     await page.goto("/org-hierarchy");
