@@ -222,5 +222,41 @@
   "Back to Employees": {
     "hu": "Vissza a munkavállalókhoz",
     "ar": "العودة إلى الموظفين"
+  },
+  "Employee ID": {
+    "hu": "Alkalmazotti azonosító",
+    "ar": "معرّف الموظف"
+  },
+  "Name": {
+    "hu": "Név",
+    "ar": "الاسم"
+  },
+  "Email": {
+    "hu": "E-mail",
+    "ar": "البريد الإلكتروني"
+  },
+  "Department": {
+    "hu": "Osztály",
+    "ar": "القسم"
+  },
+  "Position": {
+    "hu": "Beosztás",
+    "ar": "المنصب"
+  },
+  "Level": {
+    "hu": "Szint",
+    "ar": "المستوى"
+  },
+  "Status": {
+    "hu": "Állapot",
+    "ar": "الحالة"
+  },
+  "Actions": {
+    "hu": "Műveletek",
+    "ar": "الإجراءات"
+  },
+  "View": {
+    "hu": "Megtekintés",
+    "ar": "عرض"
   }
 }
