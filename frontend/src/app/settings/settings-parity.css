@@ -1,4 +1,7 @@
 .settings-policy { display: grid; gap: 20px; margin-top: 20px; }
+.settings-general-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; margin-top: 20px; }
+.settings-general-info { align-self: start; }
+@media (max-width: 800px) { .settings-general-grid { grid-template-columns: 1fr; } }
 .settings-card, .settings-info { padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
 .settings-card h2, .settings-info h2 { font-size: 18px; margin: 0 0 14px; }
 .settings-card h3, .settings-info h3 { margin: 0 0 12px; }

@@ -1,0 +1,42 @@
+/* Import employee data desktop-parity layout */
+.imports-page { width: min(100%, 1500px); margin-inline: auto; }
+
+.import-stepper { display: flex; align-items: center; gap: 0; margin: 24px 0; padding: 18px 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.import-step { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.import-step .step-dot { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 999px; font-size: 14px; font-weight: 800; background: var(--surface-muted); color: var(--text-muted); border: 1px solid var(--border); }
+.import-step.active .step-dot { background: var(--brand); color: var(--surface); border-color: var(--brand); }
+:root[data-theme="dark"] .import-step.active .step-dot { color: #062f28; }
+.import-step.done .step-dot { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.import-step .step-label { font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.import-step.active .step-label { color: var(--text); }
+.import-step-line { flex: 1 1 24px; height: 2px; margin: 0 16px; background: var(--border); min-width: 24px; }
+.import-step-line.done { background: var(--success); }
+
+.import-upload-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+.import-card { padding: 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); min-width: 0; }
+.import-card h2 { margin: 0 0 6px; font-size: 18px; }
+.import-card .card-sub { margin: 0 0 18px; color: var(--text-muted); font-size: 13px; }
+.import-upload-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.import-upload-actions label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.import-upload-actions select { height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); }
+.import-filename { margin: 14px 0 0; font-size: 13px; color: var(--text); font-weight: 600; }
+.import-side { display: grid; gap: 16px; }
+.import-help p { margin: 0; line-height: 1.55; }
+
+.import-results-card { padding: 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); margin-top: 20px; }
+.import-results-card h2 { margin: 0 0 6px; font-size: 18px; }
+
+.import-jobs-card { padding: 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); margin-top: 20px; }
+.import-jobs-card h2 { margin: 0 0 6px; font-size: 18px; }
+
+.import-progress-card { padding: 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); margin-top: 20px; }
+.import-progress-card h2 { margin: 0 0 6px; font-size: 18px; }
+.import-progress-card progress { margin: 14px 0; height: 12px; border-radius: 6px; }
+
+.import-notice { margin: 0 0 4px; font-size: 13px; color: var(--text-soft); line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .import-upload-grid { grid-template-columns: 1fr; }
+  .import-stepper { flex-wrap: wrap; gap: 12px; }
+  .import-step-line { display: none; }
+}

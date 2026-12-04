@@ -77,9 +77,12 @@ function Workspace() {
     <section role="tabpanel" id="settings-panel" aria-labelledby={`settings-tab-${tab}`}>
       {tab === "general" && <>
         {error && <p role="alert">{t(error)}</p>}{message && <p role="status">{t(message)}</p>}
-        {settings && <form className="recognition-history recognition-form" onSubmit={save}><h2>{t("Organization information")}</h2>
-          {([["name", "Organization name"], ["subtitle", "Subtitle"], ["address", "Address"], ["fiscal_start", "Fiscal year start (MM-DD)"], ["timezone", "Timezone"]] as const).map(([key, label]) => <label key={key}>{t(label)}<input required={key !== "address"} value={settings[key]} onChange={event => setSettings({ ...settings, [key]: event.target.value })} /></label>)}
-          <button className="button button-primary" disabled={busy}>{t("Save organization settings")}</button></form>}
+        {settings && <div className="settings-general-grid">
+          <form className="recognition-history recognition-form" onSubmit={save}><h2>{t("Organization Information")}</h2>
+            {([["name", "Organization name"], ["subtitle", "Subtitle"], ["address", "Address"], ["fiscal_start", "Fiscal year start (MM-DD)"], ["timezone", "Timezone"]] as const).map(([key, label]) => <label key={key}>{t(label)}<input required={key !== "address"} value={settings[key]} onChange={event => setSettings({ ...settings, [key]: event.target.value })} /></label>)}
+            <button className="button button-primary" disabled={busy}>{t("Save organization settings")}</button></form>
+          <div className="desktop-info-box settings-general-info"><h3>{t("Branding Update")}</h3><p>{t("Changes to the organization name and subtitle update the sidebar brand and reports immediately after saving.")}</p></div>
+        </div>}
       </>}
       {tab === "summary" && <SettingsPolicyPanel key="summary" mode="summary" />}
       {tab === "levels" && <SettingsPolicyPanel key="levels" mode="levels" />}
