@@ -42,7 +42,7 @@ test("manages an organization unit through the shared workspace", async ({ page 
 
   await page.getByRole("button", { name: /Local Demo Engineering/ }).click();
   await expect(page.getByRole("heading", { name: "Local Demo Engineering" })).toBeVisible();
-  await expect(page.getByText("Ada Lovelace", { exact: true })).toBeVisible();
+  await expect(page.locator(".unit-detail").getByText("Ada Lovelace", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add child" }).click();
 
   const createDialog = page.getByRole("dialog", { name: "Add organization unit" });

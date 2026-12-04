@@ -1,5 +1,24 @@
 import { expect, test } from "@playwright/test";
 
+for (const [username, email] of [["admin", "admin@demo.example.invalid"], ["hr_officer", "hr@demo.example.invalid"]]) {
+  test(`desktop username ${username} still requires hosted password verification`, async ({ page }) => {
+    let submittedEmail = "";
+    await page.route("https://auth.invalid/auth/v1/token**", async route => {
+      const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" };
+      if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+      submittedEmail = route.request().postDataJSON().email;
+      await route.fulfill({ status: 400, headers, json: { error_code: "invalid_credentials", message: "Invalid login credentials" } });
+    });
+    await page.goto("/login");
+    await page.getByLabel("Email or username").fill(username);
+    await page.locator('input[name="password"]').fill("wrong-demo-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.locator(".form-alert")).toHaveText("The email or password is incorrect.");
+    expect(submittedEmail).toBe(email);
+    await expect(page).toHaveURL(/\/login$/);
+  });
+}
+
 test("signup confirmation returns to invitation without sending its secret to the auth service", async ({ page }) => {
   let redirect = "";
   await page.route("https://auth.invalid/auth/v1/signup**", async route => {

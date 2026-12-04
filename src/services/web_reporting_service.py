@@ -73,7 +73,50 @@ def dashboard(session, organization_id):
         start = datetime(now.year, 1, 1)
         awards = session.query(Commendation).filter(Commendation.organization_id == organization_id,
             Commendation.issued_at >= start, Commendation.issued_at <= now).count()
-        eligible = [e for e in active if races.get(e.id, {}).get("eligible")]
+        eligible = [e for e in active if races.get(e.id, {}).get("has_next_level") and races[e.id].get("eligible")]
+        increment_due = get_increment_due_employees(session)
+        previous_start = datetime(now.year - 1, 1, 1)
+        # Match the desktop's previous YTD cutoff (exclusive midnight), while
+        # clamping Feb 29 so the dashboard is also available on leap day.
+        previous_end = _anniversary(datetime(now.year, now.month, now.day), now.year - 1)
+        def period_count(model, date_column, lower, upper, inclusive=False):
+            query = session.query(model).filter(model.organization_id == organization_id,
+                date_column >= lower)
+            return query.filter(date_column <= upper if inclusive else date_column < upper).count()
+        comparisons = {
+            "employees": _comparison(
+                sum(start <= e.created_at <= now for e in employees if e.created_at),
+                sum(previous_start <= e.created_at < previous_end for e in employees if e.created_at)),
+            "commendations": _comparison(awards, period_count(Commendation, Commendation.issued_at, previous_start, previous_end)),
+            "sanctions": _comparison(
+                period_count(Sanction, Sanction.issued_at, start, now, inclusive=True),
+                period_count(Sanction, Sanction.issued_at, previous_start, previous_end)),
+        }
+        pipeline = {"eligible_now": len(eligible), "due_three": 0, "due_six": 0}
+        for employee in active:
+            race = races.get(employee.id, {})
+            remaining = race.get("months_remaining")
+            if not race.get("has_next_level") or remaining is None:
+                continue
+            if 1 <= remaining <= 3:
+                pipeline["due_three"] += 1
+            elif 4 <= remaining <= 6:
+                pipeline["due_six"] += 1
+        increment_queue = {"due_now": len(increment_due), "next_30": 0, "next_60": 0, "next_90": 0}
+        due_ids = {employee.id for employee in increment_due}
+        for employee in active:
+            if employee.id in due_ids or not employee.join_date or (now - employee.join_date).days < 365:
+                continue
+            anniversary = _anniversary(employee.join_date, now.year)
+            if anniversary <= now:
+                anniversary = _anniversary(employee.join_date, now.year + 1)
+            days_until = (anniversary - now).days
+            if 0 < days_until <= 30:
+                increment_queue["next_30"] += 1
+            elif 30 < days_until <= 60:
+                increment_queue["next_60"] += 1
+            elif 60 < days_until <= 90:
+                increment_queue["next_90"] += 1
         upcoming = sorted((dict(name=e.full_name, current_title=e.title.name if e.title else "-",
             months_remaining=races[e.id]["months_remaining"]) for e in active
             if races.get(e.id, {}).get("has_next_level") and races[e.id]["months_remaining"] <= 12),
@@ -83,10 +126,31 @@ def dashboard(session, organization_id):
             AuditLog.performed_at <= now).order_by(AuditLog.performed_at.desc(), AuditLog.id.desc()).limit(5).all()
         return {"total_employees": len(employees), "active_employees": len(active), "active_sanctions": len(sanctions),
             "commendations_this_year": awards, "eligible_promotions": len(eligible),
-            "increments_due": len(get_increment_due_employees(session)),
+            "increments_due": len(increment_due), "comparative_ytd": comparisons,
+            "promotion_pipeline": pipeline, "increment_queue": increment_queue,
+            "attention_signals": {"active_sanctions": len(sanctions),
+                "sanction_delay_months": sum(s.delay_months for s in sanctions),
+                "other_track": sum(e.title is not None and e.title.name == "Other" for e in active)},
             "departments": [{"name": k, "count": v} for k, v in sorted(departments.items())],
             "upcoming": upcoming, "recent_activity": [{"action": a.action, "description": a.description,
                 "actor": a.performed_by_name, "date": a.performed_at.isoformat()} for a in activity]}
+
+
+def _anniversary(value, year):
+    try:
+        return value.replace(year=year)
+    except ValueError:
+        return value.replace(year=year, day=28)
+
+
+def _comparison(current, previous):
+    """Keep the desktop zero-baseline convention; never divide by zero."""
+    if previous == 0:
+        delta = "0%" if current == 0 else f"+{current}"
+    else:
+        change = (current - previous) / previous * 100
+        delta = f"{'+' if change >= 0 else ''}{change:.0f}%"
+    return {"current": current, "previous": previous, "delta": delta}
 
 
 def report_options(session, organization_id):

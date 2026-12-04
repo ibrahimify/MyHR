@@ -21,9 +21,11 @@ import { AppShell } from "@/components/app-shell";
 import { EmployeeForm } from "@/components/employee-form";
 import { EmployeePerformance } from "@/components/employee-performance";
 import { EmployeeHistory } from "@/components/employee-history";
+import { EmployeeRaceVisual } from "@/components/employee-race";
 import { useModalFocus } from "@/lib/use-modal-focus";
 import { useLanguage } from "@/components/language-provider";
 import { RequireAuth, useAuth } from "@/components/auth-provider";
+import { apiDownload } from "@/lib/api";
 import {
   ApiError,
   Employee,
@@ -64,6 +66,13 @@ function EmployeeDirectory() {
   const [unitChoicesError, setUnitChoicesError] = useState("");
   const [unitChoicesRevision, setUnitChoicesRevision] = useState(0);
   const [canDelete, setCanDelete] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  async function exportDirectory() {
+    setExporting(true);
+    try { const blob = await apiDownload(`/api/employees/export.csv?language=${language}`); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "myhr-employees.csv"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Download failed."); }
+    finally { setExporting(false); }
+  }
   const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -78,6 +87,15 @@ function EmployeeDirectory() {
   const [notice, setNotice] = useState<{ key: string; name: string } | null>(null);
   const listRequestSequence = useRef(0);
   const detailRequestSequence = useRef(0);
+  const linkedEmployee = useRef<number | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const timer = window.setTimeout(() => {
+      if (/^[1-9]\d*$/.test(params.get("org_unit_id") ?? "")) setOrgUnitId(params.get("org_unit_id")!);
+      if (/^[1-9]\d*$/.test(params.get("employee_id") ?? "")) { linkedEmployee.current = Number(params.get("employee_id")); setSelectedId(linkedEmployee.current); }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const loadEmployees = useCallback(
     (signal?: AbortSignal) => {
@@ -98,7 +116,8 @@ function EmployeeDirectory() {
         .then((result) => {
           if (requestSequence !== listRequestSequence.current) return;
           setEmployees(result);
-          setSelectedId(result.items[0]?.id ?? null);
+          setSelectedId(linkedEmployee.current ?? result.items[0]?.id ?? null);
+          linkedEmployee.current = null;
         })
         .catch((reason) => {
           if (reason instanceof DOMException && reason.name === "AbortError")
@@ -268,7 +287,8 @@ function EmployeeDirectory() {
             </label>
           </div>
           {unitChoicesError && <p role="alert">{t(unitChoicesError)} <button className="button button-secondary" onClick={() => setUnitChoicesRevision(value => value + 1)}>{t("Retry organization unit choices")}</button></p>}
-          <div className="directory-layout">
+      {canDelete && <div className="diagram-tools"><button type="button" className="button button-secondary" disabled={exporting} onClick={() => void exportDirectory()}>{t("Export all employees CSV")}</button></div>}
+      <div className="directory-layout">
             <section
               className="list-region"
               aria-busy={loading}
@@ -514,7 +534,7 @@ function EmployeeDetail({
               : t("Not assigned"))}
         </Fact>
         <Fact label="Manager">
-          {employee.reports_to_name ||
+          {employee.reports_to_id ? <a href={`/?employee_id=${employee.reports_to_id}`}>{employee.reports_to_name || t("Employee #{id}", { id: employee.reports_to_id })}</a> : employee.reports_to_name ||
             (employee.reports_to_id
               ? t("Employee #{id}", { id: employee.reports_to_id })
               : t("Not assigned"))}
@@ -547,9 +567,10 @@ function EmployeeDetail({
         </dl>
       </section>}
       </>}
-      {employee.race && (
+      {profileTab === "personal" && employee.race && (
         <section className="contact-section race-section" aria-label={t("Promotion race")}>
           <h3>{t("Promotion race")}</h3>
+          <EmployeeRaceVisual race={employee.race} />
           <div className="profile-facts">
             <Fact label="Status">
               {employee.race.eligible

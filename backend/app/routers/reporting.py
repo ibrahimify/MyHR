@@ -22,7 +22,9 @@ def admin(context):
 
 
 @router.get("/dashboard")
-def get_dashboard(session: Session = Depends(get_authorized_session), context: OrganizationContext = Depends(get_organization_context)):
+def get_dashboard(response: Response, session: Session = Depends(get_authorized_session), context: OrganizationContext = Depends(get_organization_context)):
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Vary"] = "Authorization"
     return dashboard(session, context.organization_id)
 
 

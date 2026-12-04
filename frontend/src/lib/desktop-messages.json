@@ -31,6 +31,10 @@
     "hu": "Cím",
     "ar": "العنوان"
   },
+  "All": {
+    "hu": "Összes",
+    "ar": "الكل"
+  },
   "All categories": {
     "hu": "Minden kategória",
     "ar": "كل الفئات"
@@ -215,6 +219,10 @@
     "hu": "Bizonyítéki korlátok",
     "ar": "قيود الأدلة"
   },
+  "Expected": {
+    "hu": "Várható",
+    "ar": "المتوقع"
+  },
   "Export CSV": {
     "hu": "CSV export",
     "ar": "تصدير CSV"
@@ -347,6 +355,10 @@
     "hu": "Szabadságon",
     "ar": "في إجازة"
   },
+  "Open disciplinary actions": {
+    "hu": "Nyitott fegyelmi ügyek",
+    "ar": "إجراءات تأديبية مفتوحة"
+  },
   "Org hierarchy": {
     "hu": "Szervezeti hierarchia",
     "ar": "الهيكل التنظيمي"
@@ -366,6 +378,10 @@
   "Organization settings": {
     "hu": "Szervezeti beallitasok",
     "ar": "إعدادات المنظمة"
+  },
+  "Other track": {
+    "hu": "Egyéb besorolás",
+    "ar": "مسار Other"
   },
   "Overview": {
     "hu": "Attekintes",
@@ -411,9 +427,17 @@
     "hu": "Előző",
     "ar": "السابق"
   },
+  "Priority signals": {
+    "hu": "Prioritási jelzések",
+    "ar": "إشارات الأولوية"
+  },
   "Promotion history": {
     "hu": "Előléptetési előzmények",
     "ar": "سجل الترقيات"
+  },
+  "Promotion pipeline": {
+    "hu": "Előléptetési folyamat",
+    "ar": "مسار الترقيات"
   },
   "Promotion race": {
     "hu": "Előléptetési pálya",
@@ -479,6 +503,10 @@
     "hu": "Elemzés futtatása",
     "ar": "تشغيل التحليل"
   },
+  "Salary increment queue": {
+    "hu": "Béremelési sor",
+    "ar": "قائمة زيادات الرواتب"
+  },
   "Salary increments": {
     "hu": "Béremelések",
     "ar": "زيادات الرواتب"
@@ -490,6 +518,10 @@
   "Sanction delay": {
     "hu": "Szankciós késleltetés",
     "ar": "تأخير العقوبة"
+  },
+  "Sanction delay months": {
+    "hu": "Szankciós késleltetési hónapok",
+    "ar": "أشهر تأخير العقوبات"
   },
   "Sanction type": {
     "hu": "Szankció típusa",
@@ -534,6 +566,10 @@
   "Start date": {
     "hu": "Kezdő dátum",
     "ar": "تاريخ البدء"
+  },
+  "Started": {
+    "hu": "Kezdés",
+    "ar": "بدأ"
   },
   "Status": {
     "hu": "Állapot",
@@ -582,6 +618,10 @@
   "User": {
     "hu": "Felhasználó",
     "ar": "المستخدم"
+  },
+  "View employees": {
+    "hu": "Alkalmazottak megtekintése",
+    "ar": "عرض الموظفين"
   },
   "Work email": {
     "hu": "Munkahelyi e-mail",

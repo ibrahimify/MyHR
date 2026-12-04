@@ -31,6 +31,21 @@ def list_performance(session: Session, actor: EmployeeActor, employee_id: int, p
     ).offset((page - 1) * page_size).limit(page_size).all()}
 
 
+def performance_trend(session: Session, actor: EmployeeActor, employee_id: int):
+    """All dated review periods, independently of editable history pagination.
+
+    Match the desktop trend's nonempty-period selection and chronological order.
+    The API output model deliberately omits notes, evaluator and rubric fields.
+    """
+    _employee(session, actor, employee_id)
+    return session.query(PerformanceScore).filter(
+        PerformanceScore.organization_id == actor.organization_id,
+        PerformanceScore.employee_id == employee_id,
+        PerformanceScore.review_period.isnot(None),
+        PerformanceScore.review_period != "",
+    ).order_by(PerformanceScore.evaluation_date, PerformanceScore.id).all()
+
+
 def save_performance(session: Session, actor: EmployeeActor, employee_id: int, values: dict, record_id=None):
     """Lock the employee so API writes cannot race the review-period check."""
     try:

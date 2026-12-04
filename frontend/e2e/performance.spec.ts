@@ -41,7 +41,11 @@ test("records weighted performance, rejects duplicate periods, and corrects a re
   await expect(section.getByText("Latest score:")).toContainText("84/100 (84%)");
   await expect(section.getByRole("button", { name: "Add review", exact: true })).toBeEnabled();
   await expect(section.getByRole("img", { name: /Latest reviewed performance: 84 percent/ })).toBeVisible();
-  await expect(section.getByRole("img", { name: /Four rubric dimensions/ })).toBeVisible();
+  const radar = section.getByRole("img", { name: /Five-axis rubric profile/ });
+  await expect(radar).toBeVisible();
+  await expect(radar.locator("[data-radar-axis]")).toHaveCount(5);
+  expect((await radar.locator(".performance-radar-values").getAttribute("points"))!.split(" ")).toHaveLength(5);
+  await expect(section.getByRole("img", { name: /Latest reviewed performance: 84 percent/ })).toContainText("84/100");
   await expect(section.getByRole("img", { name: /Performance trend across 1 reviews/ })).toBeVisible();
   await expect(section.locator(".performance-visuals")).toHaveCSS("display", "grid");
   await expect(section.getByRole("img", { name: /Latest reviewed performance: 84 percent/ })).toHaveCSS("max-height", "180px");

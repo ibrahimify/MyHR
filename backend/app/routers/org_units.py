@@ -27,6 +27,20 @@ from src.services.org_unit_service import (
 router = APIRouter(prefix="/api/org-units", tags=["organization units"])
 
 
+@router.get("/people")
+def organization_people(response: Response, session: Session = Depends(get_authorized_session),
+                        context: OrganizationContext = Depends(get_organization_context)):
+    from src.database.models import Employee, OrgUnit
+    rows = session.query(Employee).filter_by(organization_id=context.organization_id).order_by(Employee.id).all()
+    ids = {row.id for row in rows}
+    units = {row.id for row in session.query(OrgUnit.id).filter_by(organization_id=context.organization_id)}
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Vary"] = "Authorization"
+    return {"items": [dict(id=row.id, name=row.full_name, position=row.position,
+                            org_unit_id=row.org_unit_id if row.org_unit_id in units else None,
+                            reports_to_id=row.reports_to_id if row.reports_to_id in ids else None) for row in rows]}
+
+
 def _actor(context: OrganizationContext) -> OrgUnitActor:
     return OrgUnitActor(context.organization_id, context.user_id, context.role)
 

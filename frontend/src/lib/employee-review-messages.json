@@ -1,4 +1,36 @@
 {
+  "Trend scale 50–100%; values below 50% are shown at the lower edge. Exact values remain in history.": {
+    "hu": "A trend skálája 50–100%; az 50% alatti értékek az alsó szélen jelennek meg. A pontos értékek az előzményekben maradnak.",
+    "ar": "مقياس الاتجاه من 50 إلى 100٪؛ تظهر القيم الأقل من 50٪ عند الحافة السفلية. تبقى القيم الدقيقة في السجل."
+  },
+  "Weighted total": {
+    "hu": "Súlyozott összesítés",
+    "ar": "المجموع المرجّح"
+  },
+  "weighted": {
+    "hu": "súlyozott",
+    "ar": "مرجّح"
+  },
+  "Five-axis rubric profile including weighted total; exact recorded values are in Review evidence": {
+    "hu": "Öttengelyű értékelési profil súlyozott összesítéssel; a pontos rögzített értékek az értékelés részleteinél találhatók",
+    "ar": "ملف تقييم بخمسة محاور يتضمن المجموع المرجّح؛ القيم المسجلة الدقيقة في أدلة التقييم"
+  },
+  "Missing dimensions use the overall percentage.": {
+    "hu": "A hiányzó dimenziók az összesített százalékot használják.",
+    "ar": "تستخدم الأبعاد غير المسجلة النسبة المئوية الإجمالية."
+  },
+  "FY {year}": {
+    "hu": "{year}. pénzügyi év",
+    "ar": "السنة المالية {year}"
+  },
+  "All recorded review periods, in chronological order. Scores are normalized to 100%.": {
+    "hu": "Minden rögzített értékelési időszak időrendben. A pontszámok 100%-ra normalizálva.",
+    "ar": "جميع فترات التقييم المسجلة بترتيب زمني. الدرجات محسوبة على أساس 100٪."
+  },
+  "No review periods recorded yet.": {
+    "hu": "Még nincs rögzített értékelési időszak.",
+    "ar": "لم تُسجّل فترات تقييم بعد."
+  },
   "Unavailable title": {"hu":"Nem elérhető beosztás","ar":"مسمى وظيفي غير متاح"},
   "time based": {"hu":"Időalapú","ar":"على أساس المدة"},
   "accelerated": {"hu":"Gyorsított","ar":"معجّل"},
