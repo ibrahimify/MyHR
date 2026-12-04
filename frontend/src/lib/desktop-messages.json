@@ -75,6 +75,14 @@
     "hu": "Jóváhagyva",
     "ar": "تمت الموافقة"
   },
+  "Audit Log": {
+    "hu": "Auditnapló",
+    "ar": "سجل المراجعة"
+  },
+  "Audit Log Information": {
+    "hu": "Auditnapló információk",
+    "ar": "معلومات سجل التدقيق"
+  },
   "Audit log": {
     "hu": "Auditnapló",
     "ar": "سجل المراجعة"
@@ -103,6 +111,10 @@
     "hu": "Alap pályaidő (hónap)",
     "ar": "مدة المسار الأساسية (بالأشهر)"
   },
+  "Branding Update": {
+    "hu": "Arculat frissítése",
+    "ar": "تحديث الهوية"
+  },
   "Cancel": {
     "hu": "Mégse",
     "ar": "إلغاء"
@@ -130,6 +142,10 @@
   "Commendations": {
     "hu": "Dicséretek",
     "ar": "التقديرات"
+  },
+  "Complete": {
+    "hu": "Kész",
+    "ar": "اكتمل"
   },
   "Compliance": {
     "hu": "Megfeleles",
@@ -166,6 +182,10 @@
   "Data": {
     "hu": "Adatok",
     "ar": "البيانات"
+  },
+  "Data Cleaning Guide": {
+    "hu": "Adattisztítási útmutató",
+    "ar": "دليل تنظيف البيانات"
   },
   "Date": {
     "hu": "Dátum",
@@ -411,6 +431,10 @@
     "hu": "Eltelt hónapok",
     "ar": "الأشهر المنقضية"
   },
+  "Most Active User": {
+    "hu": "Legaktívabb felhasználó",
+    "ar": "المستخدم الأكثر نشاطا"
+  },
   "MyHR": {
     "hu": "MyHR",
     "ar": "نظام MyHR"
@@ -455,13 +479,13 @@
     "hu": "Szervezet",
     "ar": "المؤسسة"
   },
+  "Organization Information": {
+    "hu": "Szervezeti információk",
+    "ar": "معلومات المؤسسة"
+  },
   "Organization hierarchy": {
     "hu": "Szervezeti hierarchia",
     "ar": "الهيكل التنظيمي"
-  },
-  "Organization information": {
-    "hu": "Szervezeti információk",
-    "ar": "معلومات المؤسسة"
   },
   "Organization record updated": {
     "hu": "Szervezeti rekord frissítve",
@@ -562,6 +586,10 @@
   "Report type": {
     "hu": "Riport tipus",
     "ar": "نوع التقرير"
+  },
+  "Required Columns": {
+    "hu": "Kötelező oszlopok",
+    "ar": "الأعمدة المطلوبة"
   },
   "Resolve": {
     "hu": "Lezárás",
@@ -675,6 +703,10 @@
     "hu": "Rendszer",
     "ar": "النظام"
   },
+  "Target": {
+    "hu": "Cél",
+    "ar": "الهدف"
+  },
   "Team award": {
     "hu": "Csapatdíj",
     "ar": "تقدير جماعي"
@@ -683,9 +715,17 @@
     "hu": "Megszüntetve",
     "ar": "منتهي الخدمة"
   },
+  "This Week": {
+    "hu": "Ezen a héten",
+    "ar": "هذا الأسبوع"
+  },
   "This year": {
     "hu": "Ez az ev",
     "ar": "هذه السنة"
+  },
+  "Timestamp": {
+    "hu": "Időbélyeg",
+    "ar": "الوقت"
   },
   "Title": {
     "hu": "Cím",
@@ -695,9 +735,17 @@
     "hu": "Ma",
     "ar": "اليوم"
   },
+  "Today's Activities": {
+    "hu": "Mai tevékenységek",
+    "ar": "أنشطة اليوم"
+  },
   "Total Employees": {
     "hu": "Összes alkalmazott",
     "ar": "إجمالي الموظفين"
+  },
+  "Total Logs": {
+    "hu": "Összes napló",
+    "ar": "إجمالي السجلات"
   },
   "Type": {
     "hu": "Típus",
@@ -707,9 +755,25 @@
     "hu": "Nincs hozzarendelve",
     "ar": "غير معين"
   },
+  "Upload Employee Data File": {
+    "hu": "Alkalmazotti adatfájl feltöltése",
+    "ar": "رفع ملف بيانات الموظفين"
+  },
+  "Upload File": {
+    "hu": "Fájl feltöltése",
+    "ar": "رفع الملف"
+  },
   "User": {
     "hu": "Felhasználó",
     "ar": "المستخدم"
+  },
+  "Validate Data": {
+    "hu": "Adatok ellenőrzése",
+    "ar": "التحقق من البيانات"
+  },
+  "Validation Results": {
+    "hu": "Ellenőrzési eredmények",
+    "ar": "نتائج التحقق"
   },
   "View": {
     "hu": "Megtekintés",

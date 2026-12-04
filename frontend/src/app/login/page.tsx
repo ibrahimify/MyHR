@@ -19,9 +19,11 @@ export default function LoginPage() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const demoUsernames = Boolean(process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || process.env.NEXT_PUBLIC_DEMO_HR_EMAIL);
 
-  // Signing out of a dark workspace must return to the light login screen.
+  // The login screen always presents in light mode, and persisting it keeps the
+  // workspace consistent after sign-in instead of reverting to a stored theme.
   useEffect(() => {
     document.documentElement.dataset.theme = "light";
+    try { window.localStorage.setItem("myhr-theme", "light"); } catch { /* storage unavailable */ }
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -83,7 +85,7 @@ export default function LoginPage() {
           <div className="login-theme theme-toggle" aria-label={t("Color theme")}>
             {([['light', Sun], ['dark', Moon]] as const).map(([value, Icon]) => (
               <button key={value} type="button" aria-label={t(`Use ${value} theme`)} aria-pressed={theme === value}
-                onClick={() => { setTheme(value); document.documentElement.dataset.theme = value; }}>
+                onClick={() => { setTheme(value); document.documentElement.dataset.theme = value; try { window.localStorage.setItem("myhr-theme", value); } catch { /* storage unavailable */ } }}>
                 <Icon size={16} />
               </button>
             ))}
