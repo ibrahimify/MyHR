@@ -1,66 +1,59 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 
-test("timeline changes period and exposes exact values", async ({ page }) => {
+test("timeline changes period and measure using authoritative bucket values", async ({ page }) => {
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: "Workforce timeline" })).toBeVisible();
-  await page.getByRole("combobox", { name: "Period", exact: true }).selectOption("week");
-  await expect(page.getByRole("img", { name: /Workforce overview over the selected period/ })).toBeVisible();
-  await page.getByText("Show exact values").click();
-  await expect(page.getByRole("table", { name: /Workforce timeline/ }).locator("tbody tr")).toHaveCount(7);
-  await page.getByRole("combobox", { name: "Measure" }).selectOption("promotions");
-  await expect(page.getByRole("img", { name: /Promotions over the selected period/ })).toBeVisible();
-  await expect(page.getByText(/not a reconstruction of past employment status/)).toBeVisible();
-  if (process.env.CAPTURE_UI) await page.screenshot({ path: "test-results/dashboard-timeline-desktop.png" });
+  const panel = page.locator(".dashboard-timeline");
+  const response = page.waitForResponse(r => r.url().endsWith("/api/dashboard/timeline?period=week") && r.ok());
+  await panel.getByRole("group", { name: "Period", exact: true }).getByRole("button", { name: "Week", exact: true }).click();
+  const data = await (await response).json();
+  expect(data.buckets).toHaveLength(7);
+  await expect(panel.locator("circle.chart-hollow-dot")).toHaveCount(21);
+  await panel.getByRole("group", { name: "Measure", exact: true }).getByRole("button", { name: "Promotions", exact: true }).click();
+  const dots = panel.locator("circle.chart-hollow-dot");
+  await expect(dots).toHaveCount(7);
+  const max = Math.max(1, ...data.buckets.map((r: { promotions: number }) => r.promotions));
+  const ys = await dots.evaluateAll(nodes => nodes.map(n => Number(n.getAttribute("cy"))));
+  ys.forEach((y, i) => expect(y).toBeCloseTo(188 - data.buckets[i].promotions / max * 172));
 });
 
 test("timeline remains usable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: "Workforce timeline" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Period", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  if (process.env.CAPTURE_UI) await page.screenshot({ path: "test-results/dashboard-timeline-mobile.png", fullPage: true });
+  await expect(page.locator(".dashboard-timeline").getByRole("group", { name: "Period", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("an older response cannot replace the selected period", async ({ page }) => {
-  let markRequested!: () => void;
-  const requested = new Promise<void>((resolve) => { markRequested = resolve; });
-  await page.route("**/api/dashboard/timeline?period=week", async (route) => {
-    markRequested();
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    await route.continue();
+  let requested!: () => void;
+  const started = new Promise<void>(resolve => { requested = resolve; });
+  await page.route("**/api/dashboard/timeline?period=week", async route => {
+    requested();
+    await new Promise(resolve => setTimeout(resolve, 900));
+    await route.fulfill({ json: { buckets: [{ start: "1999-01-01", end_exclusive: "1999-01-02", headcount: 999, promotions: 999, increments: 999 }] } });
   });
   await page.goto("/dashboard");
-  await expect(page.getByRole("img", { name: /Workforce overview over the selected period/ })).toBeVisible();
-  const period = page.getByRole("combobox", { name: "Period", exact: true });
-  await period.selectOption("week");
-  await requested;
-  await period.selectOption("year");
-  await expect(page.getByRole("img", { name: /Workforce overview over the selected period/ })).toBeVisible();
-  await page.getByText("Show exact values").click();
-  const rows = page.getByRole("table", { name: /Workforce timeline/ }).locator("tbody tr");
-  await expect(rows).toHaveCount(12);
+  const panel = page.locator(".dashboard-timeline");
+  await expect(panel.getByRole("img")).toBeVisible();
+  const period = panel.getByRole("group", { name: "Period", exact: true });
+  await period.getByRole("button", { name: "Week", exact: true }).click();
+  await started;
+  await period.getByRole("button", { name: "Year", exact: true }).click();
+  await expect(panel.locator("circle.chart-hollow-dot")).toHaveCount(36);
   await page.waitForTimeout(1200);
-  await expect(rows).toHaveCount(12);
+  await expect(panel.locator("circle.chart-hollow-dot")).toHaveCount(36);
 });
 
-test("dashboard language preserves period values and exposes translated chart descriptions", async ({ page }, testInfo) => {
+test("language switching preserves timeline selection and values", async ({ page }) => {
   await page.goto("/dashboard");
-  await page.locator(".language-select select").selectOption("hu");
-  await expect(page.locator("#timeline-title")).toHaveText("Munkaerő-idővonal");
-  const timeline = page.locator(".dashboard-timeline");
-  await timeline.locator("select").first().selectOption("week");
-  await timeline.locator("summary").click();
-  await expect(timeline.locator("tbody tr")).toHaveCount(7);
-  const values = await timeline.locator("tbody").textContent();
-  await page.locator(".language-select select").selectOption("ar");
-  await expect(timeline.locator("select").first()).toHaveValue("week");
-  await expect(timeline.locator("tbody")).toHaveText(values!);
-  await expect(timeline.getByRole("img")).not.toHaveAttribute("aria-label", /over the selected period/);
-  const firstDate = await timeline.locator(".timeline-ends span").first().boundingBox();
-  const lastDate = await timeline.locator(".timeline-ends span").last().boundingBox();
-  expect(firstDate!.x).toBeLessThan(lastDate!.x);
+  const panel = page.locator(".dashboard-timeline");
+  await panel.getByRole("group", { name: "Period", exact: true }).getByRole("button", { name: "Week", exact: true }).click();
+  await expect(panel.locator("circle.chart-hollow-dot")).toHaveCount(21);
+  const values = await panel.locator("circle").evaluateAll(nodes => nodes.map(n => n.getAttribute("cy")));
+  for (const language of ["hu", "ar"]) {
+    await page.locator(".language-select select").selectOption(language);
+    await expect(panel.locator('.pill-filter-group button[aria-pressed="true"]')).toHaveCount(1);
+    expect(await panel.locator("circle").evaluateAll(nodes => nodes.map(n => n.getAttribute("cy")))).toEqual(values);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("dashboard-arabic-mobile.png"), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

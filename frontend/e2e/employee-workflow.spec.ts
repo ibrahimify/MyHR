@@ -6,7 +6,7 @@ test("HR form capabilities omit protected fields while saving allowed work detai
     await route.fulfill({ json: { ...await response.json(), can_edit_admin_fields: false } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const form = page.getByRole("dialog");
   await expect(form.getByLabel("First name")).toBeDisabled();
@@ -33,7 +33,7 @@ test("admin form saves private fields and cannot close or change during a pendin
     await route.continue();
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await page.getByRole("button", { name: /Grace Hopper/ }).first().click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("Personal email").fill("synthetic-private@example.test");
@@ -55,34 +55,31 @@ test("uses the real API for directory, search, filter, create, and edit", async 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Employees", level: 1 })).toBeVisible();
-  await expect(page.getByText("3 employees")).toBeVisible();
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await expect(page.getByRole("heading", { name: "Employee Management", level: 1 })).toBeVisible();
+  await expect(page.getByText("Showing 1-3 of 3 employees")).toBeVisible();
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
 
-  const listBox = await page
-    .getByRole("region", { name: "Employees" })
-    .boundingBox();
-  const detailBox = await page.locator(".detail-region").boundingBox();
-  expect(listBox).not.toBeNull();
-  expect(detailBox).not.toBeNull();
-  expect(listBox!.x).toBeLessThan(detailBox!.x);
+  await expect(page.locator(".employee-table")).toBeHidden();
+  await page.getByRole("button", { name: "Back to Employees", exact: true }).click();
+  await expect(page.locator(".employee-table")).toBeVisible();
 
   await page.getByLabel("Search employees").fill("Grace Hopper");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByText("1 employee")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Grace Hopper/ })).toBeVisible();
+  await expect(page.getByText("Showing 1-1 of 1 employees")).toBeVisible();
+  await expect(page.getByRole("button", { name: "View Grace Hopper", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "View Grace Hopper", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Grace Hopper" })).toBeVisible();
 
   await page.getByLabel("Filter by organization unit").selectOption({ label: "Local Demo Engineering (department)" });
-  await expect(page.getByText("1 employee")).toBeVisible();
+  await expect(page.getByText("Showing 1-1 of 1 employees")).toBeVisible();
 
   await page.getByLabel("Search employees").fill("");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByLabel("Status").selectOption("inactive");
   await expect(page.getByRole("heading", { name: "No matching employees" })).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(page.getByText("3 employees")).toBeVisible();
+  await expect(page.getByText("Showing 1-3 of 3 employees")).toBeVisible();
 
   await page.getByRole("button", { name: "Add employee" }).click();
   const createDialog = page.getByRole("dialog", { name: "Add employee" });
@@ -105,13 +102,15 @@ test("uses the real API for directory, search, filter, create, and edit", async 
 
   await page.getByLabel("Search employees").fill("katherine.johnson@example.test");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByText("1 employee")).toBeVisible();
+  await expect(page.getByText("Showing 1-1 of 1 employees")).toBeVisible();
+  await page.getByRole("button", { name: "View Katherine Johnson", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Katherine Johnson" })).toBeVisible();
 
   await page.getByLabel("Search employees").fill("Katherine");
   await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "View Katherine Johnson", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Katherine Johnson" })).toBeVisible();
-  await page.getByRole("button", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   const editDialog = page.getByRole("dialog", { name: "Edit employee" });
   await editDialog.getByLabel("Position").fill("Senior Research Analyst");
   await editDialog.getByRole("button", { name: "Save changes" }).click();

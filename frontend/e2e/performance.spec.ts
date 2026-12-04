@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("records weighted performance, rejects duplicate periods, and corrects a review", async ({ page }, testInfo) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await page.getByRole("tab", { name: "Performance", exact: true }).click();
   const section = page.getByRole("region", { name: "Performance reviews" });
   await expect(section.getByText("No performance reviews recorded yet.")).toBeVisible();
@@ -57,10 +57,13 @@ test("records weighted performance, rejects duplicate periods, and corrects a re
   await expect(section.getByRole("button", { name: "Edit E2E-2026 annual review" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   if (process.env.CAPTURE_UI) await page.screenshot({ path: testInfo.outputPath("performance-mobile.png"), fullPage: true });
-  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Back to Employees", exact: true }).click();
+  await page.getByRole("button", { name: "View Grace Hopper", exact: true }).click();
   await page.getByRole("tab", { name: "Performance", exact: true }).click();
   await expect(section.getByText("No performance reviews recorded yet.")).toBeVisible();
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: "Back to Employees", exact: true }).click();
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await page.getByRole("tab", { name: "Performance", exact: true }).click();
   await expect(section.getByText("Latest score:")).toContainText("84/100 (84%)");
 });

@@ -83,6 +83,9 @@ class EmployeeSummary(BaseModel):
     status: EmployeeStatus
     title_id: int
     org_unit_id: int | None
+    work_email: str | None = None
+    title_name: str | None = None
+    org_unit_name: str | None = None
 
 
 class EmployeeRaceStep(BaseModel):

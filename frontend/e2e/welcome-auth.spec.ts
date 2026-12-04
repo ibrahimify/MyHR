@@ -62,16 +62,16 @@ test("login language switches live, survives reload and supports Arabic directio
   const language = page.locator(".language-select select");
   await language.selectOption("hu");
   await expect(page.locator("html")).toHaveAttribute("lang", "hu");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bejelentkezés");
+  await expect(page.getByRole("button", { name: "Bejelentkezés", exact: true })).toBeVisible();
   await page.reload();
   await expect(language).toHaveValue("hu");
   await language.selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("تسجيل الدخول");
+  await expect(page.getByRole("button", { name: "تسجيل الدخول", exact: true })).toBeVisible();
   await expect(page.locator('input[name="email"]')).toHaveAttribute("dir", "ltr");
   await language.selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
 });
 
 test("the public page stays public and the workspace redirects to sign in", async ({ page }) => {
@@ -81,13 +81,14 @@ test("the public page stays public and the workspace redirects to sign in", asyn
   await expect(page.getByText("Unsigned preview")).toHaveCount(0);
   await page.getByRole("link", { name: "Use web version" }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "MyHR", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
 });
 
 test("the login screen opens in light mode even with a stored dark workspace theme", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem("myhr-theme", "dark"));
   await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "MyHR", level: 1 })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Use dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -125,7 +126,7 @@ test("sign-in errors allow retry and distinguish unavailable service from invali
     });
   });
   await page.goto("/login");
-  await page.getByLabel("Email").fill("test@example.invalid");
+  await page.getByLabel("Username").fill("test@example.invalid");
   await page.locator('input[name="password"]').fill("synthetic-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator(".form-alert")).toHaveText("Unable to sign in right now. Please try again.");

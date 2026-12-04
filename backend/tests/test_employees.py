@@ -875,3 +875,21 @@ def test_standard_edit_and_import_owned_create_preserve_explicit_title_assignmen
     edited = client.patch(f"/api/employees/{created['id']}", json={"title_id": explicit})
     assert edited.status_code == 200
     assert edited.json()["title_id"] == explicit
+
+
+def test_employee_directory_includes_only_own_work_labels(api):
+    client, factory = api
+    created = client.post('/api/employees', json=employee_payload(work_email='ada@example.test', org_unit_id=1))
+    assert created.status_code == 201
+    row = client.get('/api/employees').json()['items'][0]
+    assert row['work_email'] == 'ada@example.test'
+    with factory() as session:
+        own = session.get(Employee, created.json()['id'])
+        assert row['title_name'] == own.title.name
+        assert row['org_unit_name'] == own.org_unit.name
+        foreign = session.query(Title).filter_by(organization_id=2).first()
+        own.title_id = foreign.id
+        session.commit()
+    row = client.get('/api/employees').json()['items'][0]
+    assert row['title_name'] is None
+    assert not {'personal_email', 'address', 'phone', 'date_of_birth', 'base_salary'} & row.keys()

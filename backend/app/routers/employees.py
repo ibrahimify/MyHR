@@ -206,7 +206,10 @@ def employee_list(
         page=page,
         page_size=page_size,
         total=total,
-        items=[EmployeeSummary.model_validate(row) for row in rows],
+        items=[EmployeeSummary.model_validate(row).model_copy(update={
+            "title_name": row.title.name if row.title and row.title.organization_id == context.organization_id else None,
+            "org_unit_name": row.org_unit.name if row.org_unit and row.org_unit.organization_id == context.organization_id else None,
+        }) for row in rows],
     )
 
 

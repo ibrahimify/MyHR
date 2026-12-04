@@ -17,7 +17,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 108
           await expect(page.locator("main h1").first()).toBeVisible();
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
           if (route === "/") {
-            await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+            await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
             await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
             for (let tab = 0; tab < 5; tab += 1) {
               await page.getByRole("tab").nth(tab).click();

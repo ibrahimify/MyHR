@@ -62,7 +62,7 @@ test("presents the MyHR workspace hierarchy on desktop", async ({ page }, testIn
   await expect(navigation.getByText("Employees", { exact: true })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Dashboard" })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Anomaly review" })).toHaveCount(0);
-  await expect(page.locator(".environment-badge")).toHaveText("Local development");
+  await expect(page.locator(".environment-badge")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Employee directory" })).toBeVisible();
   await expect(page.getByLabel("Open navigation")).toBeHidden();
   await expectNoHorizontalOverflow(page);
@@ -137,7 +137,7 @@ test("contains the workspace at every supported viewport", async ({ page }) => {
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Employees", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Employee Management", level: 1 })).toBeVisible();
     await expectNoHorizontalOverflow(page);
   }
 });

@@ -11,13 +11,13 @@
     "hu": "Aktív",
     "ar": "نشط"
   },
-  "Active employees": {
-    "hu": "Aktív munkavállalók",
-    "ar": "الموظفون النشطون"
-  },
-  "Active sanctions": {
+  "Active Sanctions": {
     "hu": "Aktív szankciók",
     "ar": "الجزاءات النشطة"
+  },
+  "Add Level": {
+    "hu": "Szint hozzaadasa",
+    "ar": "إضافة مستوى"
   },
   "Add employee": {
     "hu": "Alkalmazott hozzáadása",
@@ -30,10 +30,6 @@
   "Address": {
     "hu": "Cím",
     "ar": "العنوان"
-  },
-  "All": {
-    "hu": "Összes",
-    "ar": "الكل"
   },
   "All categories": {
     "hu": "Minden kategória",
@@ -51,6 +47,10 @@
     "hu": "Minden statusz",
     "ar": "كل الحالات"
   },
+  "Annual Salary Increment Review": {
+    "hu": "Éves béremelés áttekintése",
+    "ar": "مراجعة زيادة الراتب السنوية"
+  },
   "Annual increment": {
     "hu": "Éves emelés",
     "ar": "الزيادة السنوية"
@@ -62,6 +62,18 @@
   "Apply": {
     "hu": "Alkalmaz",
     "ar": "تطبيق"
+  },
+  "Approve": {
+    "hu": "Jóváhagyás",
+    "ar": "موافقة"
+  },
+  "Approve All": {
+    "hu": "Összes jóváhagyása",
+    "ar": "الموافقة على الكل"
+  },
+  "Approved": {
+    "hu": "Jóváhagyva",
+    "ar": "تمت الموافقة"
   },
   "Audit log": {
     "hu": "Auditnapló",
@@ -78,6 +90,10 @@
   "Award title": {
     "hu": "Díj címe",
     "ar": "عنوان الجائزة"
+  },
+  "Back to Employees": {
+    "hu": "Vissza az alkalmazottakhoz",
+    "ar": "العودة إلى الموظفين"
   },
   "Base salary": {
     "hu": "Alapbér",
@@ -119,6 +135,10 @@
     "hu": "Megfeleles",
     "ar": "الامتثال"
   },
+  "Configuration Review": {
+    "hu": "Konfiguracio attekintese",
+    "ar": "مراجعة الإعدادات"
+  },
   "Confirm new password": {
     "hu": "Új jelszó megerősítése",
     "ar": "تأكيد كلمة المرور الجديدة"
@@ -127,9 +147,17 @@
     "hu": "Pénznem",
     "ar": "العملة"
   },
+  "Current Salary": {
+    "hu": "Jelenlegi bér",
+    "ar": "الراتب الحالي"
+  },
   "Current password": {
     "hu": "Jelenlegi jelszó",
     "ar": "كلمة المرور الحالية"
+  },
+  "Custom Date Range": {
+    "hu": "Egyedi dátumtartomány",
+    "ar": "نطاق تاريخ مخصص"
   },
   "Dashboard": {
     "hu": "Irányítópult",
@@ -195,6 +223,14 @@
     "hu": "Alkalmazott",
     "ar": "الموظف"
   },
+  "Employee ID": {
+    "hu": "Alkalmazotti azonosító",
+    "ar": "رقم الموظف"
+  },
+  "Employee Management": {
+    "hu": "Alkalmazottkezelés",
+    "ar": "منصة إدارة الموظفين"
+  },
   "Employees": {
     "hu": "Alkalmazottak",
     "ar": "الموظفون"
@@ -206,6 +242,10 @@
   "Enter your password": {
     "hu": "Adja meg a jelszót",
     "ar": "أدخل كلمة المرور"
+  },
+  "Enter your username": {
+    "hu": "Adja meg a felhasználónevet",
+    "ar": "أدخل اسم المستخدم"
   },
   "Errors found": {
     "hu": "Megtalált hibák",
@@ -223,9 +263,17 @@
     "hu": "Várható",
     "ar": "المتوقع"
   },
+  "Export All Employees": {
+    "hu": "Összes alkalmazott exportálása",
+    "ar": "تصدير جميع الموظفين"
+  },
   "Export CSV": {
     "hu": "CSV export",
     "ar": "تصدير CSV"
+  },
+  "Export Employees CSV": {
+    "hu": "Alkalmazottak CSV exportja",
+    "ar": "تصدير الموظفين CSV"
   },
   "Export PDF": {
     "hu": "PDF export",
@@ -259,10 +307,6 @@
     "hu": "HR munkatárs",
     "ar": "موظف الموارد البشرية"
   },
-  "Headcount": {
-    "hu": "Létszám",
-    "ar": "عدد الموظفين"
-  },
   "Hide password": {
     "hu": "Jelszó elrejtése",
     "ar": "إخفاء كلمة المرور"
@@ -274,6 +318,18 @@
   "Inactive": {
     "hu": "Inaktív",
     "ar": "غير نشط"
+  },
+  "Increment": {
+    "hu": "Emelés",
+    "ar": "الزيادة"
+  },
+  "Increment Type": {
+    "hu": "Emelés típusa",
+    "ar": "نوع الزيادة"
+  },
+  "Increment Value": {
+    "hu": "Emelés értéke",
+    "ar": "قيمة الزيادة"
   },
   "Join date": {
     "hu": "Belépési dátum",
@@ -303,9 +359,33 @@
     "hu": "Szint",
     "ar": "المستوى"
   },
+  "Level Creation Rules": {
+    "hu": "Szintletrehozasi szabalyok",
+    "ar": "قواعد إنشاء المستوى"
+  },
+  "Level Management": {
+    "hu": "Szintkezeles",
+    "ar": "إدارة المستويات"
+  },
   "Level breakdown": {
     "hu": "Szint szerinti bontás",
     "ar": "تفصيل المستويات"
+  },
+  "Loading...": {
+    "hu": "Betöltés...",
+    "ar": "جارٍ التحميل..."
+  },
+  "Logout": {
+    "hu": "Kijelentkezés",
+    "ar": "تسجيل الخروج"
+  },
+  "Manage and view all employee records": {
+    "hu": "Alkalmazotti rekordok kezelése és megtekintése",
+    "ar": "إدارة وعرض جميع سجلات الموظفين"
+  },
+  "Maximum Salary": {
+    "hu": "Maximum bér",
+    "ar": "الحد الأقصى للراتب"
   },
   "Maximum salary": {
     "hu": "Maximum bér",
@@ -314,6 +394,10 @@
   "Method": {
     "hu": "Módszer",
     "ar": "الطريقة"
+  },
+  "Minimum Salary": {
+    "hu": "Minimum bér",
+    "ar": "الحد الأدنى للراتب"
   },
   "Minimum salary": {
     "hu": "Minimum bér",
@@ -334,6 +418,10 @@
   "Name": {
     "hu": "Név",
     "ar": "الاسم"
+  },
+  "New Salary": {
+    "hu": "Új bér",
+    "ar": "الراتب الجديد"
   },
   "New password": {
     "hu": "Új jelszó",
@@ -375,13 +463,9 @@
     "hu": "Szervezeti információk",
     "ar": "معلومات المؤسسة"
   },
-  "Organization settings": {
-    "hu": "Szervezeti beallitasok",
-    "ar": "إعدادات المنظمة"
-  },
-  "Other track": {
-    "hu": "Egyéb besorolás",
-    "ar": "مسار Other"
+  "Organization record updated": {
+    "hu": "Szervezeti rekord frissítve",
+    "ar": "تم تحديث سجل المؤسسة"
   },
   "Overview": {
     "hu": "Attekintes",
@@ -390,6 +474,10 @@
   "Password": {
     "hu": "Jelszó",
     "ar": "كلمة المرور"
+  },
+  "Pending Promotions": {
+    "hu": "Függő előléptetések",
+    "ar": "الترقيات المعلقة"
   },
   "People": {
     "hu": "Szemelyek",
@@ -483,6 +571,10 @@
     "hu": "Lezárva",
     "ar": "محلول"
   },
+  "Review": {
+    "hu": "Áttekintés",
+    "ar": "مراجعة"
+  },
   "Review queue": {
     "hu": "Ellenőrzési lista",
     "ar": "قائمة المراجعة"
@@ -503,6 +595,14 @@
     "hu": "Elemzés futtatása",
     "ar": "تشغيل التحليل"
   },
+  "Salary Increments Due": {
+    "hu": "Esedékes béremelések",
+    "ar": "زيادات الرواتب المستحقة"
+  },
+  "Salary Policy": {
+    "hu": "Berszabalyzat",
+    "ar": "سياسة الراتب"
+  },
   "Salary increment queue": {
     "hu": "Béremelési sor",
     "ar": "قائمة زيادات الرواتب"
@@ -518,10 +618,6 @@
   "Sanction delay": {
     "hu": "Szankciós késleltetés",
     "ar": "تأخير العقوبة"
-  },
-  "Sanction delay months": {
-    "hu": "Szankciós késleltetési hónapok",
-    "ar": "أشهر تأخير العقوبات"
   },
   "Sanction type": {
     "hu": "Szankció típusa",
@@ -579,10 +675,6 @@
     "hu": "Rendszer",
     "ar": "النظام"
   },
-  "Team": {
-    "hu": "Csapat",
-    "ar": "فريق"
-  },
   "Team award": {
     "hu": "Csapatdíj",
     "ar": "تقدير جماعي"
@@ -603,6 +695,10 @@
     "hu": "Ma",
     "ar": "اليوم"
   },
+  "Total Employees": {
+    "hu": "Összes alkalmazott",
+    "ar": "إجمالي الموظفين"
+  },
   "Type": {
     "hu": "Típus",
     "ar": "النوع"
@@ -611,17 +707,25 @@
     "hu": "Nincs hozzarendelve",
     "ar": "غير معين"
   },
-  "Unit": {
-    "hu": "Egység",
-    "ar": "وحدة"
-  },
   "User": {
     "hu": "Felhasználó",
     "ar": "المستخدم"
   },
+  "View": {
+    "hu": "Megtekintés",
+    "ar": "عرض"
+  },
+  "View All": {
+    "hu": "Összes megtekintése",
+    "ar": "عرض الكل"
+  },
   "View employees": {
     "hu": "Alkalmazottak megtekintése",
     "ar": "عرض الموظفين"
+  },
+  "Welcome back! Here's what's happening with your organization.": {
+    "hu": "Üdv újra! Itt látható, mi történik a szervezetben.",
+    "ar": "مرحبًا بعودتك. هذه نظرة عامة على المؤسسة."
   },
   "Work email": {
     "hu": "Munkahelyi e-mail",

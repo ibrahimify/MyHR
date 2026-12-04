@@ -26,7 +26,7 @@ test("large hierarchy fits, collapses and distinguishes no matches from an empty
 
 test("hierarchy diagram selects real units, zooms and preserves selection in list view", async ({ page }) => {
   await page.goto("/org-hierarchy");
-  const engineering = page.getByRole("button", { name: /Local Demo Engineering/ });
+  const engineering = page.getByRole("button", { name: /Local Demo Engineering/ }).first();
   await engineering.click();
   await expect(page.getByRole("heading", { name: "Local Demo Engineering", exact: true })).toBeVisible();
   const before = (await engineering.boundingBox())!.width;
@@ -41,7 +41,7 @@ test("hierarchy diagram selects real units, zooms and preserves selection in lis
   await page.getByRole("button", { name: "Export diagram", exact: true }).click();
   expect((await download).suggestedFilename()).toBe("myhr-organization.svg");
   await page.getByRole("button", { name: "Reporting lines", exact: true }).click();
-  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await page.getByRole("button", { name: /Grace Hopper/ }).first().click();
   await expect(page.locator(".unit-detail").getByRole("heading", { name: "Grace Hopper", exact: true })).toBeVisible();
   await expect(page.locator(".unit-detail")).toContainText("Ada Lovelace");
   await page.locator(".unit-detail").getByRole("button", { name: "Ada Lovelace", exact: true }).click();
@@ -62,7 +62,7 @@ test("profile renders authoritative progress and milestone dates", async ({ page
     ] };
     await route.fulfill({ response, json: employee });
   });
-  await page.goto("/"); await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.goto("/"); await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await expect(page.getByRole("progressbar", { name: "Promotion progress" })).toHaveAttribute("value", "75");
   await expect(page.locator(".race-milestones li")).toHaveCount(2);
   await expect(page.locator(".race-milestones li[data-completed=true]")).toContainText("L7.1");

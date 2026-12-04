@@ -7,7 +7,7 @@ test("the public page links to the verified preview and existing workspace", asy
   await expect(page.getByText("Unsigned preview")).toBeVisible();
   await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://linkedin.com/in/ibrahimify");
   await page.getByRole("link", { name: "Use web version" }).click();
-  await expect(page.getByRole("heading", { name: "Employees", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Employee Management", level: 1 })).toBeVisible();
 });
 
 test("the public page fits a mobile viewport and its actions are keyboard accessible", async ({ page }) => {

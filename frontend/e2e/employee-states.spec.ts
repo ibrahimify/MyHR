@@ -28,6 +28,7 @@ test("waits for edit choices before saving and preserves relationships", async (
     }
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Edit employee" });
@@ -53,6 +54,7 @@ test("prevents saving when employee choices cannot be loaded", async ({ page }) 
     status: 503, json: { detail: "Reference choices unavailable." },
   }));
   await page.goto("/");
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Edit employee" });
@@ -107,7 +109,7 @@ test("keeps the latest list and detail when older requests finish later", async 
   await page.route("**/api/employees/2", (route) => route.fulfill({ json: grace }));
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Grace Hopper/ }).click();
+  await page.getByRole("button", { name: /Grace Hopper/ }).first().click();
   await expect(page.getByRole("heading", { name: "Grace Hopper" })).toBeVisible();
   await delay(600);
   await expect(page.getByRole("heading", { name: "Grace Hopper" })).toBeVisible();
@@ -115,10 +117,10 @@ test("keeps the latest list and detail when older requests finish later", async 
 
   await submitSearch(page, "slow");
   await submitSearch(page, "fast");
-  await expect(page.getByRole("button", { name: /Grace Hopper/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Grace Hopper/ }).first()).toBeVisible();
   await delay(600);
-  await expect(page.getByRole("button", { name: /Grace Hopper/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ada Lovelace/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Grace Hopper/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ada Lovelace/ }).first()).toHaveCount(0);
 });
 
 test("keeps the employee workflow usable on a mobile viewport", async ({ page }) => {
@@ -126,19 +128,17 @@ test("keeps the employee workflow usable on a mobile viewport", async ({ page })
   await mockEmployees(page, [ada, grace]);
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Employees", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Employee Management", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add employee" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ada Lovelace/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ada Lovelace/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: "View Ada Lovelace", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
-  const listBox = await page
-    .getByRole("region", { name: "Employees" })
-    .boundingBox();
-  const detailBox = await page.locator(".detail-region").boundingBox();
-  expect(listBox).not.toBeNull();
-  expect(detailBox).not.toBeNull();
-  expect(detailBox!.y).toBeGreaterThan(listBox!.y);
+  await expect(page.locator(".employee-table")).toBeHidden();
+  await page.getByRole("button", { name: "Back to Employees", exact: true }).click();
+  await expect(page.locator(".employee-table")).toBeVisible();
+
 });
 
 async function mockEmployees(page: Page, employees: ReturnType<typeof employee>[]) {
@@ -156,6 +156,7 @@ test("wraps long employee names inside desktop profiles in both text directions"
   const record = employee(7, "SYN-LONG-NAME", "Synthetic", "0123456789abcdef".repeat(6), "Synthetic verification");
   await mockEmployees(page, [record]);
   await page.goto("/");
+  await page.locator(".employee-row-actions button").first().click();
   const heading = page.locator(".profile-header h2");
   await expect(heading).toContainText(record.last_name);
   for (const language of ["en", "ar"]) {

@@ -14,7 +14,7 @@ test("performance trend retains every review period while history pages change",
   });
   await page.route("**/api/employees/*/performance/trend", route => route.fulfill({ json: reviews }));
   await page.goto("/");
-  await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+  await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
   await page.getByRole("tab", { name: "Performance", exact: true }).click();
   const section = page.getByRole("region", { name: "Performance reviews" });
   const chart = section.getByRole("img", { name: /Performance trend across 30 reviews/ });
@@ -41,7 +41,7 @@ test("five-axis legacy fallback is labelled and gauge follows desktop band color
   for (const [value, color] of [[55,"danger"],[65,"warning"],[75,"brand"],[85,"success"]] as const) {
     score = value;
     await page.goto("/");
-    await page.getByRole("button", { name: /Ada Lovelace/ }).click();
+    await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
     await page.getByRole("tab", { name: "Performance", exact: true }).click();
     const section = page.getByRole("region", { name: "Performance reviews" });
     const gauge = section.getByRole("img", { name: /Latest reviewed performance/ });
