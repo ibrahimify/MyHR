@@ -10,8 +10,10 @@ web platform share Python business services and SQLAlchemy models.
 [Windows preview](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01) ·
 [Acceptance matrix](docs/WEB_PARITY_ACCEPTANCE_2026-12-03.md)
 
-The public demonstration uses synthetic employees. Hosted access requires an
-authorized account. The Windows preview installer is unsigned.
+Hosted preview data is synthetic and access requires an authorized account.
+The recording below uses an owner-authorized copy of desktop work records with
+private/contact fields and source credentials omitted. The Windows preview
+installer is unsigned.
 
 ## Release status
 
@@ -22,18 +24,42 @@ settings and user administration. English, Hungarian and Arabic are supported,
 including localized CSV/PDF exports and Arabic direction/font handling.
 Light and dark theme preferences persist across browser reloads.
 
-Application checkpoint `958f17bf5bd287b91ce6646530b526e59a315fc1` matched both
-public services. Its [merged CI](https://github.com/ibrahimify/MyHR/actions/runs/47076223824)
-passed **333 desktop, 216 backend, 79 browser and 6 authentication checks**,
-plus build, lint, dependency audit and translation-catalog checks. The acceptance
-matrix identifies each live test's exact revision and environment.
+The December 4 follow-up adds dashboard distributions and promotion trends,
+profile progression milestones, all-period performance charts, an interactive
+hierarchy diagram and audited administrator directory CSV export. Current
+acceptance covers administrator and HR workflows; operator access and fresh
+signup/email confirmation are outside this scope.
 
-Four acceptance gates remain open: native desktop interaction, isolated hosted
-worker termination/idle-sleep recovery, configured operator access, and fresh
-hosted signup/email confirmation. Local recovery and hosted browser reconnect
-pass but do not establish hosted process recovery. The preview supports a
-supervised demonstration of verified workflows; full parity and `web-v1.0`
-remain pending. See the [current handoff](docs/WEB_RELEASE_READINESS_2026-12-04.md).
+[Candidate CI](https://github.com/ibrahimify/MyHR/actions/runs/47404441937)
+passed **333 desktop, 226 backend, 100 browser and 8 authentication tests**,
+plus build, lint, dependency audit and translation guards. The populated visual
+review passed all twelve language/theme/viewport dashboard configurations.
+The owner confirmed the read-only desktop interaction checks without errors.
+An isolated hosted restart resumed a 2/200-row checkpoint to 200/200, with no
+duplicate references or completion audit. A real idle shutdown/cold-start also
+passed, and both staging resources were independently verified deleted.
+Native automation remains unavailable;
+the desktop result is explicitly manual acceptance.
+
+See the [release record](docs/WEB_RELEASE_READINESS_2026-12-04.md),
+[visual review](docs/WEB_POPULATED_VISUAL_REVIEW_2026-12-04.md),
+[control audit](docs/THESIS_WEB_CONTROL_AUDIT_2026-12-04.md) and
+[PR #80](https://github.com/ibrahimify/MyHR/pull/80) for final CI/deployment,
+recovery, cleanup and precise evidence limits. Separate Qt and browser
+interfaces retain the disclosed presentation differences.
+
+## 30-second demonstration
+
+![Populated MyHR web demonstration](docs/media/web/myhr-web-demo.gif)
+
+[Watch/download MP4](docs/media/web/myhr-web-demo.mp4) |
+[Capture provenance](docs/media/web/myhr-web-demo.provenance.json)
+
+Continuous Chromium interaction against disposable local production-mode
+services, uniformly retimed to exactly 30 seconds. It shows populated dashboard,
+profile/performance, hierarchy and reporting workflows in light and dark themes.
+This recording is demonstration evidence; hosted recovery and desktop interaction
+are verified separately. No scientific experiment or personnel decision is shown.
 
 ## Architecture and layout
 
@@ -103,6 +129,11 @@ For hosted settings, use [backend/.env.example](backend/.env.example) and
 [frontend/.env.example](frontend/.env.example). Hosted operation requires an Auth
 user linked to an active MyHR profile. Only the publishable key belongs in the
 browser. See [deployment guidance](docs/WEB_PREVIEW_DEPLOYMENT.md).
+
+Optional `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` and `NEXT_PUBLIC_DEMO_HR_EMAIL` settings
+allow the login names `admin` and `hr_officer` for separately provisioned hosted
+demonstration accounts. Supabase still verifies each account's password. These
+aliases do not create accounts or enable the offline desktop passwords.
 
 ## Verification
 

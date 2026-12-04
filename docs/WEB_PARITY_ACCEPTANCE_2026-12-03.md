@@ -1,5 +1,12 @@
 # Desktop/web parity acceptance - 2026-12-03
 
+**Historical scope:** the owner subsequently narrowed December 4 acceptance to
+administrator/HR workflows. Operator access and fresh signup/email confirmation
+are now out of scope, not passed. The
+[current handoff](WEB_RELEASE_READINESS_2026-12-04.md) and
+[control audit](THESIS_WEB_CONTROL_AUDIT_2026-12-04.md) supersede the outstanding
+gate count below; the dated results and their original provenance remain intact.
+
 PR [#73](https://github.com/ibrahimify/MyHR/pull/73) is merged. Main parity revision
 `db85bed95bcf20180f15aa9e782d44b26ef1c984` was verified on both public services.
 It adds identity-bound navigation, invitation confirmation recovery and localized

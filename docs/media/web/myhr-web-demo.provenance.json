@@ -1,0 +1,115 @@
+{
+  "artifact": "MyHR web demonstration",
+  "source": {
+    "raw_sha256": "9edcbf2315b666473b5da1377104f2e2a47a7844573558867bc86135d35c30cc",
+    "browser": "159.0.8154.6",
+    "playwright": "1.65.1",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "marks": [
+      {
+        "label": "Local dashboard using authorized desktop work-data copy",
+        "raw_seconds": 1.753
+      },
+      {
+        "label": "Dashboard charts",
+        "raw_seconds": 7.929
+      },
+      {
+        "label": "Employee work profile",
+        "raw_seconds": 11.726
+      },
+      {
+        "label": "Recorded performance charts",
+        "raw_seconds": 15.068
+      },
+      {
+        "label": "Profile tab 3",
+        "raw_seconds": 18.278
+      },
+      {
+        "label": "Profile tab 4",
+        "raw_seconds": 19.774
+      },
+      {
+        "label": "Profile tab 5",
+        "raw_seconds": 21.275
+      },
+      {
+        "label": "Organization hierarchy focused overview",
+        "raw_seconds": 23.093
+      },
+      {
+        "label": "Prepared yearly reporting preview",
+        "raw_seconds": 27.623
+      },
+      {
+        "label": "Dark theme dashboard",
+        "raw_seconds": 32.055
+      },
+      {
+        "label": "Dark theme analytics",
+        "raw_seconds": 36.219
+      }
+    ],
+    "fixture": {
+      "counts": {
+        "title": 8,
+        "org_unit": 128,
+        "employee": 307,
+        "promotion_rule": 6,
+        "promotion_history": 90,
+        "commendation": 186,
+        "commendation_employee": 225,
+        "sanction": 69,
+        "salary_increment_history": 174,
+        "performance_score": 6
+      },
+      "source_sha256": "10bb33e4e314890015e9212068480c7897bef71e7546297f98ce9e03629340c4",
+      "source_unchanged": true,
+      "private_contact_fields_copied": 0,
+      "source_credentials_copied": false,
+      "data": "Owner-authorized existing desktop work-data snapshot; source opened read-only; private/contact fields and source users excluded; attribution uses disposable local actor",
+      "source_unchanged_after_capture": true
+    },
+    "page_errors": [],
+    "api_mutation_requests": 0,
+    "production_build": true,
+    "git_revision": "472562daebe3c734c34ca7cbe86033fc450efa7c",
+    "application_source_tree_sha256": "905abdf996c4dfd50dbbdeebf84e0f7f948762bc5458cbf4c944f006f25defbe",
+    "application_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "captured_at": "2026-12-04T19:36:19.032Z",
+    "data": "Owner-authorized existing desktop work-data snapshot; source opened read-only; private/contact fields and source users excluded; attribution uses disposable local actor",
+    "environment": "Local Chromium browser against dedicated loopback frontend3200/API8200; local authentication, no login or secrets",
+    "database": ".scratch\\web-demo\\demo-1796412898427.db"
+  },
+  "capture": "Actual Playwright Chromium video against isolated local services; fixture origin is documented in source.fixture, not hosted or native desktop evidence",
+  "editing": {
+    "continuous_recording": true,
+    "raw_duration_s": 42.08,
+    "output_duration_s": 30,
+    "mp4_frames": 900,
+    "mp4_fps": 30,
+    "gif_frames": 300,
+    "gif_fps": 10,
+    "gif_duration_s": 30.0,
+    "retiming": "Uniform speed change; at most final-frame padding; no overlays or screenshot slides"
+  },
+  "files": {
+    "myhr-web-demo.mp4": {
+      "bytes": 974398,
+      "sha256": "2fa19b37491e977892aee73db1aafc04643fa7f563569268053c31b84a3ebf73"
+    },
+    "myhr-web-demo.gif": {
+      "bytes": 2977456,
+      "sha256": "25b74f8ecb70e51a133146068676715464f3d33c604a0039f003e1f92322dec9"
+    }
+  },
+  "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "limits": [
+    "Demonstration media does not establish hosted onboarding, process recovery or native desktop acceptance.",
+    "No research experiment or personnel decision is shown."
+  ]
+}
