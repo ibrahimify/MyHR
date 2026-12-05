@@ -1,90 +1,139 @@
-# MyHR
+# MyHR - Web Application
 
 [![Web CI](https://github.com/ibrahimify/MyHR/actions/workflows/web-ci.yml/badge.svg?branch=web)](https://github.com/ibrahimify/MyHR/actions/workflows/web-ci.yml)
 
-MyHR is a human resources management application developed at the Budapest
-University of Technology and Economics. It ships as two interfaces over one set
-of business rules: a PySide6 desktop application and a Next.js/FastAPI web
-platform that share the same Python services and SQLAlchemy models.
+MyHR is a human resources management application developed at Budapest University
+of Technology and Economics. The web application provides browser access to
+employee records, organization hierarchy, performance reviews, promotions,
+salary increments and HR reporting.
 
-[Web preview](https://project-lw3ef.vercel.app/welcome) ·
-[Windows preview](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01) ·
+<a href="https://project-lw3ef.vercel.app/login"><img src="https://img.shields.io/badge/Open_MyHR-Web_Application-0078D4?style=for-the-badge" alt="Open MyHR web application" /></a>
+
+[Windows desktop installer](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe) |
+[Desktop installation guide](https://github.com/ibrahimify/MyHR/blob/thesis/README.md) |
 [Acceptance matrix](docs/WEB_PARITY_ACCEPTANCE_2026-12-03.md)
 
-Hosted data is synthetic and signing in requires an authorized account. The
-Windows build is an unsigned preview.
+## Access and usage
+
+Open [the login page](https://project-lw3ef.vercel.app/login) and sign in with an
+authorized hosted account. The hosted demonstration uses fictional employee data.
+Desktop demonstration passwords do not grant access to the hosted application.
+Self-service registration and platform-operator workflows are outside the current
+release acceptance scope.
+
+- Review headcount, workforce distribution and promotion trends on the dashboard.
+- Search the employee directory and open profiles to review employment details,
+  performance, promotions, commendations and sanctions.
+- Inspect organization structure and reporting lines in the hierarchy view.
+- Use the available approval, import, reporting and administration workflows
+  according to the signed-in account's role.
+- Select English, Hungarian or Arabic, including right-to-left layout, and choose
+  a light or dark theme. Web preferences persist across browser reloads.
+
+## Why a web version
+
+The desktop application supports offline work with a local SQLite database. It
+remains suitable for a single workstation that does not require a hosted service.
+
+The web version provides access from different computers through a browser,
+a centrally managed database and authenticated organization accounts. Deployment
+updates the shared application without installing a new executable on each
+workstation. This also separates the user interface from the API, allowing the
+server to enforce permissions and organization boundaries.
+
+Both interfaces reuse Python business services and SQLAlchemy models, reducing
+duplication of HR calculations. Their presentation and deployment requirements
+differ. Desktop and hosted databases are separate; there is no automatic data
+synchronization between them.
+
+| Area | Desktop | Web |
+| --- | --- | --- |
+| Interface | PySide6 Windows application | Next.js browser application |
+| Data storage | Per-user SQLite database | Hosted PostgreSQL database |
+| Access | Local accounts on one workstation | Supabase Auth and server-enforced roles |
+| Connectivity | Offline operation | Network access to the frontend, API and Auth service |
+| Updates | Install a new Windows release | Deploy the frontend and API; apply reviewed database migrations |
+
+## Technology stack
+
+| Technology | Role and rationale |
+| --- | --- |
+| Next.js, React and TypeScript | Route-based browser interface with reusable components and typed API integration. |
+| CSS, Tailwind CSS and Lucide | Application styling, layout utilities and a consistent icon set. |
+| FastAPI and Pydantic | Python HTTP API with request validation, dependency-based authorization and generated API schemas. |
+| Shared Python services | Reuse the desktop's business rules and calculations behind the web API. |
+| SQLAlchemy and Alembic | Database models, transaction handling and versioned schema migrations. SQLite supports isolated local development; PostgreSQL supports hosted operation. |
+| Supabase PostgreSQL and Auth | Managed relational storage and account authentication. FastAPI verifies identity and resolves organization and role from server-owned profiles. |
+| Vercel and Render | Separate hosting for the Next.js frontend and Python API, matching their different runtimes. |
+| pytest, Playwright and GitHub Actions | Service regression tests, browser workflows and automated checks before deployment. |
+
+Dependency versions are recorded in [frontend/package.json](frontend/package.json),
+[frontend/package-lock.json](frontend/package-lock.json) and
+[backend/requirements.txt](backend/requirements.txt).
 
 ## Walkthrough
 
-<p align="center">
-  <img src="docs/media/web/myhr-web-demo.gif" alt="MyHR web walkthrough" width="900"/>
-</p>
+![MyHR web walkthrough](docs/media/web/myhr-web-demo.gif)
 
-The [30-second MP4 walkthrough](docs/media/web/myhr-web-demo.mp4) is a continuous
-Chromium recording of the web platform, uniformly retimed to exactly 30 seconds
-(capture details and checksums in
-[`myhr-web-demo.provenance.json`](docs/media/web/myhr-web-demo.provenance.json)).
-It opens from the public landing page, enters the workforce dashboard with its
-distribution and promotion-trend charts, inspects a populated employee profile
-with the promotion race and performance reviews, switches to dark mode, changes
-the interface language to Hungarian and Arabic (right-to-left), and reviews the
-organization hierarchy and yearly report. The walkthrough uses a fictional
-300-employee company copied read-only from the desktop demonstration data, with
-private and contact fields omitted. No real person or personnel decision is shown.
+[Watch or download the MP4 walkthrough](docs/media/web/myhr-web-demo.mp4) |
+[Recording details and checksums](docs/media/web/myhr-web-demo.provenance.json)
 
-## Features
+The walkthrough shows genuine Chromium page interaction at normal playback speed.
+An illustrative browser frame adds project and source-code tabs for context; it
+is presentation artwork, not a recording of other open windows. The opening shows
+the hosted login page without entering credentials, then switches to isolated local services for the populated
+workflow demonstration. The local recording uses a read-only copy of fictional
+desktop demonstration records, excluding private/contact fields and source
+credentials. It does not demonstrate a hosted sign-in or modify the source database.
 
-The web and desktop interfaces cover the same workforce workflows:
+## Architecture
 
-- **Dashboard** with headcount, promotion pipeline, commendation and sanction
-  KPIs, an employees-by-organization-level distribution and a promotion trend.
-- **Employees** directory and full profile with five tabs (personal details,
-  performance reviews, promotion history, commendations, sanctions) and a live
-  promotion race.
-- **Organization hierarchy** across division, department, unit and team, with a
-  diagram and reporting-line inspector.
-- **Promotions and increments** with the configurable promotion race, decision
-  evidence and approvals.
-- **Commendations and sanctions** with the three-per-role commendation cap and
-  1–12 month sanction delays.
-- **Reporting, imports, audit log and settings** including yearly PDF/CSV
-  reports, bulk CSV/XLSX import with validation, an immutable audit trail and
-  per-organization configuration.
-- **English, Hungarian and Arabic** interfaces with right-to-left layout, plus
-  light and dark themes.
+```text
+Browser (Next.js on Vercel)
+  | HTTPS requests with an access token
+  v
+FastAPI (Render) ---- token verification ---- Supabase Auth
+  | organization and role checks
+  v
+Shared Python services / SQLAlchemy ---- PostgreSQL (Supabase)
+```
 
-Administrator and HR workflows are covered; platform-operator access and
-self-service account registration are out of scope for this release.
-
-## Status
-
-The latest `web` revision is deployed and the desktop-faithful visual update is
-live: login, navigation, dashboard charts, the full-width employee table and
-profile, and the audit, import and settings pages have been revised against the
-desktop reference. Continuous integration on `web` runs desktop, backend, browser
-and authentication suites plus build, lint, dependency audit and translation
-guards. The desktop and browser interfaces are feature-faithful rather than
-pixel-identical; the disclosed presentation differences are described below.
-
-See the [release record](docs/WEB_RELEASE_READINESS_2026-12-04.md),
-[visual review](docs/WEB_POPULATED_VISUAL_REVIEW_2026-12-04.md) and
-[control audit](docs/THESIS_WEB_CONTROL_AUDIT_2026-12-04.md) for precise
-evidence and limits.
-
-## Architecture and layout
-
-Desktop widgets and web components are separate interfaces. Shared services
-implement business rules. Desktop data uses local SQLite; hosted data uses
-PostgreSQL and Supabase Auth. FastAPI resolves organization and permissions;
-hiding a control is not an authorization boundary.
+The browser receives only public configuration. Database connection credentials
+remain on the server. Hiding a browser control is not an authorization boundary;
+API permissions and organization-scoped data access are enforced on the server.
 
 | Directory | Purpose |
 | --- | --- |
-| `src/ui/` | PySide6 desktop interface |
-| `src/database/`, `src/services/` | Shared models and business services |
-| `backend/` | FastAPI, Alembic migrations and API tests |
-| `frontend/` | Next.js, TypeScript and Playwright tests |
-| `tests/`, `docs/` | Shared regression tests and engineering evidence |
+| `frontend/` | Next.js application and browser tests |
+| `backend/` | FastAPI routes, Alembic migrations and API tests |
+| `src/services/`, `src/database/` | Shared business services and models |
+| `src/ui/` | Separate PySide6 desktop interface |
+| `scripts/`, `docs/` | Maintenance tools, recording scripts and engineering evidence |
+
+## Operations and limitations
+
+The hosted application depends on Vercel, Render and Supabase availability.
+The current free Render service can sleep while idle, so the first request may
+require additional startup time. Free hosting does not provide an availability
+or background-processing guarantee.
+
+Use the reviewed [deployment configuration](docs/WEB_PREVIEW_DEPLOYMENT.md).
+Back up the hosted database before applying schema changes. Apply Alembic
+migrations against the intended web database, never the desktop database.
+Frontend deployments do not back up or migrate the database. Closing the browser
+does not delete server records; clearing browser storage removes local preferences
+and session state. The desktop uninstaller does not affect hosted records.
+
+Keep database URLs and privileged keys out of Git and browser bundles. Only the
+Supabase publishable key belongs in public frontend configuration. Local
+authentication is restricted to loopback development and must not be enabled on
+public hosting. Read [SECURITY.md](SECURITY.md) for reporting guidance.
+
+Administrator and HR workflows have recorded acceptance evidence. Registration,
+email delivery, platform-operator access and production availability require
+separate verification. See the [release record](docs/WEB_RELEASE_READINESS_2026-12-04.md),
+[visual review](docs/WEB_POPULATED_VISUAL_REVIEW_2026-12-04.md) and
+[control audit](docs/THESIS_WEB_CONTROL_AUDIT_2026-12-04.md) for tested scope and limits.
 
 ## Local development
 
@@ -147,6 +196,9 @@ aliases do not create accounts or enable the offline desktop passwords.
 
 ## Verification
 
+See the [documentation and public-service review](docs/WEB_DOCUMENTATION_REVIEW_2026-12-05.md)
+for the latest availability checks and their limits.
+
 The [CI workflow](.github/workflows/web-ci.yml) defines required checks.
 In an activated Python environment:
 
@@ -175,30 +227,34 @@ headless Linux, set `QT_QPA_PLATFORM=offscreen` for Qt tests. Installing researc
 dependencies for shared tests does not authorize research experiments.
 Local checks alone are not hosted acceptance.
 
-## Security and research boundaries
+## Documentation and issue reports
 
-- FastAPI verifies identity and resolves organization and role from a server-owned
-  profile. Tenant-scoped queries and PostgreSQL RLS protect organization data.
-- HR work details and administrator-only private fields/actions have API permissions.
-  Platform operators use a separate access gate.
-- Employee reference counters are monotonic. Test cleanup preserves existing
-  employees and counters.
-- Anomaly results support human review and never trigger personnel decisions.
-  The research holdout and protocol remain outside release engineering.
+- [Deployment guidance](docs/WEB_PREVIEW_DEPLOYMENT.md)
+- [Contribution guidelines](CONTRIBUTING.md)
+- [Desktop User Guide (PDF)](https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/MyHR_User_Guide.pdf)
+- [Desktop Developer Guide (PDF)](https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/MyHR_Developer_Guide.pdf)
 
-Read [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
-[Licensing and IP](docs/LICENSING_AND_IP.md). No open-source license is selected.
+The PDF guides describe the desktop application. Use this README and the web
+acceptance documents for web setup and deployment differences.
 
-## Branches and evidence
+Report reproducible defects through [GitHub Issues](https://github.com/ibrahimify/MyHR/issues).
+Include the web revision or deployment URL, browser version, reproduction steps
+and expected behavior. Remove personal data from screenshots and logs. Do not
+upload employee databases, account passwords or service credentials.
 
-| Branch | Purpose |
-| --- | --- |
-| `master` | Preserved Project Laboratory submission |
-| `thesis` | Standalone desktop baseline |
-| `research` | Research implementation and submitted evidence |
-| `web` | Hosted platform and parity work |
+## License
 
-The immutable `tdk-2026-submission` tag preserves submitted research evidence.
-The acceptance matrix records workflow status, test provenance and cleanup.
-Private screenshots and export proofs are excluded from Git; their release
-checkout index is `.scratch/parity-2026-12-03/INDEX.md`.
+MyHR is licensed under the [MIT License](LICENSE). Third-party dependencies retain
+their respective licenses. See [licensing information](docs/LICENSING_AND_IP.md).
+
+## Project information
+
+Thesis project at Budapest University of Technology and Economics, 2025-2026.
+
+Developer: Muhammad Ibrahim Shoeb.
+
+Supervisor: Dr. Husam Al-Magsoosi.
+
+The `thesis` branch contains the standalone desktop release, and `web` contains
+the hosted application. The `master` branch preserves the Project Laboratory
+submission; research implementation and evidence remain on `research`.

@@ -1,77 +1,78 @@
 {
   "artifact": "MyHR web demonstration",
   "source": {
-    "raw_sha256": "b24f2566b8d00b447701cb123783087c7d5d55351485d8a701749588ebff6852",
+    "raw_sha256": "6ee2b4be2878a6062abab9cc471f06f14152d379083466f90819f5bd99dd12d9",
     "browser": "159.0.8154.6",
     "playwright": "1.65.1",
     "viewport": {
       "width": 1440,
-      "height": 900
+      "height": 820
     },
+    "browser_window_capture": false,
     "marks": [
       {
-        "label": "MyHR public landing",
-        "raw_seconds": 1.016
+        "label": "Hosted sign-in page (no authentication performed)",
+        "raw_seconds": 8.039
       },
       {
         "label": "Workforce dashboard",
-        "raw_seconds": 4.096
+        "raw_seconds": 14.901
       },
       {
         "label": "Dashboard distribution and trend charts",
-        "raw_seconds": 7.288
+        "raw_seconds": 19.28
       },
       {
         "label": "Employee directory",
-        "raw_seconds": 10.491
+        "raw_seconds": 24.045
       },
       {
         "label": "Employee profile and promotion race",
-        "raw_seconds": 13.348
+        "raw_seconds": 28.821
       },
       {
         "label": "Performance review charts",
-        "raw_seconds": 16.736
+        "raw_seconds": 33.357
       },
       {
         "label": "Profile tab 3",
-        "raw_seconds": 19.823
+        "raw_seconds": 37.763
       },
       {
         "label": "Profile tab 4",
-        "raw_seconds": 21.128
+        "raw_seconds": 42.16
       },
       {
         "label": "Profile tab 5",
-        "raw_seconds": 22.465
+        "raw_seconds": 46.565
       },
       {
         "label": "Dark mode",
-        "raw_seconds": 23.897
+        "raw_seconds": 50.98
       },
       {
         "label": "Hungarian interface",
-        "raw_seconds": 26.71
+        "raw_seconds": 55.368
       },
       {
         "label": "Arabic right-to-left interface",
-        "raw_seconds": 29.109
+        "raw_seconds": 59.75
       },
       {
         "label": "Organization hierarchy",
-        "raw_seconds": 31.961
+        "raw_seconds": 64.584
       },
       {
         "label": "Hierarchy focused view",
-        "raw_seconds": 34.889
+        "raw_seconds": 69.018
       },
       {
         "label": "Yearly report preview",
-        "raw_seconds": 99.009
+        "raw_seconds": 74.633
       },
       {
         "label": "Back to the workforce dashboard",
-        "raw_seconds": 102.057
+        "raw_seconds": 79.889
       }
     ],
     "fixture": {
@@ -97,34 +98,34 @@
     "page_errors": [],
     "api_mutation_requests": 0,
     "production_build": true,
-    "git_revision": "b2fe64737682cfbb165df6fecb4c0c262f47bb18",
-    "application_source_tree_sha256": "556255c8ee987424a24e76451010c03fa3ca587b5570999fd65273fc05f890d9",
+    "git_revision": "19323f486330645a27e4f88f3ee7c675901bea41",
+    "application_source_tree_sha256": "06e3987fe568c2f64ab0313782ea1a102d378f82793cfa586a03d7f726df6eab",
     "application_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "captured_at": "2026-12-05T01:11:59.112Z",
+    "captured_at": "2026-12-05T01:58:22.855Z",
     "data": "Owner-authorized existing desktop work-data snapshot; source opened read-only; private/contact fields and source users excluded; attribution uses disposable local actor",
-    "environment": "Local Chromium browser against dedicated loopback frontend3200/API8200; local authentication, no login or secrets",
-    "database": ".scratch\\web-demo\\demo-1796432938823.db"
+    "environment": "Hosted login shown without authentication, then isolated local demo on frontend3200/API8200; no credentials entered; browser presentation frame is added in post-processing",
+    "database": ".scratch\\web-demo\\demo-1796435799250.db",
+    "production_build_reused": true
   },
-  "capture": "Actual Playwright Chromium video against isolated local services; fixture origin is documented in source.fixture, not hosted or native desktop evidence",
+  "capture": "Actual Playwright Chromium page video. Hosted login shown without authentication, followed by isolated local demo services. Illustrative browser frame and tab labels added in post-processing; not a native desktop/window recording.",
   "editing": {
     "continuous_recording": true,
-    "raw_duration_s": 104.92,
-    "output_duration_s": 30,
-    "mp4_frames": 900,
+    "raw_duration_s": 84.08,
+    "output_duration_s": 84.03999999999999,
     "mp4_fps": 30,
-    "gif_frames": 300,
-    "gif_fps": 10,
-    "gif_duration_s": 30.0,
-    "retiming": "Uniform speed change; at most final-frame padding; no overlays or screenshot slides"
+    "gif_frames": 672,
+    "gif_fps": 8,
+    "gif_duration_s": 84.01,
+    "retiming": "None. Original playback speed. An illustrative browser frame is added around the continuous application video; application pixels are not fabricated."
   },
   "files": {
     "myhr-web-demo.mp4": {
-      "bytes": 987701,
-      "sha256": "9d88b46ebd516b0e9c507d257488b6703686e51a989714fdefcec61233931e4b"
+      "bytes": 1501660,
+      "sha256": "25cc0cd88b072087fe1512949e901c3df179261fb5c64614864e1b84868c4b4b"
     },
     "myhr-web-demo.gif": {
-      "bytes": 2659355,
-      "sha256": "3d61646eb16cf79e7c183a85fbd649a76fbfdbf65701e1a69ff6ae9dd19ab1d6"
+      "bytes": 5078471,
+      "sha256": "5f935a9d13beca7f516913e6ba80ab3beaba7a2edf12f0be74b0c38392cf5f1e"
     }
   },
   "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",

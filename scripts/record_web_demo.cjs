@@ -1,7 +1,7 @@
 /* Record actual Chromium interaction against a disposable local synthetic DB.
  * Run from repo root: node scripts/record_web_demo.cjs
  * PYTHON_BIN may select the Python environment with backend dependencies.
- * No hosted endpoints, credentials or production database are used.
+ * Only the public hosted login is shown; no credentials or hosted records are used.
  */
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -16,6 +16,8 @@ const children = [];
 const captureOnly = process.argv.includes('--capture-only');
 const reviewSample = process.argv.includes('--review-sample');
 const production = process.argv.includes('--production');
+// Use only when the existing local production build matches the current source.
+const reuseBuild = process.argv.includes('--reuse-build');
 fs.mkdirSync(scratch, { recursive: true });
 const database = path.join(scratch, `demo-${Date.now()}.db`);
 function sourceFingerprint(){
@@ -40,7 +42,7 @@ function cleanup(){
   for(const suffix of ['', '-wal', '-shm', '-journal'])fs.rmSync(database+suffix,{force:true});
 }
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{cleanup();process.exit(130);});
-async function ready(url) { for(let i=0;i<120;i++){try{if((await fetch(url)).ok)return;}catch{} await new Promise(r=>setTimeout(r,1000));} throw Error(`Local server unavailable: ${url}`); }
+async function ready(url) { for(let i=0;i<120;i++){if(children.some(child=>child.exitCode!==null))throw Error('Local service exited; see private service logs');try{if((await fetch(url)).ok)return;}catch{} await new Promise(r=>setTimeout(r,1000));} throw Error(`Local server unavailable: ${url}`); }
 async function screenshots(browser,fixture,sourceHash){
   const directory=path.join(root,'.scratch','parity-2026-12-04',reviewSample?'web-populated-review':'web-populated');
   fs.mkdirSync(directory,{recursive:true});
@@ -108,7 +110,7 @@ async function main(){
   if(process.env.MYHR_DESKTOP_DEMO_SOURCE)fixtureArgs.push('--desktop-source',process.env.MYHR_DESKTOP_DEMO_SOURCE);
   const fixture = JSON.parse(run(fixtureArgs));
   const sourceHash=sourceFingerprint();
-  if(production){
+  if(production&&!reuseBuild){
     const build=spawnSync(process.execPath,[path.join(root,'frontend/node_modules/next/dist/bin/next'),'build'],{cwd:path.join(root,'frontend'),env,encoding:'utf8',maxBuffer:10*1024*1024,windowsHide:true});
     fs.writeFileSync(path.join(scratch,'production-build.log'),(build.stdout||'')+(build.stderr||''));
     if(build.status!==0)throw Error('Local production demo build failed; see private build log');
@@ -122,21 +124,22 @@ async function main(){
     if(captureOnly){await screenshots(browser,fixture,sourceHash);return;}
     // Warm route compilation outside the recorded context.
     const warm=await browser.newPage();
-    for(const route of ['/welcome','/dashboard','/','/org-hierarchy','/reports']){await warm.goto(front+route);await warm.waitForLoadState('networkidle');}
+    for(const route of ['/dashboard','/','/org-hierarchy','/reports']){await warm.goto(front+route);await warm.waitForLoadState('networkidle');}
     await warm.close();
-    context=await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:path.join(scratch,'raw'),size:{width:1440,height:900}}});
+    context=await browser.newContext({viewport:{width:1440,height:820},recordVideo:{dir:path.join(scratch,'raw'),size:{width:1440,height:820}}});
     const page=await context.newPage();
     const pageErrors=[];let mutationRequests=0;
     page.on('pageerror',error=>pageErrors.push(error.message));
     page.on('request',request=>{if(request.url().startsWith(api)&&!['GET','HEAD','OPTIONS'].includes(request.method()))mutationRequests++;});
     const marks=[]; const startAt=Date.now();
     const settled=async()=>{await page.waitForLoadState('networkidle');await page.waitForTimeout(150);await page.waitForFunction(()=>![...document.querySelectorAll('[role="status"]')].some(element=>element.checkVisibility()&&/Loading|Preparing/.test(element.textContent||'')));};
-    const hold=async(label,ms)=>{await settled();marks.push({label,raw_seconds:(Date.now()-startAt)/1000});await page.waitForTimeout(ms);};
+    const hold=async(label,ms)=>{await settled();marks.push({label,raw_seconds:(Date.now()-startAt)/1000});await page.waitForTimeout(Math.max(ms,4200));};
     const navigate=async route=>{await page.locator(`aside a[href="${route}"]:visible`).first().click();await page.waitForURL(front+route);await settled();};
-    // 1. Public landing hero, then enter the web app.
-    await page.goto(front+'/welcome');await page.waitForLoadState('networkidle');
-    await hold('MyHR public landing',2500);
-    await page.getByRole('link',{name:'Use web version'}).first().click();await page.waitForURL(u=>!u.pathname.startsWith('/welcome'));await settled();
+    // Show the actual hosted login without entering credentials. Local demo follows.
+    await page.goto('https://project-lw3ef.vercel.app/login');await page.waitForLoadState('networkidle');
+    await page.getByRole('button',{name:/sign in/i}).waitFor();
+    await hold('Hosted sign-in page (no authentication performed)',5000);
+    await page.goto(front+'/dashboard');await settled();
     // 2. Dashboard overview + charts.
     await hold('Workforce dashboard',3000);
     await page.mouse.wheel(0,600);await hold('Dashboard distribution and trend charts',2800);
@@ -158,10 +161,10 @@ async function main(){
     await page.locator('.language-select select:visible').first().selectOption('en');await settled();
     // 6. Org hierarchy (dark).
     await navigate('/org-hierarchy');await hold('Organization hierarchy',2600);
-    await page.getByRole('button',{name:'Focus selected',exact:true}).click().catch(()=>{});await hold('Hierarchy focused view',2200);
+    await page.getByRole('button',{name:'Focus selected',exact:true}).first().click();await hold('Hierarchy focused view',2200);
     // 7. Yearly report, then back to light dashboard to close.
-    await navigate('/dashboard');await page.getByRole('link',{name:'Yearly reports',exact:true}).click().catch(()=>{});await settled();
-    await page.getByRole('button',{name:'Prepare report',exact:true}).click().catch(()=>{});await settled();await hold('Yearly report preview',2600);
+    await page.goto(front+'/reports');await settled();
+    await page.getByRole('button',{name:'Prepare report',exact:true}).click();await settled();await hold('Yearly report preview',2600);
     await page.locator('.theme-toggle button[title="Light theme"]:visible').first().click().catch(()=>{});
     await navigate('/dashboard');await hold('Back to the workforce dashboard',2600);
     const video=page.video();await context.close();context=null;
@@ -174,7 +177,7 @@ async function main(){
       fixture.source_unchanged_after_capture=true;
     }
     const git=args=>spawnSync('git',args,{cwd:root,encoding:'utf8'}).stdout.trim();
-    fs.writeFileSync(path.join(scratch,'capture.json'),JSON.stringify({raw_path:path.relative(root,raw),raw_sha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(raw)).digest('hex'),browser:browser.version(),playwright:createRequire(path.join(root,'frontend/package.json'))('playwright/package.json').version,viewport:{width:1440,height:900},marks,fixture,page_errors:pageErrors,api_mutation_requests:mutationRequests,production_build:production,git_revision:git(['rev-parse','HEAD']),application_source_tree_sha256:sourceFingerprint(),application_diff_sha256:require('node:crypto').createHash('sha256').update(git(['diff','HEAD','--','frontend/src','backend/app','src'])).digest('hex'),captured_at:new Date().toISOString(),data:fixture.data,environment:'Local Chromium browser against dedicated loopback frontend3200/API8200; local authentication, no login or secrets',database:path.relative(root,database)},null,2));
+    fs.writeFileSync(path.join(scratch,'capture.json'),JSON.stringify({raw_path:path.relative(root,raw),raw_sha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(raw)).digest('hex'),browser:browser.version(),playwright:createRequire(path.join(root,'frontend/package.json'))('playwright/package.json').version,viewport:{width:1440,height:820},browser_window_capture:false,marks,fixture,page_errors:pageErrors,api_mutation_requests:mutationRequests,production_build:production,production_build_reused:reuseBuild,git_revision:git(['rev-parse','HEAD']),application_source_tree_sha256:sourceFingerprint(),application_diff_sha256:require('node:crypto').createHash('sha256').update(git(['diff','HEAD','--','frontend/src','backend/app','src'])).digest('hex'),captured_at:new Date().toISOString(),data:fixture.data,environment:'Hosted login shown without authentication, then isolated local demo on frontend3200/API8200; no credentials entered; browser presentation frame is added in post-processing',database:path.relative(root,database)},null,2));
   }finally{if(context)await context.close();await browser.close();}
 }
 main().catch(error=>{console.error(error.message);process.exitCode=1;}).finally(cleanup);
