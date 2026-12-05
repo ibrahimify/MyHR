@@ -16,4 +16,30 @@
 .settings-table-scroll th, .settings-table-scroll td { border-bottom: 1px solid var(--border); padding: 12px; text-align: start; }
 .settings-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .settings-page .progression-tabs { flex-wrap: wrap; }
+
+/* Shared form card styling so every tab matches the General tab */
+.settings-card h2 { font-size: 18px; margin: 0 0 6px; }
+.settings-card-sub { margin: 0 0 18px; color: var(--text-muted); font-size: 13px; }
+.settings-form label, .settings-invite-form label { display: grid; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.settings-form input, .settings-invite-form input, .settings-invite-form select {
+  height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 7px;
+  background: var(--control, var(--surface)); color: var(--text); font-size: 14px; font-weight: 500;
+}
+.settings-form .button, .settings-invite-form .button { margin-top: 4px; }
+
+/* Users tab: table + invite side by side */
+.settings-users-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; margin-top: 20px; }
+@media (max-width: 1000px) { .settings-users-grid { grid-template-columns: 1fr; } }
+.settings-users-table { width: 100%; border-collapse: collapse; }
+.settings-users-table th { text-align: start; padding: 10px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--text-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.settings-users-table td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.settings-users-table select { height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--control, var(--surface)); color: var(--text); }
+.settings-inline-input { display: block; width: 100%; max-width: 220px; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--control, var(--surface)); color: var(--text); font-weight: 600; }
+.settings-username { display: block; margin: 4px 0 6px; color: var(--text-muted); font-size: 12px; }
+.settings-save-name { font-size: 12px; padding: 4px 10px; }
+.settings-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.settings-status.is-active { background: var(--brand-soft); color: var(--brand); }
+.settings-status.is-inactive { background: var(--surface-muted); color: var(--text-muted); }
+.settings-unlinked { display: block; margin-top: 4px; color: var(--warning, #b45309); font-size: 11px; }
+
 @media (max-width: 800px) { .settings-summary-metrics, .settings-policy-grid { grid-template-columns: 1fr; } }

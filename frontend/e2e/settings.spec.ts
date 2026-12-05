@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("settings language switching preserves unsaved organization data and user roles", async ({ page }) => {
   await page.goto("/settings");
-  const organizationName = page.locator(".recognition-form input").first();
+  const organizationName = page.locator(".settings-form input").first();
   await organizationName.fill("Synthetic {count} organization");
   await page.locator(".language-select select").selectOption("hu");
   await expect(organizationName).toHaveValue("Synthetic {count} organization");
