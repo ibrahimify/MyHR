@@ -6,6 +6,7 @@ __pycache__/
 .Python
 env/
 venv/
+.venv*/
 ENV/
 build/
 develop-eggs/
@@ -54,11 +55,18 @@ Thumbs.db
 .env.*.local
 
 # Temporary files
+.scratch/
+.preservation/
+.agents/
+.worktrees/
+.pytest_cache/
+test-results/
 *.tmp
 .temp/
 *.log
 tmp_theme*/
 tmp_*/
+tmp_*.png
 ~$*.docx
 ~$*.pptx
 ~$*.xlsx
