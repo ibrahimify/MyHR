@@ -58,7 +58,7 @@ h3 { font: 400 22px/1.15 var(--serif); letter-spacing: -.54px; }
 .benefits { margin-top: 100px; padding: 72px 0 100px; }
 .benefits h2 { margin-top: 0; }
 .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 60px 0 50px; }
-.feature-grid article { border-top: 1px solid var(--line); padding: 32px 16px 16px 0; }
+.feature-grid article { padding: 32px 16px 16px 0; }
 .feature-symbol { display: block; margin-bottom: 24px; }
 .feature-grid h3 { margin-bottom: 16px; }
 .feature-grid p, .docs-grid p { color: var(--muted); }
@@ -92,7 +92,7 @@ figcaption { font: 11px/1.5 var(--mono); color: var(--muted); padding-top: 12px;
 .documentation { padding: 72px 0 80px; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 30px; }
 .docs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; margin-top: 48px; }
-.docs-grid > a { border-top: 1px solid var(--line); padding: 32px 24px 16px 0; }
+.docs-grid > a { padding: 32px 24px 16px 0; }
 .docs-grid h3 { display: flex; justify-content: space-between; align-items: center; }
 .docs-grid h3 img { transition: transform 180ms var(--ease); }
 .docs-grid a:hover h3 img { transform: translate(2px, -2px); }
