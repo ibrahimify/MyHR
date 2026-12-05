@@ -34,6 +34,11 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal(metrics.fonts, true);
       assert.equal(metrics.hiddenContent, 0);
       assert.deepEqual(errors, []);
+      const clearance = await page.evaluate(() => document.querySelector('.window').getBoundingClientRect().top - document.querySelector('.hero-intro').getBoundingClientRect().bottom);
+      assert.ok(clearance >= 12, `Hero screenshot covers calls to action at ${width}: ${clearance}`);
+      const icons = await page.locator('img.feature-symbol').evaluateAll(nodes => nodes.map(node => ({ width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
+      assert.equal(icons.length, 4);
+      assert.ok(icons.every(icon => icon.width === 24 && icon.height === 24), 'Reference icons must retain 24px geometry');
       assert.match(await page.getByRole('link', { name: 'Download Setup' }).last().getAttribute('href'), /v1.0.2\/MyHR-setup.exe$/);
       assert.equal(await page.getByRole('link', { name: 'Use web version' }).getAttribute('href'), 'https://project-lw3ef.vercel.app/login');
       if (width <= 600) {
@@ -51,6 +56,22 @@ fs.mkdirSync(output, { recursive: true });
       results.push({ width, ...metrics });
       await page.close();
     }
+    const edges = await browser.newPage();
+    await edges.goto(baseURL);
+    await edges.evaluate(() => document.fonts.ready);
+    for (const width of [601, 900, 1050, 1051]) {
+      await edges.setViewportSize({ width, height: 900 });
+      await edges.waitForTimeout(900);
+      const geometry = await edges.evaluate(() => ({
+        clearance: document.querySelector('.window').getBoundingClientRect().top - document.querySelector('.hero-intro').getBoundingClientRect().bottom,
+        navGap: document.querySelector('.pill').getBoundingClientRect().left - document.querySelector('.topbar .wordmark').getBoundingClientRect().right,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      }));
+      assert.ok(geometry.clearance >= 12, `Hero overlap at breakpoint ${width}`);
+      assert.ok(geometry.navGap >= 12, `Navigation overlap at breakpoint ${width}`);
+      assert.equal(geometry.overflow, false);
+    }
+    await edges.close();
     const reduced = await browser.newPage({ reducedMotion: 'reduce' });
     await reduced.goto(baseURL);
     assert.equal(await reduced.locator('.window').evaluate(node => getComputedStyle(node).animationName), 'none');
