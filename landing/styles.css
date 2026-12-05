@@ -26,7 +26,7 @@ img { display: block; max-width: 100%; height: auto; }
 .page { max-width: 1580px; padding: 0 40px 24px; margin: auto; }
 .topbar { height: 148px; display: flex; align-items: flex-start; padding-top: 20px; justify-content: space-between; position: relative; z-index: 20; }
 .wordmark { font: 500 30px/1.2 var(--sans); letter-spacing: -1.5px; }
-.pill { position: fixed; z-index: 20; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 27px; padding: 20px 24px; border-radius: 100px; background: rgb(247 247 246 / 92%); backdrop-filter: blur(15px); box-shadow: inset 0 0 0 1px rgb(6 47 40 / 10%); font-size: 14px; font-weight: 700; letter-spacing: -.35px; }
+.pill { position: fixed; z-index: 20; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 27px; padding: 20px 24px; border-radius: 100px; background: rgb(247 247 246 / 80%); -webkit-backdrop-filter: blur(18px) saturate(125%); backdrop-filter: blur(18px) saturate(125%); box-shadow: inset 0 0 0 1px rgb(6 47 40 / 10%), inset 0 1px 0 rgb(255 255 255 / 65%), 0 4px 18px rgb(6 47 40 / 4%); font-size: 14px; font-weight: 700; letter-spacing: -.35px; }
 .pill a { position: relative; }
 .pill a::after { content: ""; position: absolute; bottom: -6px; left: 0; right: 0; height: 2px; background: var(--forest); transform: scaleX(0); transition: transform 180ms var(--ease); }
 .pill a:hover::after, .pill a[aria-current]::after { transform: scaleX(1); }
@@ -160,7 +160,7 @@ footer { padding: 36px 0 8px; }
 @media (max-width: 767px) {
   html { scroll-padding-top: 94px; }
   .page { padding: 0 24px 16px; }
-  .topbar { position: sticky; top: 0; height: 88px; align-items: center; padding-top: 0; background: var(--canvas); }
+  .topbar { position: sticky; top: 0; height: 88px; align-items: center; padding-top: 0; background: rgb(247 247 246 / 86%); -webkit-backdrop-filter: blur(18px) saturate(125%); backdrop-filter: blur(18px) saturate(125%); }
   .topbar .wordmark { font-size: 28px; }
   .pill { display: none; }
   .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--forest); background: transparent; }
@@ -274,4 +274,8 @@ footer { padding: 36px 0 8px; }
   .performance-crop > img { transform: translate(-41%, -70px); }
   .performance-shot { position: static; }
   .dashboard-viewport > img { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .pill, .topbar { background: var(--canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
