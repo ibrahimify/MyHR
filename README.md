@@ -1,23 +1,23 @@
-# MyHR — Employee Management
+# MyHR - Employee Management
 
-MyHR is the finalized thesis desktop application for offline employee records,
+MyHR is a desktop application for offline employee records,
 organization hierarchy, performance reviews, promotions, salary increments,
 commendations, sanctions, imports, exports and HR reports. It runs locally with
 SQLite; no server or Python installation is needed for the Windows installer.
 
-<a href="https://github.com/ibrahimify/MyHR/releases/download/v1.0.1/MyHR-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-MyHR_1.0.1-0078D4?style=for-the-badge" alt="Download for Windows" /></a>
+<a href="https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-MyHR_1.0.2-0078D4?style=for-the-badge" alt="Download for Windows" /></a>
 
-[Release notes](https://github.com/ibrahimify/MyHR/releases/tag/v1.0.1) ·
-[Installer SHA-256](https://github.com/ibrahimify/MyHR/releases/download/v1.0.1/MyHR-setup.exe.sha256)
+[Release notes](https://github.com/ibrahimify/MyHR/releases/tag/v1.0.2) |
+[Installer SHA-256](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe.sha256)
 
 ## Install and first launch
 
 1. Download and run **MyHR-setup.exe**. Follow the installation wizard; the desktop
    shortcut is optional. Installation is for your Windows account.
 2. Open **MyHR** from the Start Menu or the desktop shortcut.
-3. On a new installation, choose separate administrator and HR officer passwords
-   of at least 12 characters. Sign in as `admin` or `hr_officer` with the password
-   you chose. Existing installations retain their accounts and passwords.
+3. On a new installation, choose administrator and HR officer passwords.
+   Strong-password advice is optional; there is no minimum length or required
+   complexity. Sign in as `admin` or `hr_officer` with the password you chose. Existing installations retain their accounts and passwords.
 
 The installer is **unsigned**. Windows may display an unknown-publisher or
 SmartScreen warning. Compare the downloaded file with the release checksum:
@@ -55,7 +55,7 @@ backup facility before moving data or updating an existing installation.
 
 To update, close MyHR and run the new installer under the same Windows account,
 using the existing installation location. To uninstall, use Windows **Installed
-apps → MyHR → Uninstall**. Updates and uninstall preserve the per-user database;
+apps > MyHR > Uninstall**. Updates and uninstall preserve the per-user database;
 reinstalling reconnects to it. Keep independent backups of important HR data.
 
 This is a local, single-computer application. Existing password storage uses
@@ -89,8 +89,11 @@ python -m unittest discover -s tests
 ```
 
 See [Windows packaging](packaging/README.md), [UI rules](docs/UI_RULES.md),
-[QA checklist](docs/QA_CHECKLIST.md), [User Guide](docs/guides/MyHR_User_Guide.docx)
-and [Developer Guide](docs/guides/MyHR_Developer_Guide.docx).
+[QA checklist](docs/QA_CHECKLIST.md), [User Guide](docs/guides/MyHR_User_Guide.pdf)
+and [Developer Guide](docs/guides/MyHR_Developer_Guide.pdf).
 
-Thesis project at Budapest University of Technology and Economics, 2025–2026.
-Developer: Muhammad Ibrahim Shoeb. Supervisor: Dr. Husam Al-Magsoosi.
+Thesis project at Budapest University of Technology and Economics, 2025-2026.
+
+Developer: Muhammad Ibrahim Shoeb.
+
+Supervisor: Dr. Husam Al-Magsoosi.
