@@ -146,8 +146,10 @@ passwords or other credentials.
 
 ## Licensing and third-party notices
 
-A project license has not yet been selected. Third-party components retain their
-own licenses, including the [Lucide icon license](src/ui/assets/icons/lucide/LICENSE)
+MyHR is licensed under the [MIT License](LICENSE).
+
+Third-party components retain their own licenses, including the
+[Lucide icon license](src/ui/assets/icons/lucide/LICENSE)
 and [Qt license notices](packaging/licenses/qt/README.md). The Windows distribution
 also includes runtime and dependency notices.
 
