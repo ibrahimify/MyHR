@@ -62,6 +62,11 @@ fs.mkdirSync(output, { recursive: true });
       assert.match(await page.getByRole('link', { name: 'Download for Windows' }).getAttribute('href'), /v1.0.2\/MyHR-setup.exe$/);
       assert.equal(await page.getByRole('link', { name: 'Use web version' }).getAttribute('href'), 'https://project-lw3ef.vercel.app/login');
       if (width <= 767) {
+          const preview = page.locator('.dashboard-viewport');
+          assert.ok(await preview.evaluate(node => node.scrollWidth > node.clientWidth), 'Mobile screenshot remains large and horizontally explorable');
+          await preview.evaluate(node => { node.scrollLeft = 100; });
+          assert.ok(await preview.evaluate(node => node.scrollLeft > 0), 'Screenshot supports native horizontal scrolling');
+          await preview.evaluate(node => { node.scrollLeft = 0; });
         const web = await page.locator('.web-action').boundingBox();
         const download = await page.locator('.download-action').boundingBox();
         assert.ok(web.y < download.y, 'Web version comes first on mobile');
@@ -70,7 +75,7 @@ fs.mkdirSync(output, { recursive: true });
         assert.equal(webIcon.x, downloadIcon.x, 'Action icons use the same column');
         assert.ok(web.height <= 47 && download.height <= 47, 'Compact mobile actions');
         if (await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
-          const timeline = await page.locator('.window .screenshot-link > img').evaluate(node => getComputedStyle(node).animationTimeline);
+          const timeline = await page.locator('.window').evaluate(node => getComputedStyle(node).animationTimeline);
           assert.match(timeline, /view\(/, 'Mobile product movement uses a native CSS timeline');
         }
         const toggle = page.locator('.menu-toggle');
@@ -103,7 +108,7 @@ fs.mkdirSync(output, { recursive: true });
       await page.mouse.move(0, 0);
       await page.waitForTimeout(800);
       assert.equal(await page.locator('.window').evaluate(node => getComputedStyle(node).opacity), '1');
-      assert.equal(await page.locator('.web-action').evaluate(node => getComputedStyle(node).backgroundColor), width <= 767 ? 'rgb(6, 47, 40)' : 'rgb(159, 232, 112)');
+      assert.equal(await page.locator('.web-action').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(159, 232, 112)');
       await page.screenshot({ path: path.join(output, `landing-${width}.png`), fullPage: true, animations: 'disabled' });
       await page.screenshot({ path: path.join(output, `hero-${width}.png`), animations: 'disabled' });
       results.push({ width, ...metrics });
