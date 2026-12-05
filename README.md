@@ -1,17 +1,11 @@
-# MyHR - Website
+# MyHR
 
-Static HTML, CSS and JavaScript website published through GitHub Pages.
+Employee records, hierarchy, performance and progression for Windows and the web.
 
-[Website](https://ibrahimify.github.io/MyHR/) | [Web app](https://project-lw3ef.vercel.app/login) | [Windows download](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe)
+[Website](https://ibrahimify.github.io/MyHR/) | [Web app](https://project-lw3ef.vercel.app/login) | [Download for Windows](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe)
 
-[Build and asset documentation](landing/README.md) | [MIT License](LICENSE)
+## Landing page
 
-## Branches
+Public product website built with HTML, CSS and JavaScript, hosted on GitHub Pages.
 
-| Branch | Contents |
-| --- | --- |
-| [master](https://github.com/ibrahimify/MyHR/tree/master) | Preserved Project Lab submission |
-| [thesis](https://github.com/ibrahimify/MyHR/tree/thesis) | Windows desktop application |
-| [research](https://github.com/ibrahimify/MyHR/tree/research) | TDK research and desktop demonstration |
-| [web](https://github.com/ibrahimify/MyHR/tree/web) | Next.js frontend and FastAPI backend |
-| [feat/landing-page](https://github.com/ibrahimify/MyHR/tree/feat/landing-page) | Static website published with GitHub Pages |
+[Documentation](landing/README.md) | [Contributing](CONTRIBUTING.md) | [MIT License](LICENSE)

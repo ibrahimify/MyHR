@@ -82,5 +82,5 @@ python -m pytest -q
 ```
 
 See the repository [README](../README.md) and
-[web application guide](../docs/WEB_APPLICATION.md) for setup and
-[release evidence](../docs/engineering/README.md) for verified scope and limits.
+[Web Port Handover](../docs/WEB_PORT_HANDOVER.md) for the verified checkpoint,
+security boundaries and next milestone.
