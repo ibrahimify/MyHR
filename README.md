@@ -1,401 +1,96 @@
-# MyHR - Employee Management System
+# MyHR — Employee Management
 
-MyHR is a standalone offline desktop application for managing employee records,
-organization hierarchy, promotions, commendations, sanctions, salary increments,
-audit logs, imports, exports, and yearly HR reports.
+MyHR is the finalized thesis desktop application for offline employee records,
+organization hierarchy, performance reviews, promotions, salary increments,
+commendations, sanctions, imports, exports and HR reports. It runs locally with
+SQLite; no server or Python installation is needed for the Windows installer.
 
-It is built for a local-first HR workflow: no server is required, data is stored
-in SQLite, and the desktop UI is implemented with PySide6.
+<a href="https://github.com/ibrahimify/MyHR/releases/download/v1.0.1/MyHR-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-MyHR_1.0.1-0078D4?style=for-the-badge" alt="Download for Windows" /></a>
 
-![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
-![Qt](https://img.shields.io/badge/PySide6-Qt6-41CD52?logo=qt&logoColor=white)
-![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
+[Release notes](https://github.com/ibrahimify/MyHR/releases/tag/v1.0.1) ·
+[Installer SHA-256](https://github.com/ibrahimify/MyHR/releases/download/v1.0.1/MyHR-setup.exe.sha256)
 
----
+## Install and first launch
 
-## Application Walkthrough
+1. Download and run **MyHR-setup.exe**. Follow the installation wizard; the desktop
+   shortcut is optional. Installation is for your Windows account.
+2. Open **MyHR** from the Start Menu or the desktop shortcut.
+3. On a new installation, choose separate administrator and HR officer passwords
+   of at least 12 characters. Sign in as `admin` or `hr_officer` with the password
+   you chose. Existing installations retain their accounts and passwords.
 
-<p align="center">
-  <img src="docs/media/demo/myhr_thesis_demo.gif" alt="MyHR thesis application walkthrough" width="900"/>
-</p>
+The installer is **unsigned**. Windows may display an unknown-publisher or
+SmartScreen warning. Compare the downloaded file with the release checksum:
 
-The [28-second MP4 walkthrough](docs/media/demo/myhr_thesis_demo.mp4) was
-recorded from the real `thesis` application using a freshly generated fictional
-300-employee company. It covers the dashboard, employee records and profile,
-Peter Ahmed's populated performance reviews, organization hierarchy,
-promotions, commendations, sanctions, audit log, import workflow, settings,
-and both themes. Capture details and checksums are recorded in
-[`myhr_thesis_demo.provenance.json`](docs/media/demo/myhr_thesis_demo.provenance.json).
+```powershell
+Get-FileHash .\MyHR-setup.exe -Algorithm SHA256
+```
 
----
+Targets **64-bit Windows 10 version 1809 or later and Windows 11**, matching
+[Qt's supported Windows platforms](https://doc.qt.io/qtforpython-6.11/overviews/qtdoc-windows.html).
+32-bit Windows and native ARM builds are not provided. A clean Windows machine
+without development dependencies was not available for verification.
 
-## Hosted Web Platform
+## Basic use
 
-This `thesis` branch is the standalone desktop baseline. A Next.js/FastAPI web
-platform that shares the same Python business services and SQLAlchemy models is
-maintained on the [`web`](https://github.com/ibrahimify/MyHR/tree/web) branch.
+- Start with the dashboard, then add or import employees. Open an employee profile
+  to manage employment details and review performance history.
+- Use hierarchy, promotions, commendations and sanctions for the HR workflow.
+  Salary increments have a separate approval process and audit trail.
+- Administrators manage salary levels, accounts, backups, exports and reports
+  in Settings. HR officers have the existing restricted access.
+- Choose English, Hungarian or Arabic and switch between light and dark themes
+  in the application. The current desktop starts in English and the light theme
+  on each launch.
 
-- [Web welcome](https://project-lw3ef.vercel.app/welcome)
-- [Hosted dashboard](https://project-lw3ef.vercel.app/dashboard)
+## Data, updates and uninstall
 
-Hosted preview data is synthetic. Signing in requires an existing authorized
-MyHR account email and password; no credentials are published, and the offline
-desktop accounts below do not authenticate to the hosted platform.
+The installed database is **`%LOCALAPPDATA%\MyHR\myhr.db`**. Program files normally
+live in `%LOCALAPPDATA%\Programs\MyHR`; Qt preferences use
+`HKEY_CURRENT_USER\Software\MyHR\MyHR`.
 
----
+No personal database or employee dataset is bundled. The source checkout's
+`myhr.db` is separate and is not imported automatically. Use the application's
+backup facility before moving data or updating an existing installation.
 
-## Project Status
+To update, close MyHR and run the new installer under the same Windows account,
+using the existing installation location. To uninstall, use Windows **Installed
+apps → MyHR → Uninstall**. Updates and uninstall preserve the per-user database;
+reinstalling reconnects to it. Keep independent backups of important HR data.
 
-Current checkpoint: application feature work and pre-packaging polish complete.
+This is a local, single-computer application. Existing password storage uses
+unsalted SHA-256 hashes, and the SQLite database is not encrypted. Protect the
+Windows account and its backups accordingly.
 
-Completed:
-- Core desktop app workflow
-- Employee CRUD and profile pages
-- Organization hierarchy canvas
-- Promotion race and annual increment logic
-- Commendations, sanctions, audit log, import/export
-- Yearly PDF reports
-- Light/dark themes
-- Multi-language support
-- Dashboard density polish for laptop and desktop layouts
-- Application icon asset ready for packaging
+## Application walkthrough
 
-Remaining:
-- Final packaging polish and signing
+![MyHR desktop walkthrough](docs/media/demo/myhr_thesis_demo.gif)
 
-An unsigned Windows preview installer is available:
-[windows-preview-2026.12.01](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01).
+[Watch the MP4 walkthrough](docs/media/demo/myhr_thesis_demo.mp4).
+The walkthrough uses fictional employee data.
 
----
+## Developer: run from source
 
-## Supervisor And Developer
+Use Python 3.12 or later and a virtual environment:
 
-| Role | Name |
-|---|---|
-| Supervisor | Dr. Husam Al-Magsoosi |
-| Developer | Muhammad Ibrahim Shoeb |
-| Institution | Budapest University of Technology and Economics |
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Language | Python 3.12+ |
-| UI Framework | PySide6 6.11.0 / Qt6 |
-| Database | SQLite |
-| ORM | SQLAlchemy 2.0 |
-| Icons | Local Lucide SVG icons with QtAwesome fallback |
-| Spreadsheet Import | openpyxl |
-| PDF/Document Support | PySide6 printing, pypdf, python-docx |
-| Mock UI Reference | `MockUI/` React + Vite prototype |
-
----
-
-## Run The Desktop App
-
-Create and activate a virtual environment first if desired, then install:
-
-```bash
-pip install -r requirements.txt
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-Default credentials:
+Source runs use `myhr.db` in the checkout. A fresh source database retains the
+development accounts `admin` / `admin123` and `hr_officer` / `hr123`; installed
+first-time setup instead asks you to choose passwords.
 
-| Role | Username | Password |
-|---|---|---|
-| Administrator | `admin` | `admin123` |
-| HR Officer | `hr_officer` | `hr123` |
-
----
-
-## Run Tests
-
-```bash
-python -m unittest discover tests
+```powershell
+python -m unittest discover -s tests
 ```
 
-Before pushing or packaging, this should pass:
-
-```bash
-python -m py_compile main.py src/ui/icons.py src/ui/pages/dashboard.py
-python -m unittest discover tests
-```
-
-UI rule: new dropdowns must use `src.ui.components.app_select.AppSelect`.
-Do not add new `QComboBox` widgets or page-local custom dropdowns. This is
-documented in `docs/UI_RULES.md` and guarded by `tests/test_ui_component_policy.py`.
-
-Before packaging or a formal demo, use `docs/QA_CHECKLIST.md` as the manual
-go/no-go checklist. Architectural follow-up items are tracked in
-`docs/ARCHITECTURE_ROADMAP.md`. SaaS launch-audit insights are converted into
-project-specific actions in `docs/LAUNCH_AUDIT_ACTIONS.md`.
-
-Latest verification before this README update:
-
-```text
-Ran 42 tests in 70.647s
-OK
-```
-
----
-
-## Demo Data
-
-To reset the local database and populate a realistic demo company dataset:
-
-```bash
-python scripts/seed_demo_company.py
-```
-
-This creates employees, org units, promotion records, commendations, sanctions,
-salary increment data, and audit activity for testing.
-
----
-
-## MockUI Prototype
-
-The `MockUI/` folder contains the original React/Vite design reference.
-It is not required to run the desktop app.
-
-```bash
-cd MockUI
-npm install
-npm run dev
-```
-
-Open the local URL shown by Vite, usually:
-
-```text
-http://localhost:5173
-```
-
----
-
-## Main Features
-
-### Employee Management
-
-- Add, edit, view, and delete employee records
-- Auto-generated employee IDs
-- Degree-based level assignment for BSc, MSc, and PhD employees
-- `Other` employee track for increment-only roles
-- Professional employee profile with employment, personal, promotion, commendation, and sanction records
-- Rubric-based performance review history on employee profiles
-- Search, filtering, and pagination
-
-### Organization Hierarchy
-
-- Hierarchy model: Organization -> Division -> Department -> Unit -> Team -> Position
-- Premium canvas view with pan, zoom, fit view, search, and lazy expansion
-- Selected employee/unit inspector panel
-- Add, edit, and delete unit actions with hierarchy dependency checks
-- Export current hierarchy canvas as PNG through a save dialog
-
-### Promotion Race
-
-- Promotion race is calculated live from raw records
-- Commendations reduce race months
-- Sanctions add delay months
-- Promotions reset the race clock
-- Sub-race checkpoints show annual progress
-- `Other` employees do not get promotion races; they keep annual increment timelines only
-
-### Annual Salary Increment
-
-- Annual increments are separate from promotion
-- Dashboard alert when increments are due
-- Admin review and approval workflow
-- Per-level increment settings
-- Full before/after salary audit trail
-
-### Commendations And Sanctions
-
-- Commendations can be issued to one employee or bulk teams
-- Sanctions track disciplinary delay months
-- Active and resolved sanctions are separated
-- Commendations and sanctions remain available for `Other` employees
-
-### Dashboard
-
-- KPI overview
-- Increment queue
-- Promotion pipeline
-- Priority signals
-- Workforce charts
-- Recent activity
-- Responsive density for laptop and desktop screens
-
-### Import, Export, And Reports
-
-- CSV/XLSX employee import with validation preview
-- Downloadable import template
-- Employee CSV export
-- Yearly PDF report with Full, Executive, and Audit-only modes
-- Report preview before PDF generation
-- Export history via immutable audit records
-- SQLite backup to a chosen location
-
-### Audit Log
-
-- Immutable audit trail for admin and HR actions
-- Username snapshots survive account renames
-- Search, filters, tooltips, and readable before/after diffs
-- CSV and PDF audit export
-
-### Access Control
-
-| Capability | Admin | HR Officer |
-|---|:---:|:---:|
-| Dashboard | Yes | Yes |
-| Employee Management | Yes | Yes |
-| Organization Hierarchy | Yes | Yes |
-| Promotions | Yes | Yes |
-| Commendations | Yes | Yes |
-| Sanctions | Yes | Yes |
-| Audit Log | Yes | Yes |
-| Import Data | Yes | Yes |
-| Settings | Yes | No |
-| User Management | Yes | No |
-| Export And Backup | Yes | No |
-
----
-
-## Project Structure
-
-```text
-MyHR/
-|-- main.py
-|-- requirements.txt
-|-- README.md
-|-- docs/
-|   |-- guides/
-|   |-- media/
-|-- scripts/
-|   |-- seed_demo_company.py
-|   |-- generate_docs.py
-|-- MockUI/
-|-- src/
-|   |-- core/
-|   |   |-- i18n.py
-|   |   |-- app_settings.py
-|   |-- database/
-|   |   |-- models.py
-|   |   |-- connection.py
-|   |-- services/
-|   |   |-- reporting_service.py
-|   |-- ui/
-|       |-- assets/
-|       |   |-- myhr.ico
-|       |   |-- icons/lucide/
-|       |-- icons.py
-|       |-- styles.py
-|       |-- theme.py
-|       |-- login_window.py
-|       |-- main_window.py
-|       |-- pages/
-|           |-- dashboard.py
-|           |-- employees.py
-|           |-- hierarchy.py
-|           |-- promotions.py
-|           |-- commendations.py
-|           |-- sanctions.py
-|           |-- audit_log.py
-|           |-- import_data.py
-|           |-- settings.py
-|-- tests/
-```
-
----
-
-## Packaging Notes
-
-Packaging is intentionally not done yet.
-
-Before building the standalone app:
-
-1. Make sure tests pass.
-2. Make sure temporary folders are not included:
-   - `tmp_*/`
-   - `build/`
-   - `dist/`
-   - `MockUI/node_modules/`
-   - local `*.db` files
-3. Use `src/ui/assets/myhr.ico` as the Windows executable icon.
-4. Include `src/ui/assets/icons/lucide/` with the package so SVG icons load correctly.
-5. Decide whether the packaged app should create a fresh local database or ship with a demo database.
-
-Suggested packaging tool for the next step:
-
-```bash
-pyinstaller --noconfirm --windowed --name MyHR --icon src/ui/assets/myhr.ico main.py
-```
-
-That command may need additional data-file options for assets. Do not treat it as final until the packaged app is tested.
-
----
-
-## Safe Push And Rollback
-
-Before pushing:
-
-```bash
-git status
-python -m unittest discover tests
-git add .
-git commit -m "Pre-package polish"
-git push
-```
-
-If something goes wrong after pushing, first find the last good commit:
-
-```bash
-git log --oneline -5
-```
-
-To temporarily go back and inspect an older version:
-
-```bash
-git switch --detach <commit-hash>
-```
-
-To return to your working branch:
-
-```bash
-git switch <branch-name>
-```
-
-To undo the latest commit safely with a new revert commit:
-
-```bash
-git revert HEAD
-```
-
-Avoid `git reset --hard` unless you are completely sure you want to discard local changes.
-
----
-
-## Documentation
-
-| Document | Location |
-|---|---|
-| User Guide | `docs/guides/MyHR_User_Guide.docx` |
-| Developer Guide | `docs/guides/MyHR_Developer_Guide.docx` |
-| UI Rules | `docs/UI_RULES.md` |
-| QA Checklist | `docs/QA_CHECKLIST.md` |
-| Architecture Roadmap | `docs/ARCHITECTURE_ROADMAP.md` |
-| Launch Audit Actions | `docs/LAUNCH_AUDIT_ACTIONS.md` |
-| Thesis Completion Plan | `docs/THESIS_COMPLETION_PLAN.md` |
-| UI Mockup | `MockUI/` |
-| Demo Dataset Script | `scripts/seed_demo_company.py` |
-
-Private TDK research planning notes are kept locally under `docs/research/` and
-are intentionally ignored by Git until they are cleaned for public release.
-
----
-
-## License
-
-Academic project for Budapest University of Technology and Economics, 2025-2026.
+See [Windows packaging](packaging/README.md), [UI rules](docs/UI_RULES.md),
+[QA checklist](docs/QA_CHECKLIST.md), [User Guide](docs/guides/MyHR_User_Guide.docx)
+and [Developer Guide](docs/guides/MyHR_Developer_Guide.docx).
+
+Thesis project at Budapest University of Technology and Economics, 2025–2026.
+Developer: Muhammad Ibrahim Shoeb. Supervisor: Dr. Husam Al-Magsoosi.
