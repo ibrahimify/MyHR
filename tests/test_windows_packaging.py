@@ -19,11 +19,12 @@ class WindowsDataPathTests(unittest.TestCase):
         try:
             with tempfile.TemporaryDirectory() as profile, patch.dict(os.environ, LOCALAPPDATA=profile):
                 expected = Path(profile) / "MyHR/myhr.db"
-                launcher.initialize_database(expected, "disposable-admin-password", "disposable-officer-password")
+                launcher.initialize_database(expected, "admin123", "hr123")
                 self.assertEqual(Path(db.DB_PATH), expected)
                 db.init_db()
-                self.assertIsNone(db.verify_login("admin", "admin123"))
-                self.assertIsNotNone(db.verify_login("admin", "disposable-admin-password"))
+                self.assertIsNone(db.verify_login("admin", "incorrect-password"))
+                self.assertIsNotNone(db.verify_login("admin", "admin123"))
+                self.assertIsNotNone(db.verify_login("hr_officer", "hr123"))
                 db.engine.dispose()
                 before = expected.read_bytes()
                 launcher.configure_database(expected)

@@ -1,5 +1,5 @@
 #define MyAppName "MyHR"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 
 [Setup]
 AppId={{BA70EE73-FF29-4F07-934A-3C2E4C24A42D}
@@ -8,9 +8,16 @@ AppVersion={#MyAppVersion}
 DefaultDirName={localappdata}\Programs\MyHR
 DefaultGroupName=MyHR
 PrivilegesRequired=lowest
-OutputDir=..\dist\thesis-1.0.1
+OutputDir=..\dist\thesis-1.0.2
 OutputBaseFilename=MyHR-setup
-WizardStyle=modern
+WizardStyle=modern windows11
+WizardSizePercent=125,120
+WizardResizable=yes
+DisableWelcomePage=no
+DisableDirPage=no
+WizardImageFile=assets\wizard.bmp
+WizardSmallImageFile=assets\wizard-small.bmp
+WizardImageStretch=yes
 DisableProgramGroupPage=yes
 CloseApplications=yes
 RestartApplications=no
@@ -22,7 +29,7 @@ SetupIconFile=..\src\ui\assets\myhr.ico
 UninstallDisplayIcon={app}\MyHR.exe
 
 [Files]
-Source: "..\dist\thesis-1.0.1\MyHR\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\thesis-1.0.2\MyHR\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "licenses\qt\*"; DestDir: "{app}\licenses\qt"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
@@ -34,3 +41,34 @@ Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription
 
 [Run]
 Filename: "{app}\MyHR.exe"; Description: "Launch MyHR"; Flags: nowait postinstall skipifsilent
+
+[Messages]
+WelcomeLabel1=Welcome to MyHR
+WelcomeLabel2=Your people. One place.%n%nSet up your offline HR workspace in a few simple steps.%n%nChoose an installation folder and shortcuts. On first launch, create passwords for your two local accounts.
+WizardSelectDir=Choose your installation folder
+SelectDirDesc=A home for MyHR on this computer.
+SelectDirLabel3=Application files will be installed in this folder:
+SelectDirBrowseLabel=Use the recommended folder or browse for another.%nYour employee data is kept separately.
+ReadyLabel1=Your workspace is ready to install.
+FinishedHeadingLabel=MyHR is ready
+FinishedLabel=Open MyHR to get started. Your workspace and employee data stay on this computer.
+
+[Code]
+procedure ChooseInstallFolder(Sender: TObject);
+var
+  Folder: String;
+begin
+  Folder := WizardForm.DirEdit.Text;
+  { Use Windows' Explorer-style folder picker instead of the legacy tree dialog. }
+  if BrowseForFolder('Choose where to install MyHR', Folder, False) then
+  begin
+    if CompareText(ExtractFileName(RemoveBackslashUnlessRoot(Folder)), 'MyHR') <> 0 then
+      Folder := AddBackslash(Folder) + 'MyHR';
+    WizardForm.DirEdit.Text := Folder;
+  end;
+end;
+
+procedure InitializeWizard();
+begin
+  WizardForm.DirBrowseButton.OnClick := @ChooseInstallFolder;
+end;

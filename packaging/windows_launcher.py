@@ -75,35 +75,15 @@ def protect_missing_seed_accounts(connection):
 
 
 def prompt_passwords():
-    from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QMessageBox
+    from PySide6.QtWidgets import QApplication, QDialog
+    from src.ui.first_run_setup import FirstRunSetup
 
     global _application
     _application = QApplication.instance() or QApplication(sys.argv)
-    dialog = QDialog()
-    dialog.setWindowTitle("MyHR first-time setup")
-    layout = QFormLayout(dialog)
-    layout.addRow(QLabel("Choose passwords for the admin and HR officer accounts."))
-    fields = []
-    for label in ("Admin password", "Confirm admin password", "HR officer password", "Confirm HR officer password"):
-        field = QLineEdit()
-        field.setEchoMode(QLineEdit.Password)
-        layout.addRow(label, field)
-        fields.append(field)
-    buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-    layout.addRow(buttons)
-
-    def accept():
-        values = [field.text() for field in fields]
-        if values[0] != values[1] or values[2] != values[3] or min(len(values[0]), len(values[2])) < 12 or values[0] == values[2]:
-            QMessageBox.warning(dialog, "Check passwords", "Use different passwords of at least 12 characters and confirm each password.")
-            return
-        dialog.accept()
-
-    buttons.accepted.connect(accept)
-    buttons.rejected.connect(dialog.reject)
+    dialog = FirstRunSetup()
     if dialog.exec() != QDialog.Accepted:
         return None
-    return fields[0].text(), fields[2].text()
+    return dialog.passwords()
 
 
 def main():
