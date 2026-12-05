@@ -19,16 +19,13 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-The public website is [GitHub Pages](https://ibrahimify.github.io/MyHR/).
-The web application also retains `/welcome`; its Windows link defaults to the
-unsigned [v1.0.2 installer](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe).
-`MYHR_WINDOWS_DOWNLOAD_URL` can override it at build time; an empty or invalid
-value hides the link.
-
-Vercel uses `frontend` as its root and `web` as its production branch.
-`vercel.json` excludes `feat/landing-page`, which deploys through GitHub Pages.
-Required hosted public settings are checked by `scripts/verify-preview.mjs`.
-See [deployment configuration](../docs/WEB_PREVIEW_DEPLOYMENT.md).
+The public product page is available at `/welcome`; its web button opens the
+existing workspace. The default Windows link points to the unsigned
+v1.0.2 release. `MYHR_WINDOWS_DOWNLOAD_URL` can override it at build time;
+set an empty or invalid value to hide the link. Verify any replacement artifact
+before changing this setting.
+The public preview is at https://project-lw3ef.vercel.app/welcome. The default
+installer is an unsigned v1.0.2 GitHub release; verify its checksum before use.
 
 ## Checks
 
@@ -59,4 +56,4 @@ application behavior or future advisories.
 - Do not expose desktop demonstration credentials in the web interface.
 
 See the repository [README](../README.md) and
-[web application guide](../docs/WEB_APPLICATION.md) for usage and development.
+[Web Port Handover](../docs/WEB_PORT_HANDOVER.md) for architecture and roadmap.
