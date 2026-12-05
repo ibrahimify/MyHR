@@ -149,8 +149,9 @@ Desktop SQLite and hosted PostgreSQL databases are separate.
 
 ## Final polish
 
-Descriptions and section headings wrap within their available width without
-manual line breaks. Mobile navigation, capability lists and guide links have no
+Descriptions wrap within their available width without manual line breaks. The
+architecture headline breaks after "Two editions." to keep its phrases together.
+Mobile navigation, capability lists and guide links have no
 numbering. The screenshot viewer shows touch instructions on phones and touch
 tablets, and keyboard instructions on desktop. Native desktop scroll movement
 continues through the hierarchy screenshot, capped at 8px; touch and reduced
