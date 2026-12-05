@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   description: "MyHR employee management for the web and Windows.",
 };
 
-const defaultWindowsPreview = "https://github.com/ibrahimify/MyHR/releases/download/windows-preview-2026.12.01/MyHR-setup.exe";
+const defaultWindowsDownload = "https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe";
 
 // Render only an HTTPS URL without embedded credentials.
 function windowsDownloadUrl(): string | null {
-  const value = process.env.MYHR_WINDOWS_DOWNLOAD_URL ?? defaultWindowsPreview;
+  const value = process.env.MYHR_WINDOWS_DOWNLOAD_URL ?? defaultWindowsDownload;
   if (!value) return null;
   try {
     const url = new URL(value);
@@ -42,7 +42,7 @@ export default function WelcomePage() {
           <div className={styles.actions}>
             <Link className={styles.primary} href="/">Use web version</Link>
             {downloadUrl ? (
-              <><a className={styles.secondary} href={downloadUrl}>Download for Windows</a>{downloadUrl === defaultWindowsPreview && <span className={styles.unavailable}>Unsigned preview</span>}</>
+              <><a className={styles.secondary} href={downloadUrl}>Download for Windows</a>{downloadUrl === defaultWindowsDownload && <span className={styles.unavailable}>Unsigned installer</span>}</>
             ) : (
               <span className={styles.unavailable}>Windows download not yet available</span>
             )}

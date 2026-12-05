@@ -71,6 +71,18 @@ allowlist until an appropriate operator and deployment are deliberately set up.
 No migrations run automatically on startup; before launch, confirm the intended
 database is already at the required Alembic revision using an authorized operator.
 
+## Vercel branch routing
+
+Production tracks `web`, with `frontend` as the project root. The static website
+tracks `feat/landing-page` through GitHub Pages. `frontend/vercel.json` disables
+Vercel Git deployments for that branch. Other web preview branches still require
+appropriately scoped public configuration and existing access protection.
+
+On December 5, the latest failed builds were landing-branch Preview deployments,
+not Production failures. Their logs stopped at `verify-preview.mjs` because the
+required public variables were absent. Production revision `9d55b2a` was Ready.
+Do not weaken the guard or copy hosted credentials into the static website.
+
 ## Vercel frontend
 
 Import the same GitHub repository and select the reviewed preview feature branch
