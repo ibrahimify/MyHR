@@ -140,3 +140,18 @@ The static build gives CSS and JavaScript content-hashed filenames. Each HTML
 release references its matching assets, avoiding layout failures when a returning
 browser retains an earlier stylesheet. Browser checks simulate cached legacy
 assets and verify that the expand icon and mobile navigation still work.
+
+## Application source locations
+
+`src/` contains the PySide6 desktop application and shared Python services,
+`frontend/` the Next.js browser application, and `backend/` the FastAPI API.
+Desktop SQLite and hosted PostgreSQL databases are separate.
+
+## Final polish
+
+Descriptions and section headings wrap within their available width without
+manual line breaks. Mobile navigation, capability lists and guide links have no
+numbering. The screenshot viewer shows touch instructions on phones and touch
+tablets, and keyboard instructions on desktop. Native desktop scroll movement
+continues through the hierarchy screenshot, capped at 8px; touch and reduced
+motion layouts remain exempt from JavaScript parallax.

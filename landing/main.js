@@ -79,10 +79,11 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-15% 0px -55% 0px' });
   document.querySelectorAll('main section[id]').forEach(section => activeSection.observe(section));
 
-  // Read only the two visible product sections, once per native scroll frame.
+  // Read only visible product sections, once per native scroll frame.
   // Touch layouts and reduced-motion mode never attach this listener.
   const desktopMotion = window.matchMedia('(min-width: 1051px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const hero = document.querySelector('.hero-stage');
+  const hierarchy = document.querySelector('.wide-shot');
   const performance = document.querySelector('.split');
   const visible = new Set();
   let pendingFrame = 0;
@@ -94,6 +95,11 @@ if ('IntersectionObserver' in window) {
       const bounds = hero.getBoundingClientRect();
       const progress = clamp((innerHeight - bounds.top) / (innerHeight + bounds.height));
       hero.style.setProperty('--hero-shift', `${(-14 * progress).toFixed(2)}px`);
+    }
+    if (visible.has(hierarchy)) {
+      const bounds = hierarchy.getBoundingClientRect();
+      const progress = clamp((innerHeight - bounds.top) / (innerHeight + bounds.height));
+      hierarchy.style.setProperty('--hierarchy-shift', `${(-8 * progress).toFixed(2)}px`);
     }
     if (visible.has(performance)) {
       const bounds = performance.getBoundingClientRect();
@@ -113,6 +119,7 @@ if ('IntersectionObserver' in window) {
   });
   visibleProducts.observe(hero);
   visibleProducts.observe(performance);
+  visibleProducts.observe(hierarchy);
   function setScrollMotion() {
     window.removeEventListener('scroll', queueScrollMotion);
     window.removeEventListener('resize', queueScrollMotion);
@@ -125,6 +132,7 @@ if ('IntersectionObserver' in window) {
       queueScrollMotion();
     } else {
       hero.style.removeProperty('--hero-shift');
+      hierarchy.style.removeProperty('--hierarchy-shift');
       performance.style.removeProperty('--performance-shift');
     }
   }

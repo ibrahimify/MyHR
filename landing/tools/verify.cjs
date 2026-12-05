@@ -54,6 +54,9 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal(await page.locator('a[href*="WEB_PREVIEW_DEPLOYMENT"]').count(), 0);
       assert.equal(await page.locator('.web-action img').getAttribute('src'), './assets/globe.svg');
       assert.equal(await page.locator('.footer-links img').count(), 4);
+      assert.equal(await page.locator('.menu-number, .menu-caption, .step, .detail-list li > span').count(), 0, 'No decorative numbering or menu label');
+      assert.equal(await page.locator('.hero-intro br, .system-title .caption, #features > .caption').count(), 0, 'Natural hero wrapping and no redundant labels');
+      assert.equal(await page.locator('.detail-list').evaluate(node => node.tagName), 'UL', 'Capabilities are unordered');
       const clearance = await page.evaluate(() => document.querySelector('.window').getBoundingClientRect().top - document.querySelector('.hero-intro').getBoundingClientRect().bottom);
       assert.ok(clearance >= 12, `Hero screenshot covers calls to action at ${width}: ${clearance}`);
       const icons = await page.locator('img.feature-symbol').evaluateAll(nodes => nodes.map(node => ({ width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
@@ -101,8 +104,11 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal(await page.locator('.image-viewer').evaluate(node => node.open), true);
       await page.locator('.viewer-image').evaluate(image => image.decode());
       assert.match(await page.locator('.viewer-image').getAttribute('src'), /performance.png$/);
+      const instructions = await page.locator('.viewer-note').innerText();
+      assert.equal(instructions.includes('Escape'), width > 767, 'Viewer instructions match the device');
       if (width <= 767) assert.equal(await page.locator('.viewer-scroll').evaluate(node => node.scrollWidth > node.clientWidth), true);
-      await page.keyboard.press('Escape');
+      if (width <= 767) await page.getByRole('button', { name: 'Close screenshot' }).click();
+      else await page.keyboard.press('Escape');
       assert.equal(await page.locator('.image-viewer').evaluate(node => node.open), false);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await page.mouse.move(0, 0);
@@ -111,6 +117,12 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal(await page.locator('.web-action').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(159, 232, 112)');
       await page.screenshot({ path: path.join(output, `landing-${width}.png`), fullPage: true, animations: 'disabled' });
       await page.screenshot({ path: path.join(output, `hero-${width}.png`), animations: 'disabled' });
+      if ([390, 768, 1280].includes(width)) {
+        for (const section of ['#architecture', '#documentation', '#contact']) {
+          await page.locator(section).scrollIntoViewIfNeeded();
+          await page.screenshot({ path: path.join(output, `${section.slice(1)}-${width}.png`), animations: 'disabled' });
+        }
+      }
       results.push({ width, ...metrics });
       await page.close();
     }
@@ -139,6 +151,14 @@ fs.mkdirSync(output, { recursive: true });
     await noJS.goto(baseURL);
     assert.equal(await noJS.locator('#contact').evaluate(node => getComputedStyle(node).opacity), '1');
     await noJS.close();
+    const tablet = await browser.newPage({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
+    await tablet.goto(baseURL);
+    await tablet.getByRole('link', { name: 'Enlarge dashboard screenshot' }).click();
+    assert.match(await tablet.locator('.viewer-note').innerText(), /Swipe/);
+    assert.doesNotMatch(await tablet.locator('.viewer-note').innerText(), /Escape/);
+    await tablet.getByRole('button', { name: 'Close screenshot' }).click();
+    assert.equal(await tablet.locator('.image-viewer').evaluate(node => node.open), false);
+    await tablet.close();
     const motion = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await motion.goto(baseURL);
     await motion.evaluate(() => document.fonts.ready);
