@@ -98,3 +98,40 @@ Windows installer SHA-256 matches the v1.0.2 GitHub asset digest:
 Its signature status is `NotSigned`. This does not establish a fresh clean-VM
 installation or repeat 1.0.2 uninstall preservation; the existing desktop
 release documentation retains those limitations. No installed data was changed.
+
+## December 5 refinement
+
+The header download action, repeated email address, platform strip, comparison
+table and web-deployment tile were removed. Documentation now links to the two
+desktop PDF guides. Feature headings and descriptions use shorter, direct copy.
+The footer has local Lucide icons with the bundled license. Neither README nor
+the website may contain em dashes; the static build checks this rule.
+
+Mobile uses a 44px circular navigation control, a two-line hero, a wider preview
+and a web-first button order. Both action icons are on the left. The Windows
+action is labelled "Download for Windows" and remains the only installer link.
+Screenshot links open a native dialog with a scrollable full-size image; without
+JavaScript they open the original image. Section dividers are omitted on mobile.
+
+The editable [navigation and footer reference](https://www.figma.com/design/tn6KKONIkYl9F1MNo4LGEV/Untitled?node-id=9-272)
+uses component instances, the existing typefaces and bound MyHR color variables.
+The mobile menu opens in 220ms with cubic-bezier(.2,.8,.2,1), opacity from 0 to 1
+and an 8px vertical offset. Closing takes 160ms. The entrance was authored in
+Figma and its motion context was checked against the code. These transitions
+run on interaction, once, without an autoplay loop.
+
+Desktop scroll movement uses native scrolling, passive listeners and one queued
+animation frame. Only visible product sections are measured. Dashboard movement
+is capped at 14px, its background moves by less than 5px, and the performance
+image offset is capped at 18px. The performance preview uses CSS sticky positioning.
+JavaScript parallax is disabled on touch layouts and in reduced-motion mode.
+Supporting mobile browsers use a native CSS scroll timeline for up to 6px of
+dashboard movement. Other mobile browsers keep the image static. There is no
+continuous animation loop or scroll interception.
+
+Checks cover 320, 375, 390, 430, 768, 1280 and 1920px, plus breakpoint edges at
+601, 767, 900, 1050 and 1051px. They check overflow, asset loading, exact icon
+sizes, action placement, menu/Escape behavior, screenshot enlargement, motion
+bounds, reduced motion and content with JavaScript disabled. Before and after
+captures are retained locally under `.scratch/refinement/`. CI uploads its own
+browser screenshots with each deployment.

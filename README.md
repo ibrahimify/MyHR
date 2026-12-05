@@ -1,4 +1,4 @@
-# MyHR — Engineering
+# MyHR - Engineering
 
 [Product website](https://ibrahimify.github.io/MyHR/) ·
 [Use web version](https://project-lw3ef.vercel.app/login) ·
@@ -116,7 +116,7 @@ tests against production. Existing release results, environment scope and known
 limits are documented in [release readiness](docs/WEB_RELEASE_READINESS_2026-12-04.md).
 
 The [landing workflow](.github/workflows/landing-pages.yml) validates a public
-static allowlist and checks five browser widths, mobile navigation, fonts,
+static allowlist and checks seven browser widths, mobile navigation, fonts,
 assets, reduced motion and content with JavaScript disabled before deployment.
 It does not build or change the existing hosted application.
 

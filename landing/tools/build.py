@@ -38,6 +38,8 @@ def build():
             assert path.is_relative_to(ROOT), f"Asset escapes landing directory: {ref}"
             assert path.is_file() and path.stat().st_size, f"Missing asset: {ref}"
     assert "figma.com/api/mcp/asset" not in html + css, "Temporary Figma URL"
+    for path in (ROOT / "index.html", ROOT / "README.md", ROOT.parent / "README.md"):
+        assert "\u2014" not in path.read_text(encoding="utf-8"), f"Em dash in {path.name}"
     assert not re.search(r'(src|href)="/(?!/)', html), "Root-relative path breaks project Pages"
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "styles.css", "main.js"):

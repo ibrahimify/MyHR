@@ -4,13 +4,13 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || path.resolve(__dirname, '../../frontend/node_modules/playwright'));
 const baseURL = process.env.LANDING_URL || 'http://127.0.0.1:4173/landing/';
-const output = path.resolve(__dirname, '../../.scratch/landing-review');
+const output = process.env.LANDING_REVIEW_DIR || path.resolve(__dirname, '../../.scratch/landing-review');
 fs.mkdirSync(output, { recursive: true });
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const results = [];
   try {
-    for (const width of [320, 375, 768, 1280, 1920]) {
+    for (const width of [320, 375, 390, 430, 768, 1280, 1920]) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -23,7 +23,7 @@ fs.mkdirSync(output, { recursive: true });
       await page.evaluate(() => window.scrollTo(0, 0));
       const metrics = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > innerWidth,
-        brokenImages: [...document.images].filter(image => !image.complete || !image.naturalWidth).length,
+        brokenImages: [...document.images].filter(image => !image.classList.contains('viewer-image') && (!image.complete || !image.naturalWidth)).length,
         fonts: ['Crimson Text', 'DM Sans', 'Roboto Mono'].every(font => document.fonts.check(`16px "${font}"`)),
         heroFont: getComputedStyle(document.querySelector('h1')).fontFamily,
         heroSize: getComputedStyle(document.querySelector('h1')).fontSize,
@@ -34,37 +34,78 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal(metrics.fonts, true);
       assert.equal(metrics.hiddenContent, 0);
       assert.deepEqual(errors, []);
+      assert.equal(await page.getByRole('link', { name: 'Download for Windows' }).count(), 1, 'Only one download action');
+      assert.equal(await page.locator('#contact a').count(), 1, 'Contact has one email action');
+      assert.equal((await page.locator('body').innerText()).includes('muhammadibrahimshoeb@gmail.com'), false);
+      assert.equal((await page.locator('body').innerText()).includes('\u2014'), false, 'No em dashes');
+      assert.equal(await page.locator('#documentation .docs-grid > a').count(), 2);
+      assert.equal(await page.locator('a[href*="WEB_PREVIEW_DEPLOYMENT"]').count(), 0);
+      assert.equal(await page.locator('.web-action img').getAttribute('src'), './assets/globe.svg');
+      assert.equal(await page.locator('.footer-links img').count(), 4);
       const clearance = await page.evaluate(() => document.querySelector('.window').getBoundingClientRect().top - document.querySelector('.hero-intro').getBoundingClientRect().bottom);
       assert.ok(clearance >= 12, `Hero screenshot covers calls to action at ${width}: ${clearance}`);
       const icons = await page.locator('img.feature-symbol').evaluateAll(nodes => nodes.map(node => ({ width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
       assert.equal(icons.length, 4);
       assert.ok(icons.every(icon => icon.width === 24 && icon.height === 24), 'Reference icons must retain 24px geometry');
-      assert.match(await page.getByRole('link', { name: 'Download Setup' }).last().getAttribute('href'), /v1.0.2\/MyHR-setup.exe$/);
+      assert.match(await page.getByRole('link', { name: 'Download for Windows' }).getAttribute('href'), /v1.0.2\/MyHR-setup.exe$/);
       assert.equal(await page.getByRole('link', { name: 'Use web version' }).getAttribute('href'), 'https://project-lw3ef.vercel.app/login');
-      if (width <= 600) {
-        const toggle = page.getByRole('button', { name: 'Menu' });
+      if (width <= 767) {
+        const web = await page.locator('.web-action').boundingBox();
+        const download = await page.locator('.download-action').boundingBox();
+        assert.ok(web.y < download.y, 'Web version comes first on mobile');
+        const webIcon = await page.locator('.web-action img').boundingBox();
+        const downloadIcon = await page.locator('.download-action img').boundingBox();
+        assert.equal(webIcon.x, downloadIcon.x, 'Action icons use the same column');
+        assert.ok(web.height <= 47 && download.height <= 47, 'Compact mobile actions');
+        if (await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
+          const timeline = await page.locator('.window .screenshot-link > img').evaluate(node => getComputedStyle(node).animationTimeline);
+          assert.match(timeline, /view\(/, 'Mobile product movement uses a native CSS timeline');
+        }
+        const toggle = page.locator('.menu-toggle');
+        const toggleBounds = await toggle.boundingBox();
+        assert.equal(toggleBounds.width, toggleBounds.height, 'Menu control is circular');
+        assert.equal((await toggle.innerText()).trim(), '', 'No visible Menu label');
         await toggle.click();
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+        await page.waitForTimeout(260);
+        await page.screenshot({ path: path.join(output, `menu-${width}.png`) });
         await page.keyboard.press('Escape');
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        await page.waitForTimeout(200);
+        assert.equal(await page.locator('#mobile-nav').evaluate(node => node.hidden && node.inert), true);
         await toggle.click();
         await page.locator('#mobile-nav').getByRole('link', { name: 'Features' }).click();
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        await page.waitForTimeout(200);
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       }
-      await page.screenshot({ path: path.join(output, `landing-${width}.png`), fullPage: true });
+      const screenshotLink = page.getByRole('link', { name: 'Enlarge Peter Ahmed performance screenshot' });
+      await screenshotLink.click();
+      assert.equal(await page.locator('.image-viewer').evaluate(node => node.open), true);
+      await page.locator('.viewer-image').evaluate(image => image.decode());
+      assert.match(await page.locator('.viewer-image').getAttribute('src'), /performance.png$/);
+      if (width <= 767) assert.equal(await page.locator('.viewer-scroll').evaluate(node => node.scrollWidth > node.clientWidth), true);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.image-viewer').evaluate(node => node.open), false);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(800);
+      assert.equal(await page.locator('.window').evaluate(node => getComputedStyle(node).opacity), '1');
+      assert.equal(await page.locator('.web-action').evaluate(node => getComputedStyle(node).backgroundColor), width <= 767 ? 'rgb(6, 47, 40)' : 'rgb(159, 232, 112)');
+      await page.screenshot({ path: path.join(output, `landing-${width}.png`), fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: path.join(output, `hero-${width}.png`), animations: 'disabled' });
       results.push({ width, ...metrics });
       await page.close();
     }
     const edges = await browser.newPage();
     await edges.goto(baseURL);
     await edges.evaluate(() => document.fonts.ready);
-    for (const width of [601, 900, 1050, 1051]) {
+    for (const width of [601, 767, 900, 1050, 1051]) {
       await edges.setViewportSize({ width, height: 900 });
       await edges.waitForTimeout(900);
       const geometry = await edges.evaluate(() => ({
         clearance: document.querySelector('.window').getBoundingClientRect().top - document.querySelector('.hero-intro').getBoundingClientRect().bottom,
-        navGap: document.querySelector('.pill').getBoundingClientRect().left - document.querySelector('.topbar .wordmark').getBoundingClientRect().right,
+        navGap: innerWidth < 768 ? 12 : document.querySelector('.pill').getBoundingClientRect().left - document.querySelector('.topbar .wordmark').getBoundingClientRect().right,
         overflow: document.documentElement.scrollWidth > innerWidth,
       }));
       assert.ok(geometry.clearance >= 12, `Hero overlap at breakpoint ${width}`);
@@ -75,12 +116,27 @@ fs.mkdirSync(output, { recursive: true });
     const reduced = await browser.newPage({ reducedMotion: 'reduce' });
     await reduced.goto(baseURL);
     assert.equal(await reduced.locator('.window').evaluate(node => getComputedStyle(node).animationName), 'none');
+    assert.equal(await reduced.locator('html').evaluate(node => node.classList.contains('scroll-motion')), false);
     await reduced.close();
     const noJS = await browser.newPage({ javaScriptEnabled: false });
     await noJS.goto(baseURL);
     assert.equal(await noJS.locator('#contact').evaluate(node => getComputedStyle(node).opacity), '1');
     await noJS.close();
-    fs.writeFileSync(path.join(output, 'verification.json'), JSON.stringify({ results, reducedMotion: 'passed', noJavaScriptContent: 'passed' }, null, 2));
+    const motion = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await motion.goto(baseURL);
+    await motion.evaluate(() => document.fonts.ready);
+    await motion.waitForTimeout(800);
+    const first = await motion.locator('.hero-stage').evaluate(node => node.style.getPropertyValue('--hero-shift'));
+    await motion.evaluate(() => window.scrollTo({ top: 250, behavior: 'instant' }));
+    await motion.waitForTimeout(100);
+    const second = await motion.locator('.hero-stage').evaluate(node => node.style.getPropertyValue('--hero-shift'));
+    assert.notEqual(first, second, 'Desktop parallax follows native scrolling');
+    assert.ok(Math.abs(parseFloat(second)) <= 14, 'Parallax stays within 14px');
+    assert.equal(await motion.locator('.performance-shot').evaluate(node => getComputedStyle(node).position), 'sticky');
+    await motion.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await motion.locator('html').evaluate(node => node.classList.contains('scroll-motion')), false);
+    await motion.close();
+    fs.writeFileSync(path.join(output, 'verification.json'), JSON.stringify({ results, reducedMotion: 'passed', noJavaScriptContent: 'passed', screenshotViewer: 'passed', desktopMotion: 'passed' }, null, 2));
     console.log(JSON.stringify(results, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
