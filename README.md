@@ -10,14 +10,15 @@ SQLite; no server or Python installation is needed for the Windows installer.
 [Release notes](https://github.com/ibrahimify/MyHR/releases/tag/v1.0.2) |
 [Installer SHA-256](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe.sha256)
 
-## Install and first launch
+## Installation
 
 1. Download and run **MyHR-setup.exe**. Follow the installation wizard; the desktop
    shortcut is optional. Installation is for your Windows account.
 2. Open **MyHR** from the Start Menu or the desktop shortcut.
 3. On a new installation, choose administrator and HR officer passwords.
    Strong-password advice is optional; there is no minimum length or required
-   complexity. Sign in as `admin` or `hr_officer` with the password you chose. Existing installations retain their accounts and passwords.
+   complexity. Sign in as `admin` or `hr_officer` with the corresponding password.
+   Existing installations retain their accounts and passwords.
 
 The installer is **unsigned**. Windows may display an unknown-publisher or
 SmartScreen warning. Compare the downloaded file with the release checksum:
@@ -31,7 +32,7 @@ Targets **64-bit Windows 10 version 1809 or later and Windows 11**, matching
 32-bit Windows and native ARM builds are not provided. A clean Windows machine
 without development dependencies was not available for verification.
 
-## Basic use
+## Usage
 
 - Start with the dashboard, then add or import employees. Open an employee profile
   to manage employment details and review performance history.
@@ -40,27 +41,65 @@ without development dependencies was not available for verification.
 - Administrators manage salary levels, accounts, backups, exports and reports
   in Settings. HR officers have the existing restricted access.
 - Choose English, Hungarian or Arabic and switch between light and dark themes
-  in the application. The current desktop starts in English and the light theme
-  on each launch.
+  in the application.
 
-## Data, updates and uninstall
+## Data storage and maintenance
 
-The installed database is **`%LOCALAPPDATA%\MyHR\myhr.db`**. Program files normally
-live in `%LOCALAPPDATA%\Programs\MyHR`; Qt preferences use
-`HKEY_CURRENT_USER\Software\MyHR\MyHR`.
+The Windows installer separates application files from user data:
 
-No personal database or employee dataset is bundled. The source checkout's
-`myhr.db` is separate and is not imported automatically. Use the application's
-backup facility before moving data or updating an existing installation.
+| Component | Location |
+| --- | --- |
+| Application files | `%LOCALAPPDATA%\Programs\MyHR` by default, or the selected installation directory |
+| Application database | `%LOCALAPPDATA%\MyHR\myhr.db` |
+| Qt preferences | `HKEY_CURRENT_USER\Software\MyHR\MyHR` |
 
-To update, close MyHR and run the new installer under the same Windows account,
-using the existing installation location. To uninstall, use Windows **Installed
-apps > MyHR > Uninstall**. Updates and uninstall preserve the per-user database;
-reinstalling reconnects to it. Keep independent backups of important HR data.
+The database belongs to the current Windows user. The installer does not include
+employee records or import the source checkout's `myhr.db`.
 
-This is a local, single-computer application. Existing password storage uses
-unsalted SHA-256 hashes, and the SQLite database is not encrypted. Protect the
-Windows account and its backups accordingly.
+### Backups
+
+Use **Settings** to create a database backup before an update or data migration.
+Store backups outside the installation directory and retain an independent copy.
+Close MyHR before manually copying or replacing database files.
+
+### Updates
+
+Close MyHR, download the new installer from
+[GitHub Releases](https://github.com/ibrahimify/MyHR/releases), and verify its
+SHA-256 checksum. Run the installer under the same Windows account and select
+the existing installation directory. Updates retain the per-user database and
+existing account credentials.
+
+### Uninstallation
+
+Open Windows **Settings > Apps**, select **MyHR**, and choose **Uninstall**.
+Uninstallation removes the application and its shortcuts while retaining the
+per-user database. Reinstallation under the same Windows account uses that
+retained database. Back up the database before removing any retained data manually.
+
+## Security and limitations
+
+MyHR stores data locally in an unencrypted SQLite database. Account passwords
+currently use unsalted SHA-256 hashes. Protect the Windows account, database
+files and backups from unauthorized access.
+
+The application is intended for use on a single computer. It does not provide
+a shared server or multi-computer synchronization. Language and theme selections
+currently reset to English and the light theme on each launch.
+
+## Verification
+
+Version 1.0.2 passed 50 automated desktop tests and GitHub CI. Manual checks
+covered installation, folder selection, account setup, sign-in and the desktop
+workflows. The public README download was verified without authentication;
+the downloaded installer matched the published checksum, installed successfully
+and launched through the Start Menu shortcut. Upgrade and restart checks
+preserved the existing database.
+
+A clean Windows environment without development tools was unavailable.
+Uninstall and data-preservation checks passed for version 1.0.1. Version 1.0.2
+retains the same uninstall rules; its uninstall was not repeated against the
+existing user installation.
 
 ## Application walkthrough
 
@@ -69,7 +108,7 @@ Windows account and its backups accordingly.
 [Watch the MP4 walkthrough](docs/media/demo/myhr_thesis_demo.mp4).
 The walkthrough uses fictional employee data.
 
-## Developer: run from source
+## Development
 
 Use Python 3.12 or later and a virtual environment:
 
@@ -88,9 +127,31 @@ first-time setup instead asks you to choose passwords.
 python -m unittest discover -s tests
 ```
 
-See [Windows packaging](packaging/README.md), [UI rules](docs/UI_RULES.md),
-[QA checklist](docs/QA_CHECKLIST.md), [User Guide](docs/guides/MyHR_User_Guide.pdf)
-and [Developer Guide](docs/guides/MyHR_Developer_Guide.pdf).
+For installer builds, see [Windows packaging](packaging/README.md).
+
+## Documentation
+
+- [User Guide (PDF)](docs/guides/MyHR_User_Guide.pdf)
+- [Developer Guide (PDF)](docs/guides/MyHR_Developer_Guide.pdf)
+- [UI rules](docs/UI_RULES.md)
+- [QA checklist](docs/QA_CHECKLIST.md)
+
+## Issue reports
+
+Report reproducible defects through
+[GitHub Issues](https://github.com/ibrahimify/MyHR/issues). Include the application
+version, Windows version, reproduction steps and expected behavior. Remove
+personal information from screenshots and logs. Do not upload employee databases,
+passwords or other credentials.
+
+## Licensing and third-party notices
+
+A project license has not yet been selected. Third-party components retain their
+own licenses, including the [Lucide icon license](src/ui/assets/icons/lucide/LICENSE)
+and [Qt license notices](packaging/licenses/qt/README.md). The Windows distribution
+also includes runtime and dependency notices.
+
+## Project information
 
 Thesis project at Budapest University of Technology and Economics, 2025-2026.
 
