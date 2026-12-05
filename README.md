@@ -1,40 +1,27 @@
-# MyHR - Web Application
+# MyHR — Engineering
 
-MyHR is a human resources management application developed at Budapest University
-of Technology and Economics. The web application provides browser access to
-employee records, organization hierarchy, performance reviews, promotions,
-salary increments and HR reporting.
+[Product website](https://ibrahimify.github.io/MyHR/) ·
+[Use web version](https://project-lw3ef.vercel.app/login) ·
+[Download Windows Setup](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe)
 
-<a href="https://project-lw3ef.vercel.app/login"><img src="https://img.shields.io/badge/Open_MyHR-Web_Application-0078D4?style=for-the-badge" alt="Open MyHR web application" /></a>
+The product presentation is published separately through GitHub Pages. This
+README covers implementation, development, deployment and operational constraints.
+See [landing page engineering](landing/README.md) for its static build and visual
+provenance.
 
-[Windows desktop installer](https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe) |
-[Desktop installation guide](https://github.com/ibrahimify/MyHR/blob/thesis/README.md)
+MyHR implements employee records, organizational hierarchy, performance reviews,
+promotions, salary increments and HR reporting through separate desktop and web
+interfaces. The product website is isolated from application functionality.
 
-## Usage
+## Architecture
 
-Open [the login page](https://project-lw3ef.vercel.app/login) and sign in with an
-authorized hosted account. The hosted demonstration uses fictional employee data.
-Desktop demonstration passwords do not grant access to the hosted application.
+Desktop uses Python, PySide6 and local SQLite. The Next.js/React/TypeScript web
+frontend calls a FastAPI API. Both editions reuse Python business services and
+SQLAlchemy models. Hosted storage and authentication use Supabase PostgreSQL
+and Auth; desktop and web databases do not synchronize automatically.
 
-- Review headcount, workforce distribution and promotion trends on the dashboard.
-- Search the employee directory and open profiles to review employment details,
-  performance, promotions, commendations and sanctions.
-- Inspect organization structure and reporting lines in the hierarchy view.
-- Use the available approval, import, reporting and administration workflows
-  according to the signed-in account's role.
-- Select English, Hungarian or Arabic, including right-to-left layout, and choose
-  a light or dark theme. Web preferences persist across browser reloads.
-
-## Desktop and web
-
-The desktop application works offline with a local SQLite database. The web
-application provides access from multiple computers through a browser, with
-centralized storage and account management. Web updates are deployed centrally
-without installing software on each workstation.
-
-Both versions reuse Python business services and SQLAlchemy models to keep HR
-calculations consistent. Desktop and hosted databases are separate and do not
-synchronize automatically.
+Source locations: `src/` (desktop and shared services), `backend/` (API),
+`frontend/` (browser app), `packaging/` (Windows distribution), `landing/` (website).
 
 ## Technology stack
 
@@ -52,14 +39,6 @@ synchronize automatically.
 Dependency versions are recorded in [frontend/package.json](frontend/package.json),
 [frontend/package-lock.json](frontend/package-lock.json) and
 [backend/requirements.txt](backend/requirements.txt).
-
-## Walkthrough
-
-![MyHR web walkthrough](docs/media/web/myhr-web-demo.gif)
-
-[Watch the walkthrough](docs/media/web/myhr-web-demo.mp4)
-
-The walkthrough uses fictional data and an illustrative browser frame.
 
 ## Deployment and data
 
@@ -120,6 +99,26 @@ For hosted settings, use [backend/.env.example](backend/.env.example) and
 [frontend/.env.example](frontend/.env.example). Hosted operation requires an Auth
 user linked to an active MyHR profile. Only the publishable key belongs in the
 browser. See [deployment guidance](docs/WEB_PREVIEW_DEPLOYMENT.md).
+
+## Verification
+
+```powershell
+python -m unittest discover -s tests
+python -m pytest backend/tests -q
+Set-Location frontend
+npm run lint
+npm run build
+npm run test:e2e
+```
+
+Browser tests require the documented isolated API/test setup. Do not run mutation
+tests against production. Existing release results, environment scope and known
+limits are documented in [release readiness](docs/WEB_RELEASE_READINESS_2026-12-04.md).
+
+The [landing workflow](.github/workflows/landing-pages.yml) validates a public
+static allowlist and checks five browser widths, mobile navigation, fonts,
+assets, reduced motion and content with JavaScript disabled before deployment.
+It does not build or change the existing hosted application.
 
 ## Documentation
 

@@ -1,0 +1,60 @@
+name: Landing page
+
+on:
+  push:
+    branches: [feat/landing-page]
+    paths: ['landing/**', '.github/workflows/landing-pages.yml']
+  pull_request:
+    paths: ['landing/**', '.github/workflows/landing-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: landing-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and build static site
+        run: python landing/tools/build.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install isolated browser test tooling
+        run: |
+          npm install --prefix .scratch/landing-qa --no-package-lock --ignore-scripts playwright@1.65.1
+          .scratch/landing-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify responsive page and interactions
+        env:
+          PLAYWRIGHT_MODULE: ${{ github.workspace }}/.scratch/landing-qa/node_modules/playwright
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/landing-http.log 2>&1 &
+          node landing/tools/verify.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landing-visual-review
+          path: .scratch/landing-review
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/landing
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/feat/landing-page'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

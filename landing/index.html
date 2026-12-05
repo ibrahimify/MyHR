@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062f28">
+  <meta name="description" content="MyHR brings employee records, performance reviews, organizational structure and HR workflows together. Available for Windows and the web.">
+  <title>MyHR. — Your people. In view.</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/CrimsonText-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="MyHR home">MyHR.</a>
+      <nav class="pill" aria-label="Main navigation">
+        <a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#documentation">Documentation</a><a href="#contact">Contact</a>
+      </nav>
+      <a class="button small top-download" href="https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe">Download Setup <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav">Menu <span aria-hidden="true">+</span></button>
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+        <a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#documentation">Documentation</a><a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title">Your people.<br class="mobile-break"> In view.</h1>
+        <div class="hero-intro"><p>Employee records, performance and progression.<br>Thoughtfully connected, on Windows and the web.</p>
+          <div class="actions"><a class="button" href="https://github.com/ibrahimify/MyHR/releases/download/v1.0.2/MyHR-setup.exe">Download Setup <span aria-hidden="true">↓</span></a><a class="button secondary" href="https://project-lw3ef.vercel.app/login">Use web version <span aria-hidden="true">↗</span></a></div>
+          <span class="caption">Windows 10 / 11 · x64 · v1.0.2</span>
+        </div>
+        <div class="hero-stage"><div class="window"><div class="window-bar"><span>MyHR</span><span aria-hidden="true">— &nbsp; □ &nbsp; ×</span></div><img src="./assets/dashboard.png" width="1920" height="1080" alt="MyHR dashboard showing workforce distribution, promotion trends and HR actions" fetchpriority="high"></div></div>
+      </section>
+      <div class="edition-note"><p>One HR workflow. Two ways to work.</p><div><span>Windows desktop</span><span>Browser access</span><span>English · Magyar · العربية</span></div></div>
+      <section id="features" class="benefits ruled reveal" aria-labelledby="features-title">
+        <span class="caption">Features</span><h2 id="features-title">People management.<br>With everything in view.</h2><p class="muted">Bring the detail together, without losing the bigger picture.</p>
+        <div class="feature-grid">
+          <article><img class="feature-symbol" src="./assets/cable.svg" width="24" height="24" alt=""><h3>Understand progression</h3><p>Review promotion and salary increment eligibility using configurable rules and recorded employee history.</p></article>
+          <article><img class="feature-symbol" src="./assets/earth.svg" width="24" height="24" alt=""><h3>See your organization</h3><p>Explore units, reporting lines and employee assignments in an interactive organizational hierarchy.</p></article>
+          <article><img class="feature-symbol" src="./assets/account.svg" width="24" height="24" alt=""><h3>Keep people in focus</h3><p>Connect employee records with performance reviews, commendations, sanctions and progression history.</p></article>
+          <article><img class="feature-symbol" src="./assets/chart.svg" width="24" height="24" alt=""><h3>Keep a clear record</h3><p>Trace administrative actions through audit logs, import employee data and export HR reports.</p></article>
+        </div>
+        <figure class="wide-shot"><img src="./assets/hierarchy.png" width="1920" height="1080" loading="lazy" alt="MyHR organizational hierarchy with reporting relationships and unit details"><figcaption>Organization hierarchy · MyHR web application</figcaption></figure>
+      </section>
+      <section class="split reveal" aria-labelledby="performance-title">
+        <div class="split-copy ruled"><h2 id="performance-title">The person behind<br>the numbers.</h2><p class="muted">A connected view of performance, with the history and context to support your review.</p>
+          <ol class="detail-list"><li><span>01</span><p>Record performance reviews using a weighted rubric.</p></li><li><span>02</span><p>Read score trends across recorded review periods.</p></li><li><span>03</span><p>Explore promotions, commendations and sanctions in one employee profile.</p></li><li><span>04</span><p>Keep approval decisions explicit and backed by recorded evidence.</p></li></ol>
+          <a class="button secondary" href="https://project-lw3ef.vercel.app/login">Explore MyHR <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure class="performance-shot"><div class="performance-crop"><img src="./assets/performance.png" width="1920" height="1901" loading="lazy" alt="Peter Ahmed's MyHR performance profile in dark mode, with weighted rubric, review trend and review history"></div><figcaption>Peter Ahmed · Performance · Dark mode</figcaption></figure>
+      </section>
+      <section id="architecture" class="architecture ruled reveal" aria-labelledby="architecture-title">
+        <div class="section-intro"><span class="caption">Architecture</span><h2 id="architecture-title">Two editions.<br>A shared foundation.</h2><p class="muted">The desktop and web applications reuse Python business services and SQLAlchemy models. Each edition has its own database.</p></div>
+        <div class="architecture-diagram" role="img" aria-label="Windows desktop uses PySide6 and local SQLite. The Next.js browser application calls FastAPI and signs in with Supabase Auth. FastAPI verifies identity and reads and writes Supabase PostgreSQL. Desktop and web databases do not synchronize.">
+          <div class="system-row"><div class="system-title"><span class="caption">On your computer</span><h3>Windows desktop</h3></div><div class="flow"><div class="system-node">PySide6<span>Desktop application</span></div><span class="connector" aria-hidden="true">→</span><div class="system-node data">SQLite<span>Local database</span></div></div></div>
+          <div class="system-row"><div class="system-title"><span class="caption">In your browser</span><h3>Web application</h3></div><div class="web-system"><div class="flow"><div class="system-node">Next.js<span>Frontend · Vercel</span></div><span class="connector" aria-hidden="true">→</span><div class="system-node">FastAPI<span>Python API · Render</span></div><span class="connector" aria-hidden="true">→</span><div class="system-node data">PostgreSQL<span>Supabase database</span></div></div><p class="auth-note">Supabase Auth — browser sign-in and API identity verification</p></div></div>
+        </div>
+        <p class="diagram-note muted">Desktop works offline. Web requires a network connection and an authorized account. Databases are separate and do not synchronize automatically.</p>
+        <table class="edition-table"><caption class="sr-only">Desktop and web edition comparison</caption><thead><tr><th scope="col">Your workspace</th><th scope="col">Windows desktop</th><th scope="col">Web application</th></tr></thead><tbody><tr><th scope="row">Access</th><td>Installed on your computer</td><td>From your browser</td></tr><tr><th scope="row">Data</th><td>Local SQLite database</td><td>Centralized PostgreSQL database</td></tr><tr><th scope="row">Connectivity</th><td>Works offline</td><td>Internet connection required</td></tr><tr><th scope="row">Updates</th><td>Windows installer</td><td>Centrally deployed</td></tr></tbody></table>
+      </section>
+      <section id="documentation" class="documentation ruled reveal" aria-labelledby="docs-title">
+        <div class="section-heading"><h2 id="docs-title">Get to know MyHR.</h2><a class="button secondary" href="https://github.com/ibrahimify/MyHR">View repository <span aria-hidden="true">↗</span></a></div>
+        <div class="docs-grid"><a href="https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/MyHR_User_Guide.pdf"><span class="step">01</span><h3>User guide <span aria-hidden="true">↗</span></h3><p>Desktop installation, employee workflows and everyday HR administration.</p><span class="caption">PDF · Desktop edition</span></a><a href="https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/MyHR_Developer_Guide.pdf"><span class="step">02</span><h3>Developer guide <span aria-hidden="true">↗</span></h3><p>Understand the desktop codebase, data models and development setup.</p><span class="caption">PDF · Desktop edition</span></a><a href="https://github.com/ibrahimify/MyHR/blob/web/docs/WEB_PREVIEW_DEPLOYMENT.md"><span class="step">03</span><h3>Web deployment <span aria-hidden="true">↗</span></h3><p>Explore frontend, API and hosted environment configuration.</p><span class="caption">Technical documentation</span></a></div>
+      </section>
+      <section id="contact" class="contact ruled reveal" aria-labelledby="contact-title"><h2 id="contact-title">Let’s talk about<br>your next workspace.</h2><p class="muted">Interested in using MyHR for your organization, purchasing the product or discussing a tailored implementation?</p><a class="button" href="mailto:muhammadibrahimshoeb@gmail.com?subject=MyHR%20product%20enquiry">Get in touch <span aria-hidden="true">↗</span></a><a class="email" href="mailto:muhammadibrahimshoeb@gmail.com">muhammadibrahimshoeb@gmail.com</a></section>
+    </main>
+    <footer class="ruled"><div class="footer-links"><a href="https://ibrahimify.dev">Website ↗</a><a href="https://github.com/ibrahimify">GitHub ↗</a><a href="https://linkedin.com/in/ibrahimify">LinkedIn ↗</a><a href="https://github.com/ibrahimify/MyHR/issues/new">Report a bug ↗</a></div><div class="credits"><a class="wordmark" href="#">MyHR.</a><span>Muhammad Ibrahim Shoeb</span><span>Open source · MIT License</span></div></footer>
+  </div>
+</body>
+</html>
