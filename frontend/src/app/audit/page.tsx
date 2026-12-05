@@ -84,7 +84,7 @@ function AuditWorkspace() {
       <article className="audit-stat"><span className="stat-icon tone-total" aria-hidden="true"><ScrollText size={22} /></span><div className="stat-copy"><span className="stat-value">{overview.total}</span><span className="stat-label">{t("Total Logs")}</span></div></article>
       <article className="audit-stat"><span className="stat-icon tone-today" aria-hidden="true"><Activity size={22} /></span><div className="stat-copy"><span className="stat-value">{overview.today}</span><span className="stat-label">{t("Today's Activities")}</span></div></article>
       <article className="audit-stat"><span className="stat-icon tone-week" aria-hidden="true"><CalendarDays size={22} /></span><div className="stat-copy"><span className="stat-value">{overview.last_7}</span><span className="stat-label">{t("This Week")}</span></div></article>
-      <article className="audit-stat"><span className="stat-icon tone-user" aria-hidden="true"><UserCheck size={22} /></span><div className="stat-copy"><span className="stat-value">{overview.most_active || t("No activity")}</span><span className="stat-label">{t("Most Active User")}</span></div></article>
+      <article className="audit-stat"><span className="stat-icon tone-user" aria-hidden="true"><UserCheck size={22} /></span><div className="stat-copy"><span className="stat-value stat-value-text" title={overview.most_active || t("No activity")}>{overview.most_active || t("No activity")}</span><span className="stat-label">{t("Most Active User")}</span></div></article>
     </section>}
     {!denied && <form className="audit-filter-card" onSubmit={search}>
       <div className="audit-filter-row1">
