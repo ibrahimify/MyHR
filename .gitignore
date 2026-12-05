@@ -89,3 +89,10 @@ MockUI/node_modules/
 MockUI/dist/
 MockUI/.vite/
 MockUI/.next/
+
+# Local agent instructions and configuration
+AGENTS.md
+/.codex/
+/.agents/
+/.claude/
+/.kiro/
