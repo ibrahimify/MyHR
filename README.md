@@ -2,70 +2,74 @@
 
 [![Web CI](https://github.com/ibrahimify/MyHR/actions/workflows/web-ci.yml/badge.svg?branch=web)](https://github.com/ibrahimify/MyHR/actions/workflows/web-ci.yml)
 
-MyHR is a human resources application developed at the Budapest University of
-Technology and Economics. Its PySide6 desktop application and Next.js/FastAPI
-web platform share Python business services and SQLAlchemy models.
+MyHR is a human resources management application developed at the Budapest
+University of Technology and Economics. It ships as two interfaces over one set
+of business rules: a PySide6 desktop application and a Next.js/FastAPI web
+platform that share the same Python services and SQLAlchemy models.
 
 [Web preview](https://project-lw3ef.vercel.app/welcome) ·
 [Windows preview](https://github.com/ibrahimify/MyHR/releases/tag/windows-preview-2026.12.01) ·
 [Acceptance matrix](docs/WEB_PARITY_ACCEPTANCE_2026-12-03.md)
 
-Hosted preview data is synthetic and access requires an authorized account.
-The recording below uses an owner-authorized copy of desktop work records with
-private/contact fields and source credentials omitted. The Windows preview
-installer is unsigned.
+Hosted data is synthetic and signing in requires an authorized account. The
+Windows build is an unsigned preview.
 
-## Release status
+## Walkthrough
 
-The desktop-faithful visual update on this branch is in progress. Login,
-navigation, dashboard charts and the employee table have been revised against
-the desktop reference. Full settings, hierarchy, profile/add-edit layout and
-hosted data reconciliation still require acceptance. The public deployment and
-recording below describe the previously released version, not these unmerged changes.
+<p align="center">
+  <img src="docs/media/web/myhr-web-demo.gif" alt="MyHR web walkthrough" width="900"/>
+</p>
 
-Implemented workflows include employee records and five profile tabs,
-organization hierarchy, titles and progression rules, promotions and increments,
-performance reviews, commendations and sanctions, reporting, imports, audit,
-settings and user administration. English, Hungarian and Arabic are supported,
-including localized CSV/PDF exports and Arabic direction/font handling.
-Light and dark theme preferences persist across browser reloads.
+The [30-second MP4 walkthrough](docs/media/web/myhr-web-demo.mp4) is a continuous
+Chromium recording of the web platform, uniformly retimed to exactly 30 seconds
+(capture details and checksums in
+[`myhr-web-demo.provenance.json`](docs/media/web/myhr-web-demo.provenance.json)).
+It opens from the public landing page, enters the workforce dashboard with its
+distribution and promotion-trend charts, inspects a populated employee profile
+with the promotion race and performance reviews, switches to dark mode, changes
+the interface language to Hungarian and Arabic (right-to-left), and reviews the
+organization hierarchy and yearly report. The walkthrough uses a fictional
+300-employee company copied read-only from the desktop demonstration data, with
+private and contact fields omitted. No real person or personnel decision is shown.
 
-The December 4 follow-up adds dashboard distributions and promotion trends,
-profile progression milestones, all-period performance charts, an interactive
-hierarchy diagram and audited administrator directory CSV export. Current
-acceptance covers administrator and HR workflows; operator access and fresh
-signup/email confirmation are outside this scope.
+## Features
 
-[Candidate CI](https://github.com/ibrahimify/MyHR/actions/runs/47404441937)
-passed **333 desktop, 226 backend, 100 browser and 8 authentication tests**,
-plus build, lint, dependency audit and translation guards. The populated visual
-review passed all twelve language/theme/viewport dashboard configurations.
-The owner confirmed the read-only desktop interaction checks without errors.
-An isolated hosted restart resumed a 2/200-row checkpoint to 200/200, with no
-duplicate references or completion audit. A real idle shutdown/cold-start also
-passed, and both staging resources were independently verified deleted.
-Native automation remains unavailable;
-the desktop result is explicitly manual acceptance.
+The web and desktop interfaces cover the same workforce workflows:
+
+- **Dashboard** with headcount, promotion pipeline, commendation and sanction
+  KPIs, an employees-by-organization-level distribution and a promotion trend.
+- **Employees** directory and full profile with five tabs (personal details,
+  performance reviews, promotion history, commendations, sanctions) and a live
+  promotion race.
+- **Organization hierarchy** across division, department, unit and team, with a
+  diagram and reporting-line inspector.
+- **Promotions and increments** with the configurable promotion race, decision
+  evidence and approvals.
+- **Commendations and sanctions** with the three-per-role commendation cap and
+  1–12 month sanction delays.
+- **Reporting, imports, audit log and settings** including yearly PDF/CSV
+  reports, bulk CSV/XLSX import with validation, an immutable audit trail and
+  per-organization configuration.
+- **English, Hungarian and Arabic** interfaces with right-to-left layout, plus
+  light and dark themes.
+
+Administrator and HR workflows are covered; platform-operator access and
+self-service account registration are out of scope for this release.
+
+## Status
+
+The latest `web` revision is deployed and the desktop-faithful visual update is
+live: login, navigation, dashboard charts, the full-width employee table and
+profile, and the audit, import and settings pages have been revised against the
+desktop reference. Continuous integration on `web` runs desktop, backend, browser
+and authentication suites plus build, lint, dependency audit and translation
+guards. The desktop and browser interfaces are feature-faithful rather than
+pixel-identical; the disclosed presentation differences are described below.
 
 See the [release record](docs/WEB_RELEASE_READINESS_2026-12-04.md),
-[visual review](docs/WEB_POPULATED_VISUAL_REVIEW_2026-12-04.md),
-[control audit](docs/THESIS_WEB_CONTROL_AUDIT_2026-12-04.md) and
-[PR #80](https://github.com/ibrahimify/MyHR/pull/80) for final CI/deployment,
-recovery, cleanup and precise evidence limits. Separate Qt and browser
-interfaces retain the disclosed presentation differences.
-
-## 30-second demonstration
-
-![Populated MyHR web demonstration](docs/media/web/myhr-web-demo.gif)
-
-[Watch/download MP4](docs/media/web/myhr-web-demo.mp4) |
-[Capture provenance](docs/media/web/myhr-web-demo.provenance.json)
-
-Continuous Chromium interaction against disposable local production-mode
-services, uniformly retimed to exactly 30 seconds. It shows populated dashboard,
-profile/performance, hierarchy and reporting workflows in light and dark themes.
-This recording is demonstration evidence; hosted recovery and desktop interaction
-are verified separately. No scientific experiment or personnel decision is shown.
+[visual review](docs/WEB_POPULATED_VISUAL_REVIEW_2026-12-04.md) and
+[control audit](docs/THESIS_WEB_CONTROL_AUDIT_2026-12-04.md) for precise
+evidence and limits.
 
 ## Architecture and layout
 

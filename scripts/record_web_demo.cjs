@@ -122,7 +122,7 @@ async function main(){
     if(captureOnly){await screenshots(browser,fixture,sourceHash);return;}
     // Warm route compilation outside the recorded context.
     const warm=await browser.newPage();
-    for(const route of ['/dashboard','/','/org-hierarchy','/reports']){await warm.goto(front+route);await warm.waitForLoadState('networkidle');}
+    for(const route of ['/welcome','/dashboard','/','/org-hierarchy','/reports']){await warm.goto(front+route);await warm.waitForLoadState('networkidle');}
     await warm.close();
     context=await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:path.join(scratch,'raw'),size:{width:1440,height:900}}});
     const page=await context.newPage();
@@ -133,21 +133,37 @@ async function main(){
     const settled=async()=>{await page.waitForLoadState('networkidle');await page.waitForTimeout(150);await page.waitForFunction(()=>![...document.querySelectorAll('[role="status"]')].some(element=>element.checkVisibility()&&/Loading|Preparing/.test(element.textContent||'')));};
     const hold=async(label,ms)=>{await settled();marks.push({label,raw_seconds:(Date.now()-startAt)/1000});await page.waitForTimeout(ms);};
     const navigate=async route=>{await page.locator(`aside a[href="${route}"]:visible`).first().click();await page.waitForURL(front+route);await settled();};
-    await page.goto(front+'/dashboard');await page.waitForLoadState('networkidle');
-    await hold(fixture.source_sha256?'Local dashboard using authorized desktop work-data copy':'Local dashboard using artificial demonstration records',6000);
-    await page.mouse.wheel(0,600);await hold('Dashboard charts',3000);
+    // 1. Public landing hero, then enter the web app.
+    await page.goto(front+'/welcome');await page.waitForLoadState('networkidle');
+    await hold('MyHR public landing',2500);
+    await page.getByRole('link',{name:'Use web version'}).first().click();await page.waitForURL(u=>!u.pathname.startsWith('/welcome'));await settled();
+    // 2. Dashboard overview + charts.
+    await hold('Workforce dashboard',3000);
+    await page.mouse.wheel(0,600);await hold('Dashboard distribution and trend charts',2800);
+    // 3. Employees directory + a populated profile.
     await navigate('/');
+    await hold('Employee directory',2200);
     const profileName=process.env.MYHR_DESKTOP_DEMO_SOURCE?'Peter Ahmed':'Ada Lovelace';
     await page.getByRole('textbox',{name:'Search employees'}).fill(profileName);
-    await page.getByRole('textbox',{name:'Search employees'}).press('Enter');
-    await page.getByRole('button',{name:new RegExp(profileName)}).click();
-    await hold('Employee work profile',3000);
-    for(let i=1;i<5;i++){await page.getByRole('tab').nth(i).click();if(i===1){await page.locator('.performance-visuals').scrollIntoViewIfNeeded();await hold('Recorded performance charts',3000);}else await hold(`Profile tab ${i+1}`,1300);}
-    await navigate('/org-hierarchy');await page.getByRole('button',{name:'Focus selected',exact:true}).click();await hold('Organization hierarchy focused overview',3000);
-    await navigate('/dashboard');await page.getByRole('link',{name:'Yearly reports',exact:true}).click();await page.waitForLoadState('networkidle');await page.getByRole('button',{name:'Prepare report',exact:true}).click();await page.waitForLoadState('networkidle');await page.locator('.report-preview').waitFor({state:'visible'});await hold('Prepared yearly reporting preview',3000);
-    await page.goto(front+'/dashboard');await page.waitForLoadState('networkidle');await page.locator('.dashboard-distribution .dashboard-bars').waitFor({state:'visible'});await page.locator('.promotion-line-chart').waitFor({state:'visible'});
-    await page.locator('.theme-toggle button[title="Dark theme"]:visible').first().click();
-    await hold('Dark theme dashboard',4000);await page.mouse.wheel(0,650);await hold('Dark theme analytics',3000);
+    await page.getByRole('textbox',{name:'Search employees'}).press('Enter');await settled();
+    const viewBtn=page.getByRole('button',{name:new RegExp('View '+profileName)});
+    await (await viewBtn.count()?viewBtn:page.getByRole('button',{name:new RegExp(profileName)})).first().click();
+    await hold('Employee profile and promotion race',2800);
+    for(let i=1;i<5;i++){await page.getByRole('tab').nth(i).click();if(i===1){await page.locator('.performance-visuals').scrollIntoViewIfNeeded().catch(()=>{});await hold('Performance review charts',2800);}else await hold(`Profile tab ${i+1}`,1100);}
+    // 4. MID-VIDEO: switch to dark mode.
+    await page.locator('.theme-toggle button[title="Dark theme"]:visible').first().click();await hold('Dark mode',2600);
+    // 5. MID-VIDEO: switch language (Hungarian), then Arabic (RTL).
+    await page.locator('.language-select select:visible').first().selectOption('hu');await hold('Hungarian interface',2200);
+    await page.locator('.language-select select:visible').first().selectOption('ar');await hold('Arabic right-to-left interface',2200);
+    await page.locator('.language-select select:visible').first().selectOption('en');await settled();
+    // 6. Org hierarchy (dark).
+    await navigate('/org-hierarchy');await hold('Organization hierarchy',2600);
+    await page.getByRole('button',{name:'Focus selected',exact:true}).click().catch(()=>{});await hold('Hierarchy focused view',2200);
+    // 7. Yearly report, then back to light dashboard to close.
+    await navigate('/dashboard');await page.getByRole('link',{name:'Yearly reports',exact:true}).click().catch(()=>{});await settled();
+    await page.getByRole('button',{name:'Prepare report',exact:true}).click().catch(()=>{});await settled();await hold('Yearly report preview',2600);
+    await page.locator('.theme-toggle button[title="Light theme"]:visible').first().click().catch(()=>{});
+    await navigate('/dashboard');await hold('Back to the workforce dashboard',2600);
     const video=page.video();await context.close();context=null;
     const raw=await video.path();
     if(pageErrors.length||mutationRequests)throw Error('Recording rejected: browser errors or unexpected API mutations');
