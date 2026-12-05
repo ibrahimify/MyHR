@@ -156,3 +156,10 @@ numbering. The screenshot viewer shows touch instructions on phones and touch
 tablets, and keyboard instructions on desktop. Native desktop scroll movement
 continues through the hierarchy screenshot, capped at 8px; touch and reduced
 motion layouts remain exempt from JavaScript parallax.
+
+## Hosting separation
+
+Vercel production tracks `web` with `frontend` as its root.
+`frontend/vercel.json` disables Vercel deployments for `feat/landing-page`;
+GitHub Pages remains responsible for this branch. No hosted Auth settings
+are needed to build the static site.
