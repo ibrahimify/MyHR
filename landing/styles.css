@@ -189,7 +189,8 @@ footer { padding: 36px 0 8px; }
   .hero-stage { margin: 30px -12px 0; height: auto; padding: 0; border-radius: 14px; }
   .window { position: relative; width: 100%; left: auto; translate: none; border-width: 1px; border-radius: 12px; animation: none; }
   .window-bar { height: 22px; padding: 0 10px; font-size: 9px; }
-  .window .screenshot-link > img { aspect-ratio: 1.5; object-position: right top; }
+  .window .screenshot-link { overflow: hidden; }
+  .window .screenshot-link > img { width: 125%; max-width: none; aspect-ratio: 1.75; object-position: right top; translate: -16% 0; }
   .zoom-hint { bottom: 10px; right: 10px; width: 32px; height: 32px; }
   h2, .split h2 { font-size: clamp(36px, 10.4vw, 46px); line-height: 1.04; letter-spacing: -1.1px; text-wrap: pretty; }
   h3 { font-size: 23px; line-height: 1.15; }
