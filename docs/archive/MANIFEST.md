@@ -1,6 +1,6 @@
 # Archive Manifest
 
-Generated: 2026-11-06
+Generated: 2026-11-06; updated: 2026-12-05
 
 This manifest records the bytes currently preserved under `docs/archive/`,
 excluding this self-referential manifest file.
@@ -12,6 +12,11 @@ inferred. Current authority and superseding documents are listed in
 
 | Archived path | Bytes | SHA-256 |
 | --- | ---: | --- |
+| `development-tooling/codex/skills/researcher/agents/openai.yaml` | 212 | `13a63adbf0632bfa521551ba10cf61d4d9bc65d34820d5a28e636d57b183946b` |
+| `development-tooling/codex/skills/researcher/references/evidence-policy.md` | 1,333 | `b77834431f503f5f05a6f86b1b256235ee30e28686f032d9215131566f62daf5` |
+| `development-tooling/codex/skills/researcher/SKILL.md` | 1,769 | `21f19b20eeb4595eecb01479bc1399884a3b4d0afa310ed6ffc669dac99672a1` |
+| `development-tooling/README.md` | 455 | `ff7b6857c41c15413f97483d0d1c89084252d1c59f42213b76506f309c5e32fa` |
+| `development-tooling/research-working-rules.md` | 3,355 | `20fe4fb5a7de2334a0c0ddd84b223c6f5056199e9cdd23209c39de66742f52bc` |
 | `product-planning/LAUNCH_AUDIT_ACTIONS.md` | 5,103 | `36c44dddb8b23f5a8837b2553bb7f9f3b22fa8af270ec67ad30b644a5637a1d0` |
 | `product-planning/THESIS_COMPLETION_PLAN.md` | 4,595 | `bf0f9db0849f3b8d4d8096bcdcf892c7a5557f6ccfbd6ca6ece81181557c3d0a` |
 | `project-lab/Analysis Module Reporting_13 Mar 2026.doc` | 1,253,376 | `15134bc086b65d411ab9d27f786e503edf8c26ede999e97112bc089b3c4e5876` |
