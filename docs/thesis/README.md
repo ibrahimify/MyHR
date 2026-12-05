@@ -23,10 +23,19 @@ The supervisor's accompanying message, as supplied by the author on 5 December
 > Dear Ibrahim,
 > I prepared the task description document, before i submit it, please check it and check the tasks if you can implement them all. I think they are fine but still not upload the document until get your confirmation.
 
-The message itself is undated here. It describes a request for confirmation
-before submission. Neither the message nor this record establishes that the
-student confirmed it or that a final submitted or approved copy was issued.
-Preserve any later official version separately with its date and provenance.
+The author confirmed that he replied:
+
+> Hello, yes it all looks perfect, thanks.
+
+This exchange establishes the student's acceptance of the described tasks.
+The author explicitly confirmed that the work in this unsigned PDF is the
+assignment he is required to complete. Use its five tasks as the controlling
+requirements for implementation verification and thesis writing; the absence of
+a signature on this preserved copy does not make those tasks optional.
+
+The original exchange dates and subsequent administrative submission status are
+not recorded here. Preserve any later signed or issued version separately with
+its date and provenance.
 
 ## Five tasks in the thesis task description
 
