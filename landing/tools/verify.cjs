@@ -146,6 +146,8 @@ fs.mkdirSync(output, { recursive: true });
     assert.ok(Math.abs(parseFloat(second)) <= 14, 'Parallax stays within 14px');
     assert.equal(await motion.locator('.performance-shot').evaluate(node => getComputedStyle(node).position), 'sticky');
     await motion.emulateMedia({ reducedMotion: 'reduce' });
+    // The browser dispatches matchMedia change events asynchronously.
+    await motion.waitForFunction(() => !document.documentElement.classList.contains('scroll-motion'));
     assert.equal(await motion.locator('html').evaluate(node => node.classList.contains('scroll-motion')), false);
     await motion.close();
     fs.writeFileSync(path.join(output, 'verification.json'), JSON.stringify({ results, reducedMotion: 'passed', noJavaScriptContent: 'passed', screenshotViewer: 'passed', desktopMotion: 'passed' }, null, 2));
