@@ -41,7 +41,7 @@ Screenshots are application content, not rasterized website sections.
 
 Screenshot sources from existing completed public demo work:
 
-- `dashboard.png`, `hierarchy.png`: the English 1920?1080 dark dashboard and light
+- `dashboard.png`, `hierarchy.png`: the English 1920x1080 dark dashboard and light
   hierarchy in `.scratch/parity-2026-12-04/web-populated/` in the existing web worktree.
 - `performance.png`: `.scratch/parity-2026-12-04/web-populated/en-dark-1920x1080-performance-full.png`.
   This is the owner-authorized Peter Ahmed work-data capture with private/contact
