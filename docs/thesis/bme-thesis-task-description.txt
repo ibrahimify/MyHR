@@ -1,0 +1,58 @@
+PAGE 1
+
+                                            HEAD OF DEPARTMENT
+
+                              BSC THESIS TASK DESCRIPTION
+
+                                     Shoeb Muhammad Ibrahim
+                          candidate for BSc degree in Computer Engineering
+
+       Design and Implementation of a Standalone Employee
+                                     Management System
+
+This project aims to design and implement a standalone desktop application for managing
+employee records in a government-like organization. The system will support employee and
+organizational data management, performance evaluation records, commendation and
+disciplinary actions, and rule-based determination of promotion and annual allowance
+eligibility. A local database will be used to store employee and administrative data, while a
+graphical user interface will provide clear workflows for administrative users. In the second
+phase, the system can be extended with configurable policies, audit logging, reporting,
+improved validation, and additional reliability features.
+
+Tasks to be performed by the student will include:
+    •   Design and implement the employee and organizational database.
+    •   Develop employee, department, and performance management functions.
+    •   Implement rule-based promotion and allowance eligibility checks.
+    •   Create a desktop graphical user interface for administrative use.
+    •   Extend and evaluate the system with reporting, audit, and validation features.
+
+
+Supervisor at the department:            Dr. Husam Kareem, senior lecturer
+
+
+
+
+
+Budapest, 1 October 2026
+
+
+
+
+                                                                                 Dr. Hassan Charaf
+                                                                                      professor
+                                                                                head of department
+
+
+
+
+
+
+
+
+
+
+
+
+  Budapest University of Technology and Economics                    H-1117 Budapest, Magyar tudósok krt 2. Q.B.207
+    Faculty of Electrical Engineering and Informatics                Phone: 463-2870. Fax: 463-2871
+  Department of Automation and Applied Informatics                   www.aut.bme.hu
