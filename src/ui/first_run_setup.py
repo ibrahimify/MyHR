@@ -30,7 +30,9 @@ class FirstRunSetup(QDialog):
             QLabel#Brand { font-size: 18px; font-weight: 600; }
             QLabel#Muted, QLabel#Guidance { color: #646464; }
             QLabel#Role { font-size: 16px; font-weight: 600; }
-            QLabel#Account { color: #646464; font-size: 12px; }
+            QLabel#Account { color: #141414; font-size: 14px; font-weight: 600;
+                             background: #ffffff; border: 1px solid #e0e0e0;
+                             border-radius: 6px; padding: 6px 10px; }
             QFrame#RoleCard { background: #fafafa; border: 1px solid #e5e5e5; border-radius: 16px; }
             QLineEdit { background: #f0f0f0; border: 1px solid transparent; border-radius: 8px;
                         padding: 10px 12px; selection-background-color: #222222; }
@@ -89,15 +91,15 @@ class FirstRunSetup(QDialog):
             title = QLabel(role)
             title.setObjectName("Role")
             form.addWidget(title)
-            account = QLabel(f"Username: {username}")
-            account.setObjectName("Account")
-            account.setTextInteractionFlags(Qt.TextSelectableByMouse)
-            form.addWidget(account)
             detail = QLabel(description)
             detail.setObjectName("Muted")
             form.addWidget(detail)
             form.addSpacing(8)
-            for caption, placeholder in (("Password", "Choose a password"), ("Confirm password", "Enter it again")):
+            account = QLabel(f"Sign-in username: {username}")
+            account.setObjectName("Account")
+            account.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            form.addWidget(account)
+            for caption, placeholder in ((f"Password for {username}", "Choose a password"), ("Confirm password", "Enter it again")):
                 label = QLabel(caption)
                 field = QLineEdit()
                 field.setEchoMode(QLineEdit.Password)

@@ -3,7 +3,7 @@ import os
 import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-from PySide6.QtWidgets import QApplication, QDialog, QLineEdit
+from PySide6.QtWidgets import QApplication, QDialog, QLabel, QLineEdit
 from src.ui.first_run_setup import FirstRunSetup
 
 
@@ -11,6 +11,16 @@ class WindowsSetupTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+
+    def test_usernames_are_explicit_above_the_passwords(self):
+        dialog = FirstRunSetup()
+        try:
+            captions = {label.text() for label in dialog.findChildren(QLabel)}
+            for username in ("admin", "hr_officer"):
+                self.assertIn(f"Sign-in username: {username}", captions)
+                self.assertIn(f"Password for {username}", captions)
+        finally:
+            dialog.close()
 
     def test_short_passwords_are_accepted(self):
         dialog = FirstRunSetup()

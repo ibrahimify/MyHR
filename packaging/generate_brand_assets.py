@@ -3,19 +3,22 @@ from pathlib import Path
 import struct
 import sys
 
-from PySide6.QtCore import QBuffer, QIODevice, QRectF, Qt
+from PySide6.QtCore import QByteArray, QBuffer, QIODevice, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def icon_image(size):
+def icon_image(size, transparent_tile=False):
     image = QImage(size, size, QImage.Format_ARGB32)
     image.fill(Qt.transparent)
     painter = QPainter(image)
     painter.setRenderHint(QPainter.Antialiasing)
-    QSvgRenderer(str(ROOT / "src/ui/assets/myhr.svg")).render(painter)
+    svg = (ROOT / "src/ui/assets/myhr.svg").read_bytes()
+    if transparent_tile:
+        svg = svg.replace(b'fill="#fff"', b'fill="none"')
+    QSvgRenderer(QByteArray(svg)).render(painter)
     painter.end()
     return image
 
@@ -36,11 +39,11 @@ def main():
     (ROOT / 'src/ui/assets/myhr.ico').write_bytes(struct.pack('<HHH', 0, 1, len(sizes)) + b''.join(entries + images))
     destination = ROOT / 'packaging/assets'
     destination.mkdir(exist_ok=True)
-    sidebar = QImage(328, 628, QImage.Format_RGB32)
-    sidebar.fill(QColor('#f5f5f5'))
+    sidebar = QImage(328, 628, QImage.Format_ARGB32)
+    sidebar.fill(Qt.transparent)
     painter = QPainter(sidebar)
     painter.setRenderHint(QPainter.Antialiasing)
-    painter.drawImage(QRectF(76, 80, 176, 176), icon_image(256))
+    painter.drawImage(QRectF(76, 80, 176, 176), icon_image(256, transparent_tile=True))
     painter.setPen(QColor('#151515'))
     painter.setFont(QFont('Segoe UI', 28, QFont.DemiBold))
     painter.drawText(QRectF(24, 288, 280, 56), Qt.AlignCenter, 'MyHR')
@@ -50,13 +53,13 @@ def main():
     painter.setFont(QFont('Segoe UI', 10))
     painter.drawText(QRectF(24, 540, 280, 32), Qt.AlignCenter, 'WINDOWS DESKTOP')
     painter.end()
-    assert sidebar.save(str(destination / 'wizard.bmp'), 'BMP')
-    small = QImage(128, 128, QImage.Format_RGB32)
-    small.fill(Qt.white)
+    assert sidebar.save(str(destination / 'wizard.png'), 'PNG')
+    small = QImage(128, 128, QImage.Format_ARGB32)
+    small.fill(Qt.transparent)
     painter = QPainter(small)
-    painter.drawImage(QRectF(8, 8, 112, 112), icon_image(128))
+    painter.drawImage(QRectF(8, 8, 112, 112), icon_image(128, transparent_tile=True))
     painter.end()
-    assert small.save(str(destination / 'wizard-small.bmp'), 'BMP')
+    assert small.save(str(destination / 'wizard-small.png'), 'PNG')
     print('Generated monochrome Windows icon and installer artwork')
 
 
