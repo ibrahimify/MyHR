@@ -10,6 +10,18 @@ fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ headless: true });
   const results = [];
   try {
+    // Simulate a returning browser retaining the old unversioned assets.
+    // That stylesheet stretched the new expand icon and pushed the preview over the hero.
+    const cached = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    await cached.route('**/styles.css', route => route.fulfill({ contentType: 'text/css', body: '.window img { width: 100%; aspect-ratio: 16/9; }' }));
+    await cached.route('**/main.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    await cached.goto(baseURL);
+    await cached.evaluate(() => document.fonts.ready);
+    assert.equal(await cached.locator('.zoom-hint img').first().evaluate(node => node.getBoundingClientRect().width), 16, 'Cached release assets must not stretch the expand icon');
+    await cached.setViewportSize({ width: 390, height: 900 });
+    await cached.getByRole('button', { name: 'Open navigation' }).click();
+    assert.equal(await cached.locator('.menu-toggle').getAttribute('aria-expanded'), 'true', 'Current menu script loads despite cached release assets');
+    await cached.close();
     for (const width of [320, 375, 390, 430, 768, 1280, 1920]) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
       const errors = [];

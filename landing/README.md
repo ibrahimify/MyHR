@@ -135,3 +135,8 @@ sizes, action placement, menu/Escape behavior, screenshot enlargement, motion
 bounds, reduced motion and content with JavaScript disabled. Before and after
 captures are retained locally under `.scratch/refinement/`. CI uploads its own
 browser screenshots with each deployment.
+
+The static build gives CSS and JavaScript content-hashed filenames. Each HTML
+release references its matching assets, avoiding layout failures when a returning
+browser retains an earlier stylesheet. Browser checks simulate cached legacy
+assets and verify that the expand icon and mobile navigation still work.

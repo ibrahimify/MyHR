@@ -1,6 +1,7 @@
 """Validate and stage only public landing assets; no third-party build dependencies."""
 from html.parser import HTMLParser
 from pathlib import Path
+import hashlib
 import re
 import shutil
 
@@ -42,8 +43,15 @@ def build():
         assert "\u2014" not in path.read_text(encoding="utf-8"), f"Em dash in {path.name}"
     assert not re.search(r'(src|href)="/(?!/)', html), "Root-relative path breaks project Pages"
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "styles.css", "main.js"):
-        shutil.copy2(ROOT / name, OUTPUT / name)
+    # A cached stylesheet from an earlier release can break newer markup.
+    # Give each CSS/JS revision its own URL instead of relying on cache expiry.
+    for name in ("styles.css", "main.js"):
+        source = ROOT / name
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()[:16]
+        versioned = f"{source.stem}.{digest}{source.suffix}"
+        html = html.replace(f'"./{name}"', f'"./{versioned}"')
+        shutil.copy2(source, OUTPUT / versioned)
+    (OUTPUT / "index.html").write_text(html, encoding="utf-8")
     shutil.copytree(ROOT / "assets", OUTPUT / "assets", dirs_exist_ok=True)
     (OUTPUT / ".nojekyll").touch()
     print(f"Validated {len(refs)} references; static output: {OUTPUT}")
