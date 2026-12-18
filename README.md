@@ -12,6 +12,10 @@ MyHR is a Windows desktop application for employee records, organizational hiera
 
 ![MyHR desktop demonstration](docs/media/demo.gif)
 
+## For organizations
+
+MyHR brings employee records, organizational structure, pay decisions, and audit history into one desktop workspace. If your team needs different approval rules, reports, or deployment, [discuss a tailored implementation](mailto:muhammadibrahimshoeb@gmail.com?subject=MyHR%20organization%20enquiry) with Muhammad Ibrahim Shoeb.
+
 ## Choose the right source
 
 | Branch | Purpose |
@@ -206,6 +210,3 @@ The Project Lab handoff identified the following work. This list records the che
 
 The [presentation script](teleprompter.html) is preserved with the checkpoint. The Project Lab work was developed by Muhammad Ibrahim Shoeb under the supervision of Dr. Husam Al-Maghoosi.
 
-## Contact
-
-For licensing or a tailored deployment, contact [muhammadibrahimshoeb@gmail.com](mailto:muhammadibrahimshoeb@gmail.com).
