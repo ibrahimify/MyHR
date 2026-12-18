@@ -1,5 +1,28 @@
 document.documentElement.classList.add('js-enabled');
 
+const themeToggle = document.querySelector('.theme-toggle');
+const themeColor = document.querySelector('meta[name="theme-color"]');
+function updateThemeControl() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeToggle.setAttribute('aria-label', dark ? 'Use light theme' : 'Use dark theme');
+  themeToggle.title = dark ? 'Use light theme' : 'Use dark theme';
+  themeColor.content = dark ? '#050505' : '#062f28';
+}
+themeToggle.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  if (dark) document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('myhr-landing-theme', dark ? 'dark' : 'light'); } catch { /* The theme still works when storage is disabled. */ }
+  updateThemeControl();
+});
+updateThemeControl();
+
+const backToTop = document.querySelector('.back-to-top');
+function updateBackToTop() { backToTop.hidden = window.scrollY < 500; }
+window.addEventListener('scroll', updateBackToTop, { passive: true });
+backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
+updateBackToTop();
+
 const toggle = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#mobile-nav');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

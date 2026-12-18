@@ -32,9 +32,14 @@ fs.mkdirSync(output, { recursive: true });
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() => window.scrollTo(0, 900));
       const header = await page.locator('.topbar').boundingBox();
-      assert.equal(header.y, 0, `Header stays at the top after scrolling at ${width}`);
-      assert.equal(header.width, width, `Header spans the viewport at ${width}`);
-      if (width > 767) assert.equal((await page.locator('.pill').boundingBox()).y, 16, `Desktop navigation stays visible at ${width}`);
+      if (width <= 767) {
+        assert.equal(header.y, 0, `Mobile header stays at the top at ${width}`);
+        assert.equal(header.width, width, `Mobile header spans the viewport at ${width}`);
+      } else {
+        assert.ok(header.y < 0, `Desktop logo scrolls with the page at ${width}`);
+        assert.equal((await page.locator('.pill').boundingBox()).y, 16, `Desktop navigation stays visible at ${width}`);
+        assert.equal((await page.locator('.theme-toggle').boundingBox()).y, 16, `Desktop theme control stays visible at ${width}`);
+      }
       for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 700) { await page.evaluate(value => window.scrollTo(0, value), y); await page.waitForTimeout(70); }
       await page.waitForTimeout(750);
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -180,7 +185,28 @@ fs.mkdirSync(output, { recursive: true });
     await motion.waitForFunction(() => !document.documentElement.classList.contains('scroll-motion'));
     assert.equal(await motion.locator('html').evaluate(node => node.classList.contains('scroll-motion')), false);
     await motion.close();
-    fs.writeFileSync(path.join(output, 'verification.json'), JSON.stringify({ results, reducedMotion: 'passed', noJavaScriptContent: 'passed', screenshotViewer: 'passed', desktopMotion: 'passed' }, null, 2));
+    const themeContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const themed = await themeContext.newPage();
+    await themed.goto(baseURL);
+    assert.equal(await themed.getByRole('button', { name: 'Use dark theme' }).count(), 1);
+    assert.equal(await themed.getByRole('button', { name: 'Back to top' }).isHidden(), true);
+    await themed.getByRole('button', { name: 'Use dark theme' }).click();
+    assert.equal(await themed.locator('html').getAttribute('data-theme'), 'dark');
+    await themed.reload();
+    assert.equal(await themed.locator('html').getAttribute('data-theme'), 'dark', 'Dark theme survives reload');
+    assert.equal(await themed.getByRole('button', { name: 'Use light theme' }).count(), 1);
+    await themed.evaluate(() => window.scrollTo(0, 900));
+    await themed.getByRole('button', { name: 'Back to top' }).waitFor({ state: 'visible' });
+    await themed.getByRole('button', { name: 'Back to top' }).click();
+    assert.equal(await themed.evaluate(() => scrollY), 0);
+    await themed.setViewportSize({ width: 390, height: 900 });
+    assert.equal(await themed.getByRole('button', { name: 'Back to top' }).isHidden(), true);
+    await themed.getByRole('button', { name: 'Open navigation' }).click();
+    assert.equal(await themed.locator('#mobile-nav').isVisible(), true);
+    await themed.getByRole('button', { name: 'Use light theme' }).click();
+    assert.equal(await themed.locator('html').getAttribute('data-theme'), null);
+    await themeContext.close();
+    fs.writeFileSync(path.join(output, 'verification.json'), JSON.stringify({ results, reducedMotion: 'passed', noJavaScriptContent: 'passed', screenshotViewer: 'passed', desktopMotion: 'passed', themeAndBackToTop: 'passed' }, null, 2));
     console.log(JSON.stringify(results, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
