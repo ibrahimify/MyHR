@@ -10,8 +10,6 @@ MyHR is a Windows desktop application for employee records, organizational hiera
   <a href="docs/guides/README.md"><img src="docs/media/icons/book.svg" width="17" height="17" alt=""> Read the guides</a>
 </p>
 
-**Interested in MyHR for your organization?** Email [muhammadibrahimshoeb@gmail.com](mailto:muhammadibrahimshoeb@gmail.com) to discuss a version tailored to your needs.
-
 ![MyHR desktop demonstration](docs/media/demo.gif)
 
 ## Choose the right source
@@ -207,3 +205,7 @@ The Project Lab handoff identified the following work. This list records the che
 - Encrypted backups and formal database migrations
 
 The [presentation script](teleprompter.html) is preserved with the checkpoint. The Project Lab work was developed by Muhammad Ibrahim Shoeb under the supervision of Dr. Husam Al-Maghoosi.
+
+## Contact
+
+For licensing or a tailored deployment, contact [muhammadibrahimshoeb@gmail.com](mailto:muhammadibrahimshoeb@gmail.com).
