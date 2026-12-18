@@ -133,8 +133,14 @@ For installer builds, see [Windows packaging](packaging/README.md).
 
 ## Documentation
 
-- [User Guide (PDF)](docs/guides/MyHR_User_Guide.pdf)
-- [Developer Guide (PDF)](docs/guides/MyHR_Developer_Guide.pdf)
+Guide edition **1.2.0** covers the MyHR **1.0.2** desktop release.
+
+| Guide | PDF | Word |
+| --- | --- | --- |
+| User Guide | [Read the User Guide](docs/guides/v1.2.0/MyHR_User_Guide.pdf) | [Download User Guide as Word](docs/guides/v1.2.0/MyHR_User_Guide.docx) |
+| Developer Guide | [Read the Developer Guide](docs/guides/v1.2.0/MyHR_Developer_Guide.pdf) | [Download Developer Guide as Word](docs/guides/v1.2.0/MyHR_Developer_Guide.docx) |
+
+- [Guide editions and archive](docs/guides/README.md)
 - [UI rules](docs/UI_RULES.md)
 - [QA checklist](docs/QA_CHECKLIST.md)
 

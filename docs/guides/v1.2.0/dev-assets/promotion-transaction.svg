@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="328" viewBox="0 0 1060 328" role="img" aria-labelledby="title">
+  <title id="title">Promotion eligibility, operator decision, and single database transaction</title>
+  <rect x="8" y="10" width="1044" height="308" rx="18" fill="#F3F8F7" stroke="#B6D7D1" stroke-width="2"/>
+  <g fill="#FFFFFF" stroke="#82B7AC" stroke-width="2">
+    <rect x="32" y="57" width="294" height="133" rx="12"/>
+    <rect x="383" y="57" width="294" height="133" rx="12"/>
+    <rect x="734" y="57" width="294" height="133" rx="12"/>
+  </g>
+  <g stroke="#007F73" stroke-width="3" fill="none">
+    <path d="M326 124h52m-10-8 10 8-10 8"/>
+    <path d="M677 124h52m-10-8 10 8-10 8"/>
+    <path d="M530 190v37m-8-10 8 10 8-10"/>
+  </g>
+  <g font-family="Arial" fill="#17212B" text-anchor="middle">
+    <g font-size="26" font-weight="bold">
+      <text x="179" y="103">Calculate eligibility</text>
+      <text x="530" y="103">Review and approve</text>
+      <text x="881" y="103">Commit together</text>
+    </g>
+    <g font-size="24">
+      <text x="179" y="144">Service, credit, delay</text>
+      <text x="530" y="144">Operator decision</text>
+      <text x="881" y="144">Employee, history, audit</text>
+      <text x="530" y="264">Cancel or open the profile without approving</text>
+    </g>
+  </g>
+</svg>

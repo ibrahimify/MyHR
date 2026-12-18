@@ -1,3 +1,6 @@
+"""Regenerate the historical May 2026 Word drafts in a separate directory."""
+
+from argparse import ArgumentParser
 from pathlib import Path
 
 from docx import Document
@@ -7,12 +10,6 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 
-
-ROOT = Path(__file__).resolve().parents[1]
-DOCS = ROOT / "docs"
-DOCS.mkdir(exist_ok=True)
-GUIDES = DOCS / "guides"
-GUIDES.mkdir(parents=True, exist_ok=True)
 
 AUTHOR = "Muhammad Ibrahim Shoeb"
 SUPERVISOR = "Dr. Husam Al-Maghoosi"
@@ -154,7 +151,7 @@ def code(doc, text):
     doc.add_paragraph()
 
 
-def build_user_guide():
+def build_user_guide(output_dir):
     doc = Document()
     setup(doc)
     update_fields_on_open(doc)
@@ -315,10 +312,10 @@ def build_user_guide():
         "If the application feels slow, check whether a very large export, import, or backup is running at the same time.",
     ])
 
-    doc.save(GUIDES / "MyHR_User_Guide.docx")
+    doc.save(output_dir / "MyHR_User_Guide.docx")
 
 
-def build_developer_guide():
+def build_developer_guide(output_dir):
     doc = Document()
     setup(doc)
     update_fields_on_open(doc)
@@ -654,11 +651,18 @@ Increment -> SQLite: insert audit_log
         "Extend roles only if the organization needs more than Admin and HR Officer.",
     ])
 
-    doc.save(GUIDES / "MyHR_Developer_Guide.docx")
+    doc.save(output_dir / "MyHR_Developer_Guide.docx")
 
 
 if __name__ == "__main__":
-    build_user_guide()
-    build_developer_guide()
-    print(GUIDES / "MyHR_User_Guide.docx")
-    print(GUIDES / "MyHR_Developer_Guide.docx")
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    output_dir = parser.parse_args().output_dir.resolve()
+    published_dir = (Path(__file__).resolve().parents[1] / "docs" / "guides").resolve()
+    if output_dir == published_dir or published_dir in output_dir.parents:
+        parser.error("Choose an output directory outside docs/guides.")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    build_user_guide(output_dir)
+    build_developer_guide(output_dir)
+    print(output_dir / "MyHR_User_Guide.docx")
+    print(output_dir / "MyHR_Developer_Guide.docx")

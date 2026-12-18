@@ -1,0 +1,21 @@
+@startuml
+top to bottom direction
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor #475569
+skinparam nodeBorderColor #64748B
+skinparam artifactBorderColor #334155
+skinparam artifactBackgroundColor #F1F5F9
+skinparam nodesep 50
+skinparam ranksep 50
+node "Windows workstation" as workstation <<device>> {
+  node "Python and Qt runtime" as runtime <<executionEnvironment>> {
+    artifact "MyHR application" as app
+  }
+  artifact "myhr.db" as db
+  app ..> db : reads / writes
+}
+@enduml
