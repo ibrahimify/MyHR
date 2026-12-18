@@ -209,4 +209,3 @@ The Project Lab handoff identified the following work. This list records the che
 - Encrypted backups and formal database migrations
 
 The [presentation script](teleprompter.html) is preserved with the checkpoint. The Project Lab work was developed by Muhammad Ibrahim Shoeb under the supervision of Dr. Husam Al-Maghoosi.
-
