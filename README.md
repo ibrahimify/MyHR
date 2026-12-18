@@ -7,8 +7,10 @@ MyHR is a Windows desktop application for employee records, organizational hiera
 <p>
   <a href="https://github.com/ibrahimify/MyHR/releases/tag/v1.0.2"><img src="docs/media/icons/windows.svg" width="17" height="17" alt=""> Download the Windows release</a><br>
   <a href="https://ibrahimify.github.io/MyHR/"><img src="docs/media/icons/globe.svg" width="17" height="17" alt=""> Open the product website</a><br>
-  <a href="docs/guides/README.md">Read the guides</a>
+  <a href="docs/guides/README.md"><img src="docs/media/icons/book.svg" width="17" height="17" alt=""> Read the guides</a>
 </p>
+
+**Interested in MyHR for your organization?** Email [muhammadibrahimshoeb@gmail.com](mailto:muhammadibrahimshoeb@gmail.com) to discuss a version tailored to your needs.
 
 ![MyHR desktop demonstration](docs/media/demo.gif)
 
