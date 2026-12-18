@@ -18,7 +18,8 @@ themeToggle.addEventListener('click', () => {
 updateThemeControl();
 
 const backToTop = document.querySelector('.back-to-top');
-function updateBackToTop() { backToTop.hidden = window.scrollY < 500; }
+const footer = document.querySelector('footer');
+function updateBackToTop() { backToTop.hidden = window.scrollY < 500 || footer.getBoundingClientRect().top < window.innerHeight - 16; }
 window.addEventListener('scroll', updateBackToTop, { passive: true });
 backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
 updateBackToTop();
