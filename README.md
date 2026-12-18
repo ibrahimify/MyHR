@@ -315,12 +315,14 @@ MyHR/
 
 ## Documentation
 
-| Document | Location |
-|---|---|
-| User Guide | [User Guide](docs/guides/MyHR_User_Guide.docx) |
-| Developer Guide | [Developer Guide](docs/guides/MyHR_Developer_Guide.docx) |
-| UI Mockup | `MockUI/` -  run with `cd MockUI && npm install && npm run dev` |
-| Demo Dataset | `scripts/seed_demo_company.py` -  generates 300 employees |
+The current guide edition is **v1.2.0** for the MyHR **v1.0.2** desktop release. It is maintained on the [`thesis` branch](https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/README.md).
+
+| Guide | PDF | Word |
+|---|---|---|
+| User Guide | [Read the User Guide](https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/v1.2.0/MyHR_User_Guide.pdf) | [Download the Word file](https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/v1.2.0/MyHR_User_Guide.docx) |
+| Developer Guide | [Read the Developer Guide](https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/v1.2.0/MyHR_Developer_Guide.pdf) | [Download the Word file](https://github.com/ibrahimify/MyHR/blob/thesis/docs/guides/v1.2.0/MyHR_Developer_Guide.docx) |
+
+For UI experiments, run `MockUI/` with `cd MockUI && npm install && npm run dev`. The demo dataset generator is `scripts/seed_demo_company.py`.
 
 ---
 
