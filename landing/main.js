@@ -2,16 +2,38 @@ document.documentElement.classList.add('js-enabled');
 
 const themeToggle = document.querySelector('.theme-toggle');
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const themeIcons = { sun: themeToggle.querySelector('.sun-icon'), moon: themeToggle.querySelector('.moon-icon') };
+let themeIconAnimations = [];
 function updateThemeControl() {
   const dark = document.documentElement.dataset.theme === 'dark';
   themeToggle.setAttribute('aria-label', dark ? 'Use light theme' : 'Use dark theme');
   themeToggle.title = dark ? 'Use light theme' : 'Use dark theme';
   themeColor.content = dark ? '#050505' : '#062f28';
 }
+function animateThemeIcon(toDark) {
+  themeIconAnimations.forEach(animation => animation.cancel());
+  themeIconAnimations = [];
+  if (reducedMotion.matches || !themeIcons.sun.animate) return;
+  const outgoing = toDark ? themeIcons.sun : themeIcons.moon;
+  const incoming = toDark ? themeIcons.moon : themeIcons.sun;
+  const timing = { duration: 420, easing: 'cubic-bezier(.22,.8,.2,1)' };
+  themeIconAnimations = [
+    outgoing.animate([{ opacity: 1, transform: 'rotate(0deg) scale(1)' }, { opacity: 0, transform: 'rotate(90deg) scale(.55)' }], timing),
+    incoming.animate([{ opacity: 0, transform: 'rotate(-90deg) scale(.55)' }, { opacity: 1, transform: 'rotate(0deg) scale(1)' }], timing),
+  ];
+}
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) {
+    themeIconAnimations.forEach(animation => animation.cancel());
+    themeIconAnimations = [];
+  }
+});
 themeToggle.addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme !== 'dark';
   if (dark) document.documentElement.dataset.theme = 'dark';
   else delete document.documentElement.dataset.theme;
+  animateThemeIcon(dark);
   try { localStorage.setItem('myhr-landing-theme', dark ? 'dark' : 'light'); } catch { /* The theme still works when storage is disabled. */ }
   updateThemeControl();
 });
@@ -26,7 +48,6 @@ updateBackToTop();
 
 const toggle = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#mobile-nav');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = window.matchMedia('(max-width: 767px)');
 const menuTiming = { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' };
 let menuAnimation;
