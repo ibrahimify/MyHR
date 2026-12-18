@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="294" viewBox="0 0 1060 294" role="img" aria-labelledby="title">
+  <title id="title">Desktop startup, interface, data access, and local SQLite</title>
+  <rect x="8" y="10" width="1044" height="274" rx="18" fill="#F3F8F7" stroke="#B6D7D1" stroke-width="2"/>
+  <g fill="#FFFFFF" stroke="#82B7AC" stroke-width="2">
+    <rect x="32" y="78" width="220" height="140" rx="12"/>
+    <rect x="290" y="78" width="220" height="140" rx="12"/>
+    <rect x="548" y="78" width="220" height="140" rx="12"/>
+    <rect x="806" y="78" width="220" height="140" rx="12"/>
+  </g>
+  <g stroke="#007F73" stroke-width="3" fill="none">
+    <path d="M252 148h34m-10-8 10 8-10 8"/>
+    <path d="M510 148h34m-10-8 10 8-10 8"/>
+    <path d="M768 148h34m-10-8 10 8-10 8"/>
+  </g>
+  <g font-family="Arial" fill="#17212B" text-anchor="middle">
+    <g font-size="25" font-weight="bold">
+      <text x="142" y="131">Startup</text>
+      <text x="400" y="131">Qt interface</text>
+      <text x="658" y="131">Data access</text>
+      <text x="916" y="131">SQLite</text>
+    </g>
+    <g font-size="24">
+      <text x="142" y="174">Initialize + sign-in</text>
+      <text x="400" y="174">Workflow pages</text>
+      <text x="658" y="174">Services + ORM</text>
+      <text x="916" y="174">Local records</text>
+    </g>
+  </g>
+</svg>

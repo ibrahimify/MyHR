@@ -1,0 +1,28 @@
+@startuml
+top to bottom direction
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam componentStyle rectangle
+skinparam ArrowColor #475569
+skinparam packageBorderColor #64748B
+skinparam componentBorderColor #334155
+skinparam componentBackgroundColor #F1F5F9
+skinparam nodesep 55
+skinparam ranksep 55
+package "MyHR desktop application" {
+  component "Desktop UI" as ui <<component>>
+  component "Presentation support" as support <<component>>
+  component "Database helpers" as helpers <<component>>
+  component "Report preparation" as reports <<component>>
+  component "ORM models" as models <<component>>
+  ui ..> support
+  ui ..> helpers
+  ui ..> reports
+  ui ..> models
+  helpers ..> models
+  reports ..> models
+}
+@enduml
