@@ -30,6 +30,11 @@ fs.mkdirSync(output, { recursive: true });
       page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
       await page.goto(baseURL);
       await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo(0, 900));
+      const header = await page.locator('.topbar').boundingBox();
+      assert.equal(header.y, 0, `Header stays at the top after scrolling at ${width}`);
+      assert.equal(header.width, width, `Header spans the viewport at ${width}`);
+      if (width > 767) assert.equal((await page.locator('.pill').boundingBox()).y, 16, `Desktop navigation stays visible at ${width}`);
       for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 700) { await page.evaluate(value => window.scrollTo(0, value), y); await page.waitForTimeout(70); }
       await page.waitForTimeout(750);
       await page.evaluate(() => window.scrollTo(0, 0));
