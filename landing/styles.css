@@ -19,7 +19,7 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: light;
 }
-:root[data-theme="dark"] { --forest: #9fe870; --canvas: #050505; --ink: #f4f4f2; --muted: #b7bbb5; --line: #242424; --pill-glass: linear-gradient(145deg, rgb(47 53 47 / 80%), rgb(22 26 23 / 72%)); --glass-edge: rgb(255 255 255 / 18%); --top-glass: rgb(29 36 31 / 88%); --contact-glow: rgb(255 255 255 / 25%); color-scheme: dark; }
+:root[data-theme="dark"] { --forest: #9fe870; --canvas: #050505; --ink: #f4f4f2; --muted: #b7bbb5; --line: #242424; --pill-glass: linear-gradient(145deg, rgb(47 53 47 / 80%), rgb(22 26 23 / 72%)); --glass-edge: rgb(255 255 255 / 18%); --top-glass: rgb(29 36 31 / 88%); --contact-glow: rgb(255 255 255 / 68%); color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.5 var(--sans); letter-spacing: -.075px; -webkit-font-smoothing: antialiased; }
@@ -129,8 +129,8 @@ figcaption { font: 11px/1.5 var(--mono); color: var(--muted); padding-top: 12px;
 .contact h2 { max-width: 680px; margin-inline: auto; }
 .contact p { max-width: 600px; margin: 28px auto; }
 .contact .button { position: relative; isolation: isolate; overflow: hidden; width: min(480px, 100%); box-shadow: 0 5px 16px rgb(6 47 40 / 10%); transition: transform 240ms var(--ease), background-color 240ms, box-shadow 240ms var(--ease); }
-.contact .button::before { content: ""; position: absolute; z-index: -1; left: -30%; bottom: -80%; width: 60%; height: 170%; border-radius: 50%; background: radial-gradient(ellipse at center, var(--contact-glow), transparent 68%); filter: blur(7px); pointer-events: none; animation: contact-glow-drift 5s ease-in-out infinite alternate; }
-@keyframes contact-glow-drift { from { transform: translateX(0); } to { transform: translateX(200%); } }
+.contact .button::before { content: ""; position: absolute; z-index: -1; left: -20%; bottom: -60%; width: 70%; height: 160%; border-radius: 50%; background: radial-gradient(ellipse at center, var(--contact-glow), transparent 68%); filter: blur(7px); pointer-events: none; animation: contact-glow-drift 5s ease-in-out infinite alternate; }
+@keyframes contact-glow-drift { from { transform: translateX(0); } to { transform: translateX(100%); } }
 .contact .button > span, .contact .button > img { position: relative; z-index: 1; }
 .contact .button > img { transition: transform 240ms var(--ease); }
 @media (hover: hover) {
