@@ -14,7 +14,9 @@ MyHR is a Windows desktop application for employee records, organizational hiera
 
 ## For organizations
 
-MyHR brings employee records, organizational structure, pay decisions, and audit history into one desktop workspace. If your team needs different approval rules, reports, or deployment, [discuss a tailored implementation](mailto:muhammadibrahimshoeb@gmail.com?subject=MyHR%20organization%20enquiry) with Muhammad Ibrahim Shoeb.
+MyHR brings employee records, organizational hierarchy, promotion and salary decisions, and audit history into one desktop workspace. It can be tailored to your approval rules, reporting needs, and deployment environment.
+
+**Interested in MyHR for your organization?** Email [muhammadibrahimshoeb@gmail.com](mailto:muhammadibrahimshoeb@gmail.com?subject=MyHR%20for%20my%20organization) to discuss a version built around your needs.
 
 ## Choose the right source
 
