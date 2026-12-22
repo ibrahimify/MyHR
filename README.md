@@ -107,7 +107,6 @@ existing user installation.
 
 ![MyHR desktop walkthrough](docs/media/demo/myhr_thesis_demo.gif)
 
-[Watch the MP4 walkthrough](docs/media/demo/myhr_thesis_demo.mp4).
 The walkthrough uses fictional employee data.
 
 ## Development
