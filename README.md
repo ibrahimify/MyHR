@@ -22,6 +22,7 @@ MyHR brings employee records, organizational structure, pay decisions, and audit
 | --- | --- |
 | [`master`](https://github.com/ibrahimify/MyHR/tree/master) | Preserved Project Lab checkpoint and original demonstration |
 | [`thesis`](https://github.com/ibrahimify/MyHR/tree/thesis) | Desktop release source, packaging, tests, and current guides |
+| [`thesis-writing`](https://github.com/ibrahimify/MyHR/tree/thesis-writing) | Submitted B.Sc. thesis and its figures |
 | [`web`](https://github.com/ibrahimify/MyHR/tree/web) | Separate Next.js and FastAPI browser edition |
 | [`research`](https://github.com/ibrahimify/MyHR/tree/research) | Policy-aware anomaly detection research |
 
