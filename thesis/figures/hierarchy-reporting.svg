@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="1200" viewBox="0 0 3600 1200">
+<rect width="3600" height="1200" fill="white"/>
+<rect x="30" y="105" width="540" height="240" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="300" y="225.0" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="79" fill="#253b50">Organization</text>
+<path d="M 573 225 L 624 225" stroke="#253b50" stroke-width="5"/><polygon points="624,225 599,210 599,240" fill="#253b50"/>
+<rect x="630" y="105" width="540" height="240" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="900" y="225.0" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="79" fill="#253b50">Division</text>
+<path d="M 1173 225 L 1224 225" stroke="#253b50" stroke-width="5"/><polygon points="1224,225 1199,210 1199,240" fill="#253b50"/>
+<rect x="1230" y="105" width="540" height="240" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="1500" y="225.0" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="79" fill="#253b50">Department</text>
+<path d="M 1773 225 L 1824 225" stroke="#253b50" stroke-width="5"/><polygon points="1824,225 1799,210 1799,240" fill="#253b50"/>
+<rect x="1830" y="105" width="540" height="240" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="2100" y="225.0" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="79" fill="#253b50">Unit</text>
+<path d="M 2373 225 L 2424 225" stroke="#253b50" stroke-width="5"/><polygon points="2424,225 2399,210 2399,240" fill="#253b50"/>
+<rect x="2430" y="105" width="540" height="240" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="2700" y="225.0" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="79" fill="#253b50">Team</text>
+<path d="M 2973 225 L 3024 225" stroke="#253b50" stroke-width="5"/><polygon points="3024,225 2999,210 2999,240" fill="#253b50"/>
+<rect x="3030" y="105" width="540" height="240" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="3300" y="225.0" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="79" fill="#253b50">Position</text>
+<rect x="510" y="735" width="930" height="345" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="975" y="856.125" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="83" fill="#253b50">Employee A</text>
+<text x="975" y="959.875" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="83" fill="#253b50">assigned to a unit</text>
+<rect x="2160" y="735" width="930" height="345" rx="12" fill="#f3f5f7" stroke="#253b50" stroke-width="5"/>
+<text x="2625" y="856.125" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="83" fill="#253b50">Employee B</text>
+<text x="2625" y="959.875" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="83" fill="#253b50">manager record</text>
+<path d="M 1449 909 L 2151 909" stroke="#253b50" stroke-width="5"/><polygon points="2151,909 2126,894 2126,924" fill="#253b50"/>
+<text x="1800" y="828.0" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-size="75" fill="#253b50">reports to</text>
+</svg>

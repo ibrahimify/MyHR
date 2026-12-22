@@ -1,0 +1,334 @@
+[
+  {
+    "id": "R001",
+    "number": 1,
+    "bookmark": "RefBondarouk2017",
+    "authors": [
+      "Tanya Bondarouk",
+      "Emma Parry",
+      "Elfi Furtmueller"
+    ],
+    "title": "Electronic HRM: four decades of research on adoption and consequences",
+    "journal": "The International Journal of Human Resource Management",
+    "year": 2017,
+    "volume": "28",
+    "issue": "1",
+    "pages": "98-131",
+    "doi": "10.1080/09585192.2016.1245672",
+    "url": "https://doi.org/10.1080/09585192.2016.1245672",
+    "accessible_text": "https://ris.utwente.nl/ws/files/29089220/Bondarouk2017electronic.pdf",
+    "verified_on": "2026-12-07",
+    "support": "Abstract, printed page 98: technology, organization and people as factors affecting adoption. Introduction, printed page 99: outcomes are not always positive and depend on context. Revision: abstract/introduction and pp108-109 consequences discussion read. Supports technology/organization/people factors and operational/relational/transformational categories. MyHR example is author analysis, not a reported result from this paper.",
+    "reading_scope": "Metadata, abstract, introduction and selected relevant sections read. No claim to line-by-line full-paper review.",
+    "used_in": [
+      "Chapter 1, Problem and objectives, paragraph 3",
+      "Chapter 2, Electronic human resource management"
+    ],
+    "ieee": "T. Bondarouk, E. Parry, and E. Furtmueller, \"Electronic HRM: four decades of research on adoption and consequences,\" The International Journal of Human Resource Management, vol. 28, no. 1, pp. 98-131, 2017, doi: 10.1080/09585192.2016.1245672."
+  },
+  {
+    "id": "R011",
+    "bookmark": "RefMarlerFisher2013",
+    "authors": [
+      "Janet H. Marler",
+      "Sandra L. Fisher"
+    ],
+    "title": "An evidence-based review of e-HRM and strategic human resource management",
+    "journal": "Human Resource Management Review",
+    "volume": "23",
+    "issue": "1",
+    "pages": "18-36",
+    "year": 2013,
+    "doi": "10.1016/j.hrmr.2012.06.002",
+    "url": "https://doi.org/10.1016/j.hrmr.2012.06.002",
+    "accessible_text": "https://researchconnect.suny.edu/en/publications/an-evidence-based-review-of-e-hrm-and-strategic-human-resource-ma/",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Publisher and institutional metadata/abstract read; published article text reproduced on Academia.edu inspected in relevant passages. Claims limited to abstract finding.",
+    "support": "40 studies1999-2011; no empirical evidence in reviewed studies that e-HRM predicts strategic outcomes; causal direction not established. This is evidence scope, not a proof of no benefits.",
+    "used_in": [
+      "Chapter2 section2.2"
+    ],
+    "ieee": "J. H. Marler and S. L. Fisher, \"An evidence-based review of e-HRM and strategic human resource management,\" Human Resource Management Review, vol. 23, no. 1, pp. 18-36, 2013, doi: 10.1016/j.hrmr.2012.06.002.",
+    "number": 2
+  },
+  {
+    "id": "R002",
+    "number": 3,
+    "bookmark": "RefOrangeHRM",
+    "title": "OrangeHRM Module Summary",
+    "url": "https://orangehrm.com/assets/Documents/Data-Sheet-OrangeHRM-Module-Summary-for-OrderForm.pdf",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "Module summary pp. 1-3: administration, PIM, audit, reporting, discipline and performance. Edition availability not inferred.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "OrangeHRM, \"OrangeHRM Module Summary,\" n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://orangehrm.com/assets/Documents/Data-Sheet-OrangeHRM-Module-Summary-for-OrderForm.pdf"
+  },
+  {
+    "id": "R012",
+    "bookmark": "RefOdooEmployees19",
+    "title": "New employees",
+    "url": "https://www.odoo.com/documentation/19.0/applications/hr/employees/new_employee.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Official indexed documentation text read, including general information and employee/user distinction. Direct retrieval failed.",
+    "support": "Central employee information, department, job position, manager; employees need not be database users.",
+    "used_in": [
+      "Chapter2 section2.3 and Table2.1"
+    ],
+    "ieee": "Odoo, \"New employees,\" Odoo 19.0 documentation, n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://www.odoo.com/documentation/19.0/applications/hr/employees/new_employee.html",
+    "number": 4
+  },
+  {
+    "id": "R003",
+    "number": 5,
+    "bookmark": "RefOdoo19",
+    "title": "Departments",
+    "url": "https://www.odoo.com/documentation/19.0/applications/hr/employees/departments.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "Official indexed page text and creation/list descriptions read: Manager and Parent Department are separate fields. Direct browser retrieval failed; use limited accessible indexed material only.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "Odoo, \"Departments,\" Odoo 19.0 documentation, n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://www.odoo.com/documentation/19.0/applications/hr/employees/departments.html"
+  },
+  {
+    "id": "R013",
+    "bookmark": "RefOdooAppraisals19",
+    "title": "Conduct appraisals",
+    "url": "https://www.odoo.com/documentation/19.0/applications/hr/appraisals/new_appraisals.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Official indexed documentation workflow text read: employee self-assessment, manager feedback, review, final rating. Direct retrieval failed.",
+    "support": "Employees and managers contribute feedback; completion and rating are separate workflow steps. No claim about progression rules outside these cited pages.",
+    "used_in": [
+      "Chapter2 section2.3 and Table2.1"
+    ],
+    "ieee": "Odoo, \"Conduct appraisals,\" Odoo 19.0 documentation, n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://www.odoo.com/documentation/19.0/applications/hr/appraisals/new_appraisals.html",
+    "number": 6
+  },
+  {
+    "id": "R004",
+    "number": 7,
+    "bookmark": "RefCIPDPay",
+    "title": "Pay structures and pay progression",
+    "url": "https://www.cipd.org/en/knowledge/factsheets/pay-structures-factsheet/",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "Sections on pay structures, service-related progression and inflation-linked rises read. Supports distinctions and possible experience/retention rationale, not universal policy.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "Chartered Institute of Personnel and Development, \"Pay structures and pay progression,\" Nov. 5, 2025. Accessed: Dec. 7, 2026. [Online]. Available: https://www.cipd.org/en/knowledge/factsheets/pay-structures-factsheet/"
+  },
+  {
+    "id": "R005",
+    "number": 8,
+    "bookmark": "RefSQLiteUses",
+    "title": "Appropriate Uses For SQLite",
+    "url": "https://www.sqlite.org/whentouse.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "Introduction and application file format/client-server guidance read. Supports local embedded storage choice, not a MyHR scalability result.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "SQLite, \"Appropriate Uses For SQLite,\" n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://www.sqlite.org/whentouse.html"
+  },
+  {
+    "id": "R006",
+    "number": 9,
+    "bookmark": "RefSQLAlchemySession",
+    "title": "Session Basics",
+    "url": "https://docs.sqlalchemy.org/en/20/orm/session_basics.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "What does the Session do and begin/commit/rollback sections read. Documentation series 2.0, not a claim that latest documentation patch is installed.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "SQLAlchemy, \"Session Basics,\" SQLAlchemy 2.0 documentation, n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://docs.sqlalchemy.org/en/20/orm/session_basics.html"
+  },
+  {
+    "id": "R007",
+    "number": 10,
+    "bookmark": "RefSQLiteTransaction",
+    "title": "Transaction",
+    "url": "https://www.sqlite.org/lang_transaction.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "Sections 2 and 2.1 read: explicit transactions, commit/rollback, simultaneous readers/single writer.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "SQLite, \"Transaction,\" n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://www.sqlite.org/lang_transaction.html"
+  },
+  {
+    "id": "R008",
+    "number": 11,
+    "bookmark": "RefSandhu1996",
+    "title": "Role-Based Access Control Models",
+    "url": "https://csrc.nist.gov/CSRC/media/Projects/Role-Based-Access-Control/documents/sandhu96.pdf",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "NIST-hosted accepted article metadata, abstract and introduction read. IEEE DOI record verified. Supports role-permission/user-role distinction; no full model conformance claimed.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "R. S. Sandhu, E. J. Coyne, H. L. Feinstein, and C. E. Youman, \"Role-based access control models,\" Computer, vol. 29, no. 2, pp. 38-47, 1996, doi: 10.1109/2.485845."
+  },
+  {
+    "id": "R009",
+    "number": 12,
+    "bookmark": "RefParnas1972",
+    "title": "On the Criteria To Be Used in Decomposing Systems into Modules",
+    "url": "https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "Original article reproduction: metadata, abstract and The Criteria section read. Reproduction warns digitization may be imperfect; no quotation used. Supports information hiding, not historical author motivation.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "D. L. Parnas, \"On the criteria to be used in decomposing systems into modules,\" Communications of the ACM, vol. 15, no. 12, pp. 1053-1058, 1972, doi: 10.1145/361598.361623."
+  },
+  {
+    "id": "R010",
+    "number": 13,
+    "bookmark": "RefQtModelView",
+    "title": "Model/View Programming",
+    "url": "https://doc.qt.io/qtforpython-6/overviews/qtwidgets-model-view-programming.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant sections only, as specified in support.",
+    "support": "Model/view architecture and convenience classes sections read. QTableWidget is item based; framework support not equated with complete separation in MyHR.",
+    "used_in": [
+      "Chapter 2"
+    ],
+    "ieee": "The Qt Company, \"Model/View Programming,\" Qt for Python 6 documentation, n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://doc.qt.io/qtforpython-6/overviews/qtwidgets-model-view-programming.html"
+  },
+  {
+    "id": "R014",
+    "number": 14,
+    "bookmark": "RefAgilePrinciples",
+    "title": "Principles behind the Agile Manifesto",
+    "url": "https://agilemanifesto.org/principles.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant accessible official text read, as detailed in support.",
+    "support": "Full principles page read. Frequent working software, changing requirements and regular reflection support a bounded comparison with the author-confirmed process, not Scrum conformance.",
+    "used_in": [
+      "Chapter 3, Iterative development and verification"
+    ],
+    "ieee": "Authors of the Agile Manifesto, \"Principles behind the Agile Manifesto,\" 2001. Accessed: Dec. 7, 2026. [Online]. Available: https://agilemanifesto.org/principles.html"
+  },
+  {
+    "id": "R015",
+    "number": 15,
+    "bookmark": "RefGitRemotes",
+    "title": "Working with Remotes",
+    "url": "https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant accessible official text read, as detailed in support.",
+    "support": "Relevant introduction and Pushing to Your Remotes section read. Supports local commits versus transfer to a remote; does not establish historical push frequency.",
+    "used_in": [
+      "Chapter 3, Iterative development and verification"
+    ],
+    "ieee": "S. Chacon and B. Straub, \"Working with Remotes,\" Pro Git, 2nd ed., online edition, n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes"
+  },
+  {
+    "id": "R016",
+    "number": 16,
+    "bookmark": "RefSemVer",
+    "title": "Semantic Versioning 2.0.0",
+    "url": "https://semver.org/spec/v2.0.0.html",
+    "verified_on": "2026-12-07",
+    "reading_scope": "Relevant accessible official text read, as detailed in support.",
+    "support": "Summary and specification points 1-8 read. Supports major/minor/patch definitions and public API prerequisite; no claim that MyHR releases have been fully audited for conformance.",
+    "used_in": [
+      "Chapter 3, Iterative development and verification"
+    ],
+    "ieee": "Semantic Versioning, \"Semantic Versioning 2.0.0,\" n.d. Accessed: Dec. 7, 2026. [Online]. Available: https://semver.org/spec/v2.0.0.html"
+  },
+  {
+    "id": "R017",
+    "number": 17,
+    "bookmark": "RefQtSettings",
+    "title": "QSettings",
+    "url": "https://doc.qt.io/qtforpython-6/PySide6/QtCore/QSettings.html",
+    "ieee": "The Qt Company, \"QSettings,\" Qt for Python 6 documentation, n.d. Accessed: Dec. 8, 2026. [Online]. Available: https://doc.qt.io/qtforpython-6/PySide6/QtCore/QSettings.html",
+    "verified_on": "2026-12-08",
+    "reading_scope": "Relevant official documentation passages read, as detailed in support.",
+    "support": "Official class introduction read: persistent platform-independent application settings. MyHR usage and theme initialization checked separately in app_settings.py and theme.py.",
+    "used_in": [
+      "Chapter 4"
+    ]
+  },
+  {
+    "id": "R018",
+    "number": 18,
+    "bookmark": "RefSQLiteForeignKeys",
+    "title": "SQLite Foreign Key Support",
+    "url": "https://www.sqlite.org/foreignkeys.html",
+    "ieee": "SQLite, \"SQLite Foreign Key Support,\" n.d. Accessed: Dec. 8, 2026. [Online]. Available: https://www.sqlite.org/foreignkeys.html",
+    "verified_on": "2026-12-08",
+    "reading_scope": "Relevant official documentation passages read, as detailed in support.",
+    "support": "Introduction and section2 enabling support read. Enforcement must be enabled per connection with PRAGMA foreign_keys; declaration versus enforcement distinction. No claim of an executed invalid-reference experiment.",
+    "used_in": [
+      "Chapter 4"
+    ]
+  },
+  {
+    "id": "R019",
+    "number": 19,
+    "bookmark": "RefPythonUnittest",
+    "title": "unittest - Unit testing framework",
+    "url": "https://docs.python.org/3.12/library/unittest.html",
+    "ieee": "Python Software Foundation, \"unittest - Unit testing framework,\" Python 3.12 documentation, n.d. Accessed: Dec. 8, 2026. [Online]. Available: https://docs.python.org/3.12/library/unittest.html",
+    "verified_on": "2026-12-08",
+    "reading_scope": "Relevant official passages read; see support.",
+    "support": "Introduction, fixture/case/suite/runner definitions, basic assertions and command-line discovery read. Supports the test harness and assertion-based method, not project outcomes.",
+    "used_in": [
+      "Chapter 7"
+    ]
+  },
+  {
+    "id": "R020",
+    "number": 20,
+    "bookmark": "RefOWASPPasswords",
+    "title": "Password Storage Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+    "ieee": "OWASP, \"Password Storage Cheat Sheet,\" OWASP Cheat Sheet Series, n.d. Accessed: Dec. 8, 2026. [Online]. Available: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+    "verified_on": "2026-12-08",
+    "reading_scope": "Relevant official passages read; see support.",
+    "support": "Introduction and salting guidance read. Supports purpose-built slow salted password hashing and the unsuitability of fast SHA-256 for password storage. Project hash implementation inspected independently.",
+    "used_in": [
+      "Chapter 7"
+    ]
+  },
+  {
+    "id": "R021",
+    "number": 21,
+    "bookmark": "RefFastAPIDependencies",
+    "title": "Dependencies",
+    "url": "https://fastapi.tiangolo.com/tutorial/dependencies/",
+    "verified_on": "2026-12-08",
+    "reading_scope": "Official dependency introduction and security/shared-logic examples read.",
+    "support": "FastAPI path operations declare dependencies that can supply shared logic, database sessions and security checks. MyHR use is independently checked in its routers.",
+    "used_in": [
+      "Chapter 8, Browser, API and data boundaries"
+    ],
+    "ieee": "FastAPI, \"Dependencies,\" FastAPI documentation, n.d. Accessed: Dec. 8, 2026. [Online]. Available: https://fastapi.tiangolo.com/tutorial/dependencies/"
+  },
+  {
+    "id": "R022",
+    "number": 22,
+    "bookmark": "RefSupabaseJWT",
+    "title": "JSON Web Token (JWT)",
+    "url": "https://supabase.com/docs/guides/auth/jwts",
+    "verified_on": "2026-12-08",
+    "reading_scope": "Official overview of access tokens read.",
+    "support": "Supabase Auth issues an access token in JWT form for signed-in users. MyHR token verification and profile mapping are independently checked in source.",
+    "used_in": [
+      "Chapter 8, Browser, API and data boundaries"
+    ],
+    "ieee": "Supabase, \"JSON Web Token (JWT),\" Supabase Docs, n.d. Accessed: Dec. 8, 2026. [Online]. Available: https://supabase.com/docs/guides/auth/jwts"
+  }
+]

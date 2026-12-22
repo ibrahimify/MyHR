@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5F9
+skinparam classBorderColor #334155
+skinparam ArrowColor #475569
+skinparam nodesep 65
+skinparam ranksep 100
+hide methods
+hide circle
+class Employee {
+  position : String
+}
+class "Organizational unit" as Unit
+class "Employment level" as Level
+Employee "0..*" -- "0..1" Unit : belongs to
+Employee "0..*" -- "1" Level : assigned level
+@enduml

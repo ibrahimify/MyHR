@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5F9
+skinparam classBorderColor #334155
+skinparam ArrowColor #475569
+skinparam nodesep 85
+skinparam ranksep 105
+hide methods
+hide circle
+class Employee {
+  employee_id : String
+}
+class Title {
+  name : String
+}
+class PromotionRule {
+  base_months : Integer
+  is_active : Boolean
+}
+class PromotionHistory {
+  from_title_id : Integer
+  to_title_id : Integer
+  promoted_at : DateTime
+}
+Employee "0..*" -- "1" Title : level
+Title "1\nsource" -- "0..*" PromotionRule
+Title "1\ndestination" -- "0..*" PromotionRule
+Employee "1" -- "0..*" PromotionHistory : history
+@enduml

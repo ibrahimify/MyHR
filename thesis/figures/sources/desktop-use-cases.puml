@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam actorStyle stickman
+skinparam usecaseBackgroundColor #F1F5F9
+skinparam usecaseBorderColor #334155
+skinparam ArrowColor #475569
+skinparam nodesep 40
+skinparam ranksep 70
+actor Administrator as Admin
+actor "HR Officer" as HR
+rectangle "MyHR desktop" {
+  usecase "Maintain records\nand hierarchy" as Records
+  usecase "Review and approve\nprogression" as Progression
+  usecase "Configure policies" as Policies
+  usecase "Manage HR accounts" as Accounts
+}
+Admin -- Records
+Admin -- Progression
+Admin -- Policies
+Admin -- Accounts
+HR -- Records
+HR -- Progression
+@enduml
