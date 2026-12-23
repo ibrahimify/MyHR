@@ -14,7 +14,9 @@ MyHR is a Windows desktop application for employee records, organizational hiera
 
 ![MyHR desktop demonstration](docs/media/demo.gif)
 
-> **See the current desktop release:** [Watch the 30-second walkthrough](https://github.com/ibrahimify/MyHR/blob/thesis/docs/media/demo/myhr_thesis_demo.gif) for the updated interface and expanded workflows. [Browse the matching source](https://github.com/ibrahimify/MyHR/tree/thesis).
+### See the current desktop release
+
+[Watch the 30-second walkthrough](https://github.com/ibrahimify/MyHR/blob/thesis/docs/media/demo/myhr_thesis_demo.gif) for the updated interface and expanded workflows. [Browse the matching source](https://github.com/ibrahimify/MyHR/tree/thesis).
 
 ## For organizations
 
