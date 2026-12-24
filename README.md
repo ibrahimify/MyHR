@@ -5,21 +5,9 @@ MyHR is a Windows desktop application for employee records, organizational hiera
 **Repository status:** `master` preserves the original Project Lab checkpoint. The current desktop release is **v1.0.2** on the [`thesis` branch](https://github.com/ibrahimify/MyHR/tree/thesis). The [v1.2.0 guides](docs/guides/README.md) describe that release, not the older checkpoint code on `master`.
 
 <p align="center">
-  <a href="https://github.com/ibrahimify/MyHR/releases/tag/v1.0.2">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/media/buttons/download-windows-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/media/buttons/download-windows-light.svg">
-      <img src="docs/media/buttons/download-windows-light.svg" alt="Download the Windows release" height="40">
-    </picture>
-  </a>
+  <a href="https://github.com/ibrahimify/MyHR/releases/tag/v1.0.2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/buttons/download-windows-dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/media/buttons/download-windows-light.svg"><img src="docs/media/buttons/download-windows-light.svg" alt="Download the Windows release" height="40"></picture></a>
   &nbsp;&nbsp;
-  <a href="https://ibrahimify.github.io/MyHR/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/media/buttons/open-website-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/media/buttons/open-website-light.svg">
-      <img src="docs/media/buttons/open-website-light.svg" alt="Open the product website" height="40">
-    </picture>
-  </a>
+  <a href="https://ibrahimify.github.io/MyHR/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/buttons/open-website-dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/media/buttons/open-website-light.svg"><img src="docs/media/buttons/open-website-light.svg" alt="Open the product website" height="40"></picture></a>
 </p>
 
 <p align="center">
