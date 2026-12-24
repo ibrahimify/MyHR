@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="258" height="40" viewBox="0 0 258 40" role="img" aria-label="Download the Windows release">
+  <rect x="0" y="0" width="258" height="40" rx="20" fill="#8ab4f8"/>
+  <g transform="translate(18, 12)">
+    <path fill="#202124" d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/>
+  </g>
+  <text x="44" y="25" fill="#202124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500">Download the Windows release</text>
+</svg>
