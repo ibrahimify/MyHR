@@ -79,7 +79,7 @@ def available_report_years() -> list[int]:
         session.close()
 
 
-def build_yearly_report(year: int, filters: ReportFilters | None = None) -> YearlyReport:
+def build_yearly_report(year: int, filters: ReportFilters | None =  None) -> YearlyReport:
     """Build a complete yearly report DTO from live database data."""
     filters = filters or ReportFilters()
     start = datetime(year, 1, 1)
@@ -556,7 +556,7 @@ def _report_section(report: YearlyReport, report_title: str, title: str, content
         f"{content}"
         f"{_report_footer(report, title, index, total)}"
         "</div>"
-    )
+"""  """    )
 
 
 def _report_footer(report: YearlyReport, title: str, index: int, total: int) -> str:
